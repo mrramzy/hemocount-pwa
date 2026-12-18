@@ -1,4 +1,4 @@
-const CACHE = "hemocount-v2.2-rc2-b8c1a5091774424c9114ec5e674a97fb-" + self.registration.scope;
+const CACHE = "hemocount-v2.2-rc2-897507788baf44fdb85ac2840176c1ea-" + self.registration.scope;
 const ASSETS = ["./","./index.html","./app.js","./cloud.js","./auth-config.js","./auth.css","./updates.js","./manifest.json","./assets/logo.png","./assets/icon-192.png","./assets/icon-512.png","./assets/maskable-512.png","./assets/apple-touch-icon.png","./assets/favicon.png"];
 const urls = new Set(ASSETS.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener("install",event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(path,{cache:"reload"}))))));
