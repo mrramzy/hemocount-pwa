@@ -1,4 +1,4 @@
-const CACHE_NAME = "hemocount-clsi-v2";
+const CACHE_NAME = "hemocount-clsi-v2.1";
 const ASSETS = [
   "./",
   "./index.html",

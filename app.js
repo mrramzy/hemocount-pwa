@@ -1,20 +1,71 @@
+// Configurable Support & Community Links (edit here without touching HTML)
+const APP_CONFIG = {
+  supportUrl: "https://t.me/oligosoft",
+  feedbackUrl: "https://t.me/oligosoft",
+  telegramChannelUrl: "https://t.me/oligosoft",
+  telegramChannelLabel: "oligosoft"
+};
+
 const WBC = [
-  { id: "neut", code: "NEU", en: "Segmented Neutrophil", fa: "نوتروفیل سگمانته", imm: false },
-  { id: "band", code: "BND", en: "Band Neutrophil", fa: "نوتروفیل باند", imm: false },
-  { id: "lymph", code: "LYM", en: "Lymphocyte", fa: "لنفوسیت", imm: false },
-  { id: "mono", code: "MON", en: "Monocyte", fa: "منوسیت", imm: false },
-  { id: "eos", code: "EOS", en: "Eosinophil", fa: "ائوزینوفیل", imm: false },
-  { id: "baso", code: "BAS", en: "Basophil", fa: "بازوفیل", imm: false },
-  { id: "blast", code: "BLT", en: "Blast", fa: "بلاست", imm: true },
-  { id: "promyelo", code: "PRO", en: "Promyelocyte", fa: "پرومیلوسیت", imm: true },
-  { id: "myelo", code: "MYE", en: "Myelocyte", fa: "میلوسیت", imm: true },
-  { id: "metamyelo", code: "MET", en: "Metamyelocyte", fa: "متامیلوسیت", imm: true },
-  { id: "atyp_lym", code: "ALY", en: "Reactive / Atypical Lymph", fa: "لنفوسیت آتیپیک", imm: false },
-  { id: "abn_lym", code: "ABL", en: "Abnormal Lymphocyte", fa: "لنفوسیت غیرطبیعی", imm: true },
-  { id: "plasma", code: "PLS", en: "Plasma Cell", fa: "پلاسما سل", imm: false },
-  { id: "smudge", code: "SMG", en: "Smudge / Basket Cell", fa: "اسمادج سل", imm: false },
-  { id: "nrbc", code: "NRBC", en: "Nucleated RBC (/100 WBC)", fa: "RBC هسته‌دار", imm: true, nrbc: true }
+  { id: "neut", code: "NEU", en: "Segmented Neutrophil", fa: "نوتروفیل سگمانته", group: "white", imm: false },
+  { id: "band", code: "BND", en: "Band Neutrophil", fa: "نوتروفیل باند", group: "white", imm: false },
+  { id: "lymph", code: "LYM", en: "Lymphocyte", fa: "لنفوسیت", group: "white", imm: false },
+  { id: "mono", code: "MON", en: "Monocyte", fa: "منوسیت", group: "white", imm: false },
+  { id: "eos", code: "EOS", en: "Eosinophil", fa: "ائوزینوفیل", group: "white", imm: false },
+  { id: "baso", code: "BAS", en: "Basophil", fa: "بازوفیل", group: "white", imm: false },
+  { id: "blast", code: "BLT", en: "Blast", fa: "بلاست", group: "abnormal", imm: true },
+  { id: "promyelo", code: "PRO", en: "Promyelocyte", fa: "پرومیلوسیت", group: "abnormal", imm: true },
+  { id: "myelo", code: "MYE", en: "Myelocyte", fa: "میلوسیت", group: "abnormal", imm: true },
+  { id: "metamyelo", code: "MET", en: "Metamyelocyte", fa: "متامیلوسیت", group: "abnormal", imm: true },
+  { id: "atyp_lym", code: "ALY", en: "Reactive / Atypical Lymph", fa: "لنفوسیت آتیپیک", group: "abnormal", imm: false },
+  { id: "abn_lym", code: "ABL", en: "Abnormal Lymphocyte", fa: "لنفوسیت غیرطبیعی", group: "abnormal", imm: true },
+  { id: "plasma", code: "PLS", en: "Plasma Cell", fa: "پلاسما سل", group: "abnormal", imm: false },
+  { id: "smudge", code: "SMG", en: "Smudge / Basket Cell", fa: "اسمادج سل", group: "abnormal", imm: false },
+  { id: "nrbc", code: "NRBC", en: "Nucleated RBC (/100 WBC)", fa: "RBC هسته‌دار", group: "red", imm: true, nrbc: true }
 ];
+
+const GROUP_LABELS = {
+  white: { en: "White Cells", fa: "گلبول‌های سفید (نرمال)" },
+  abnormal: { en: "Abnormal / Immature Cells", fa: "سلول‌های غیرطبیعی / نارس" },
+  red: { en: "Red Cells (NRBC)", fa: "گلبول قرمز هسته‌دار (NRBC)" }
+};
+
+const UI_TEXT = {
+  en: {
+    counter: "Counter", morphology: "Morphology", report: "Report", history: "History & Profile",
+    undo: "Undo", reset: "Reset", last: "Last", decLast: "-1 Last",
+    layoutGrid: "Layout: Grid", layoutGrouped: "Layout: Grouped",
+    soundOn: "Sound: ON", soundOff: "Sound: OFF",
+    vibOn: "Vibrate: ON", vibOff: "Vibrate: OFF",
+    searchPlaceholder: "Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)",
+    pltEst: "Platelet Estimate:",
+    adequate: "Adequate", decreased: "Decreased", increased: "Increased",
+    sampleId: "Sample ID", patientName: "Patient Name (Local Only)", rawWbc: "Raw WBC (x10³/µL)",
+    saveCase: "Save to Profile", copy: "Copy Report", print: "Print / Save PDF", exportJson: "Export JSON",
+    profileTitle: "User Profile & Cloud Sync (Supabase / Offline-First)",
+    privacy: "Privacy: Patient names are never sent to the server — only anonymized sample codes & counts sync.",
+    newProfile: "New Profile", syncNow: "Sync Pending", backupAll: "Backup All JSON", restore: "Restore JSON",
+    historyTitle: "Saved Smear Reports", noRecords: "No saved reports yet.",
+    load: "Load", del: "Delete", support: "Support / Admin", feedback: "Send Feedback"
+  },
+  fa: {
+    counter: "شمارنده", morphology: "مورفولوژی", report: "گزارش", history: "تاریخچه و پروفایل",
+    undo: "بازگشت", reset: "صفر کردن", last: "آخرین", decLast: "-۱ آخرین",
+    layoutGrid: "چیدمان: شبکه‌ای", layoutGrouped: "چیدمان: طبقاتی",
+    soundOn: "صدا: روشن", soundOff: "صدا: خاموش",
+    vibOn: "ویبره: روشن", vibOff: "ویبره: خاموش",
+    searchPlaceholder: "جستجو (Schistocyte، Howell-Jolly، چدیاک-هیگاشی، مالاریا...)",
+    pltEst: "تخمین پلاکت:",
+    adequate: "کافی (Adequate)", decreased: "کاهش‌یافته (Decreased)", increased: "افزایش‌یافته (Increased)",
+    sampleId: "کد نمونه", patientName: "نام بیمار (فقط محلی)", rawWbc: "WBC خام (x10³/µL)",
+    saveCase: "ذخیره در پروفایل", copy: "کپی گزارش", print: "چاپ / ذخیره PDF", exportJson: "خروجی JSON",
+    profileTitle: "پروفایل کاربر و همگام‌سازی ابری (Supabase / آفلاین)",
+    privacy: "حریم خصوصی: نام بیمار به سرور ارسال نمی‌شود — فقط کد نمونه و شمارش‌ها همگام می‌شوند.",
+    newProfile: "پروفایل جدید", syncNow: "همگام‌سازی", backupAll: "بکاپ کل JSON", restore: "بازیابی JSON",
+    historyTitle: "گزارش‌های ذخیره‌شده", noRecords: "هنوز گزارشی ذخیره نشده است.",
+    load: "باز کردن", del: "حذف", support: "پشتیبانی / ادمین", feedback: "ارسال فیدبک"
+  }
+};
 
 const MORPH = [
   ["RBC Size", "اندازه RBC", true, [
@@ -99,27 +150,25 @@ const defaultProfile = (id = "default", name = "Default Operator", code = "") =>
 const db = Object.assign({
   activeProfileId: "default",
   sound: true,
-  lang: "both",
+  vibrate: true,
+  layout: "grid", // "grid" | "grouped"
+  lang: "both",   // "both" (FA UI + EN/FA cells) | "en"
   syncUrl: "",
   syncToken: "",
   profiles: [defaultProfile()]
 }, JSON.parse(localStorage.getItem(DB_KEY) || "{}"));
 
-function activeProfile() {
-  return db.profiles.find(p => p.id === db.activeProfileId) || db.profiles[0];
-}
+const openGroups = { white: true, abnormal: true, red: true };
+
+function t() { return db.lang === "en" ? UI_TEXT.en : UI_TEXT.fa; }
+function activeProfile() { return db.profiles.find(p => p.id === db.activeProfileId) || db.profiles[0]; }
+function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
 const session = {
-  target: 100,
-  counts: {},
-  history: [],
-  grades: {},
-  plt: "Adequate",
-  lastId: null,
+  target: 100, counts: {}, history: [], grades: {},
+  plt: "Adequate", lastId: null,
   header: { sampleId: "", patientName: "", rawWbc: "" }
 };
-
-function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
 let audioCtx = null;
 function playClick(kind = "normal") {
@@ -137,8 +186,75 @@ function playClick(kind = "normal") {
   } catch {}
 }
 
+function triggerVibrate(ms = 18) {
+  if (!db.vibrate || !navigator.vibrate) return;
+  try { navigator.vibrate(ms); } catch {}
+}
+
 function totalWbc() {
   return WBC.filter(c => !c.nrbc).reduce((s, c) => s + (session.counts[c.id] || 0), 0);
+}
+
+function incrementCell(c) {
+  session.counts[c.id] = (session.counts[c.id] || 0) + 1;
+  session.history.push(c.id);
+  session.lastId = c.id;
+  const newTot = totalWbc();
+  if (!c.nrbc && newTot === session.target) {
+    playClick("done");
+    triggerVibrate([40, 40, 80]);
+  } else {
+    playClick(c.imm ? "imm" : "normal");
+    triggerVibrate(16);
+  }
+  renderAll();
+}
+
+function decrementCell(id) {
+  if (!id || !session.counts[id]) return;
+  const cur = session.counts[id] - 1;
+  if (cur <= 0) delete session.counts[id]; else session.counts[id] = cur;
+  triggerVibrate(10);
+  renderAll();
+}
+
+function applyUiLanguage() {
+  const tx = t();
+  document.getElementById("tabCounter").textContent = tx.counter;
+  document.getElementById("tabMorph").textContent = tx.morphology;
+  document.getElementById("tabReport").textContent = tx.report;
+  document.getElementById("tabHistory").textContent = tx.history;
+  document.getElementById("btnUndo").textContent = tx.undo;
+  document.getElementById("btnReset").textContent = tx.reset;
+  document.getElementById("btnDecLast").textContent = tx.decLast;
+  document.getElementById("btnLayout").textContent = db.layout === "grouped" ? tx.layoutGrouped : tx.layoutGrid;
+  document.getElementById("btnSound").textContent = db.sound ? tx.soundOn : tx.soundOff;
+  document.getElementById("btnVibrate").textContent = db.vibrate ? tx.vibOn : tx.vibOff;
+  document.getElementById("morphSearch").placeholder = tx.searchPlaceholder;
+  document.getElementById("pltEstLabel").textContent = tx.pltEst;
+  document.querySelectorAll(".plt-btn").forEach(b => {
+    const key = b.dataset.plt.toLowerCase();
+    b.textContent = tx[key] || b.dataset.plt;
+  });
+  document.getElementById("sampleId").placeholder = tx.sampleId;
+  document.getElementById("patientName").placeholder = tx.patientName;
+  document.getElementById("rawWbc").placeholder = tx.rawWbc;
+  document.getElementById("btnSaveCase").textContent = tx.saveCase;
+  document.getElementById("btnCopy").textContent = tx.copy;
+  document.getElementById("btnPrint").textContent = tx.print;
+  document.getElementById("btnJson").textContent = tx.exportJson;
+  document.getElementById("profileCardTitle").textContent = tx.profileTitle;
+  document.getElementById("privacyNote").textContent = tx.privacy;
+  document.getElementById("btnAddProfile").textContent = tx.newProfile;
+  document.getElementById("btnSyncNow").textContent = tx.syncNow;
+  document.getElementById("btnBackupAll").textContent = tx.backupAll;
+  document.getElementById("btnRestoreTrigger").textContent = tx.restore;
+  document.getElementById("historyCardTitle").textContent = tx.historyTitle;
+  document.getElementById("linkSupport").textContent = tx.support;
+  document.getElementById("linkSupport").href = APP_CONFIG.supportUrl;
+  document.getElementById("linkFeedback").textContent = tx.feedback;
+  document.getElementById("linkFeedback").href = APP_CONFIG.feedbackUrl;
+  document.getElementById("linkTelegram").href = APP_CONFIG.telegramChannelUrl;
 }
 
 function renderNetStatus() {
@@ -148,9 +264,33 @@ function renderNetStatus() {
   dot.title = online ? "Online" : "Offline";
 }
 
+function renderCellCardGrid(c, idx, tot) {
+  const cnt = session.counts[c.id] || 0;
+  const pct = !c.nrbc && tot > 0 ? `${((cnt * 100) / tot).toFixed(1)}%` : "";
+  const el = document.createElement("div");
+  el.className = `cell-card ${session.lastId === c.id ? "last-hit" : ""}`;
+  el.innerHTML = `
+    <div class="cell-top">
+      <span class="code ${c.imm ? "imm" : ""}">${c.code}${idx < 9 ? ` [${idx + 1}]` : ""}</span>
+      <span class="cnt num">${cnt}</span>
+    </div>
+    <div style="margin-top:6px;">
+      <div style="font-size:12px;font-weight:600">${c.en}</div>
+      <div class="sub">${db.lang === "en" ? pct : `<span class="rtl">${c.fa}</span>${pct ? ` • <span class="num">${pct}</span>` : ""}`}</div>
+    </div>
+    <div class="cell-actions">
+      <span class="sub num">${pct || (c.nrbc ? "/100 WBC" : "0.0%")}</span>
+      <button type="button" class="btn-minus" title="-1">−</button>
+    </div>`;
+  el.onclick = () => incrementCell(c);
+  el.querySelector(".btn-minus").onclick = (e) => { e.stopPropagation(); decrementCell(c.id); };
+  return el;
+}
+
 function renderCounter() {
   const tot = totalWbc();
   const nrbc = session.counts.nrbc || 0;
+  const tx = t();
   document.getElementById("totalLabel").textContent = `${tot} / ${session.target}`;
   document.getElementById("nrbcLabel").textContent = `NRBC: ${nrbc} / ${tot || session.target} WBC`;
   document.getElementById("progressBar").style.width = `${Math.min(100, (tot / session.target) * 100)}%`;
@@ -161,8 +301,8 @@ function renderCounter() {
 
   const lastCell = WBC.find(c => c.id === session.lastId);
   document.getElementById("lastHitLabel").textContent = lastCell
-    ? `Last: ${lastCell.code} (${session.counts[lastCell.id] || 0}) — ${lastCell.en}`
-    : "Last: —";
+    ? `${tx.last}: ${lastCell.code} (${session.counts[lastCell.id] || 0}) — ${lastCell.en}`
+    : `${tx.last}: —`;
 
   const alerts = [];
   const blastPct = tot > 0 ? ((session.counts.blast || 0) * 100) / tot : 0;
@@ -171,34 +311,58 @@ function renderCounter() {
   if (session.grades.schisto) alerts.push(`Schistocyte ${session.grades.schisto}`);
   document.getElementById("clsiAlerts").innerHTML = alerts.map(a => `<span class="alert-chip">${a}</span>`).join("");
 
-  const grid = document.getElementById("cellGrid");
-  grid.innerHTML = "";
-  WBC.forEach((c, idx) => {
-    const cnt = session.counts[c.id] || 0;
-    const pct = !c.nrbc && tot > 0 ? `${((cnt * 100) / tot).toFixed(1)}%` : "";
-    const btn = document.createElement("button");
-    btn.className = `cell-btn ${session.lastId === c.id ? "last-hit" : ""}`;
-    btn.innerHTML = `
-      <div class="cell-top">
-        <span class="code ${c.imm ? "imm" : ""}">${c.code}${idx < 9 ? ` [${idx + 1}]` : ""}</span>
-        <span class="cnt num">${cnt}</span>
-      </div>
-      <div>
-        <div style="font-size:12px;font-weight:600">${c.en}</div>
-        <div class="sub">${db.lang === "en" ? pct : `<span class="rtl">${c.fa}</span>${pct ? ` • <span class="num">${pct}</span>` : ""}`}</div>
-      </div>`;
-    btn.onclick = () => {
-      if (navigator.vibrate) navigator.vibrate(14);
-      session.counts[c.id] = cnt + 1;
-      session.history.push(c.id);
-      session.lastId = c.id;
-      const newTot = totalWbc();
-      if (!c.nrbc && newTot === session.target) playClick("done");
-      else playClick(c.imm ? "imm" : "normal");
-      renderAll();
-    };
-    grid.appendChild(btn);
-  });
+  const container = document.getElementById("cellContainer");
+  container.innerHTML = "";
+
+  if (db.layout === "grouped") {
+    ["white", "abnormal", "red"].forEach(groupKey => {
+      const cells = WBC.filter(c => c.group === groupKey);
+      const wrap = document.createElement("div");
+      wrap.className = "acc-group";
+      const isOpen = openGroups[groupKey];
+      const lbl = GROUP_LABELS[groupKey];
+      const groupSum = cells.reduce((s, c) => s + (session.counts[c.id] || 0), 0);
+
+      const hdr = document.createElement("button");
+      hdr.className = "acc-header";
+      hdr.innerHTML = `
+        <span>${db.lang === "en" ? lbl.en : `${lbl.en} — <span class="rtl">${lbl.fa}</span>`}</span>
+        <span class="num sub">${groupSum} &nbsp; ${isOpen ? "▲" : "▼"}</span>`;
+      hdr.onclick = () => { openGroups[groupKey] = !openGroups[groupKey]; renderCounter(); };
+
+      const body = document.createElement("div");
+      body.className = `acc-body ${isOpen ? "" : "collapsed"}`;
+      cells.forEach(c => {
+        const cnt = session.counts[c.id] || 0;
+        const pct = !c.nrbc && tot > 0 ? `${((cnt * 100) / tot).toFixed(1)}%` : "";
+        const card = document.createElement("div");
+        card.className = `grouped-card ${session.lastId === c.id ? "last-hit" : ""}`;
+        card.innerHTML = `
+          <div class="grouped-badge num">${cnt}</div>
+          <div class="grouped-mid">
+            <div class="code ${c.imm ? "imm" : ""}">${c.code}</div>
+            <div style="font-size:12px;font-weight:600">${c.en}</div>
+            ${db.lang === "en" ? "" : `<div class="sub rtl">${c.fa}</div>`}
+          </div>
+          <div class="grouped-foot">
+            <span class="num">${pct || (c.nrbc ? "NRBC" : "0%")}</span>
+            <button type="button" class="btn-minus" title="-1">−</button>
+          </div>`;
+        card.onclick = () => incrementCell(c);
+        card.querySelector(".btn-minus").onclick = (e) => { e.stopPropagation(); decrementCell(c.id); };
+        body.appendChild(card);
+      });
+
+      wrap.appendChild(hdr);
+      wrap.appendChild(body);
+      container.appendChild(wrap);
+    });
+  } else {
+    const grid = document.createElement("div");
+    grid.className = "grid-cells";
+    WBC.forEach((c, idx) => grid.appendChild(renderCellCardGrid(c, idx, tot)));
+    container.appendChild(grid);
+  }
 }
 
 function renderMorph() {
@@ -265,7 +429,7 @@ function buildReportText(rec = session) {
       active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`));
     }
   });
-  lines.push("", "Generated by HemoCount v2.0 • Oligosoft");
+  lines.push("", "Generated by HemoCount v2.1 • Oligosoft");
   return lines.join("\n");
 }
 
@@ -274,6 +438,7 @@ function renderReport() {
 }
 
 function renderProfileAndHistory() {
+  const tx = t();
   const sel = document.getElementById("profileSelect");
   sel.innerHTML = db.profiles.map(p => `<option value="${p.id}" ${p.id === db.activeProfileId ? "selected" : ""}>${p.name}</option>`).join("");
   const p = activeProfile();
@@ -286,7 +451,7 @@ function renderProfileAndHistory() {
   document.getElementById("syncStatus").textContent = `Pending sync: ${pending} • Total saved: ${p.records.length}`;
 
   const list = document.getElementById("historyList");
-  list.innerHTML = p.records.length ? "" : `<div class="sub">No saved reports yet.</div>`;
+  list.innerHTML = p.records.length ? "" : `<div class="sub">${tx.noRecords}</div>`;
   p.records.forEach(r => {
     const div = document.createElement("div");
     div.className = "hist-item";
@@ -296,8 +461,8 @@ function renderProfileAndHistory() {
         <div class="sub num">${new Date(r.updatedAt).toLocaleString()}</div>
       </div>
       <div class="controls">
-        <button data-act="load">Load</button>
-        <button data-act="del">Delete</button>
+        <button data-act="load">${tx.load}</button>
+        <button data-act="del">${tx.del}</button>
       </div>`;
     div.querySelector('[data-act="load"]').onclick = () => {
       Object.assign(session, JSON.parse(JSON.stringify(r)));
@@ -320,13 +485,28 @@ async function syncPending() {
     return;
   }
   try {
+    // Strip patientName before sending to cloud server for privacy
+    const sanitized = dirty.map(r => ({
+      id: r.id,
+      sample_code: r.header.sampleId || null,
+      target_count: r.target,
+      counts: r.counts,
+      grades: r.grades,
+      platelet_estimate: r.plt,
+      raw_wbc: r.header.rawWbc ? parseFloat(r.header.rawWbc) : null,
+      updated_at: new Date(r.updatedAt).toISOString()
+    }));
+
+    const isSupabase = db.syncUrl.includes("supabase.co");
+    const headers = {
+      "Content-Type": "application/json",
+      ...(db.syncToken ? { Authorization: `Bearer ${db.syncToken}` } : {}),
+      ...(isSupabase && db.syncToken ? { apikey: db.syncToken, Prefer: "resolution=merge-duplicates" } : {})
+    };
     const res = await fetch(db.syncUrl, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(db.syncToken ? { Authorization: `Bearer ${db.syncToken}` } : {})
-      },
-      body: JSON.stringify({ profileId: p.id, records: dirty })
+      headers,
+      body: JSON.stringify(isSupabase ? sanitized : { profileId: p.id, records: sanitized })
     });
     if (res.ok) {
       dirty.forEach(r => { r.dirty = false; });
@@ -337,7 +517,7 @@ async function syncPending() {
 }
 
 function renderAll() {
-  document.getElementById("btnSound").textContent = `Sound: ${db.sound ? "ON" : "OFF"}`;
+  applyUiLanguage();
   renderNetStatus();
   renderCounter();
   renderMorph();
@@ -356,6 +536,8 @@ document.querySelectorAll(".tabs button").forEach(b => {
 });
 
 document.getElementById("profileSelect").onchange = e => { db.activeProfileId = e.target.value; saveDb(); renderAll(); };
+document.getElementById("btnLayout").onclick = () => { db.layout = db.layout === "grid" ? "grouped" : "grid"; saveDb(); renderAll(); };
+document.getElementById("btnVibrate").onclick = () => { db.vibrate = !db.vibrate; if (db.vibrate) triggerVibrate(25); saveDb(); renderAll(); };
 document.getElementById("btnSound").onclick = () => { db.sound = !db.sound; saveDb(); renderAll(); };
 document.getElementById("btnLang").onclick = () => { db.lang = db.lang === "both" ? "en" : "both"; saveDb(); renderAll(); };
 document.getElementById("btnTheme").onclick = () => {
@@ -365,13 +547,8 @@ document.getElementById("btnTheme").onclick = () => {
 document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { session.target = Number(b.dataset.target); renderCounter(); });
 document.querySelectorAll(".plt-btn").forEach(b => b.onclick = () => { session.plt = b.dataset.plt; renderMorph(); renderReport(); });
 
-function decId(id) {
-  if (!id || !session.counts[id]) return;
-  const cur = session.counts[id] - 1;
-  if (cur <= 0) delete session.counts[id]; else session.counts[id] = cur;
-}
-document.getElementById("btnDecLast").onclick = () => { decId(session.lastId); renderAll(); };
-document.getElementById("btnUndo").onclick = () => { const last = session.history.pop(); decId(last); renderAll(); };
+document.getElementById("btnDecLast").onclick = () => decrementCell(session.lastId);
+document.getElementById("btnUndo").onclick = () => { const last = session.history.pop(); decrementCell(last); };
 document.getElementById("btnReset").onclick = () => { session.counts = {}; session.history = []; session.lastId = null; renderAll(); };
 document.getElementById("morphSearch").oninput = renderMorph;
 
@@ -384,14 +561,9 @@ document.getElementById("btnSaveCase").onclick = () => {
   const p = activeProfile();
   const id = session.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
   const rec = {
-    id,
-    updatedAt: Date.now(),
-    dirty: true,
-    target: session.target,
-    counts: { ...session.counts },
-    grades: { ...session.grades },
-    plt: session.plt,
-    header: { ...session.header }
+    id, updatedAt: Date.now(), dirty: true, target: session.target,
+    counts: { ...session.counts }, grades: { ...session.grades },
+    plt: session.plt, header: { ...session.header }
   };
   const idx = p.records.findIndex(x => x.id === id);
   if (idx >= 0) p.records[idx] = rec; else p.records.unshift(rec);
@@ -406,7 +578,7 @@ document.getElementById("syncUrl").oninput = e => { db.syncUrl = e.target.value.
 document.getElementById("syncToken").oninput = e => { db.syncToken = e.target.value.trim(); saveDb(); };
 
 document.getElementById("btnAddProfile").onclick = () => {
-  const name = prompt("Profile name / نام پروفایل:");
+  const name = prompt(db.lang === "en" ? "Profile name:" : "نام پروفایل:");
   if (!name) return;
   const p = defaultProfile(`p_${Date.now()}`, name.trim(), "");
   db.profiles.push(p);
@@ -447,17 +619,10 @@ window.addEventListener("keydown", e => {
   if (["INPUT", "SELECT"].includes(document.activeElement?.tagName)) return;
   if (e.key >= "1" && e.key <= "9") {
     const cell = WBC[Number(e.key) - 1];
-    if (cell) {
-      session.counts[cell.id] = (session.counts[cell.id] || 0) + 1;
-      session.history.push(cell.id);
-      session.lastId = cell.id;
-      playClick(cell.imm ? "imm" : "normal");
-      renderAll();
-    }
+    if (cell) incrementCell(cell);
   } else if (e.key === "Backspace") {
     const last = session.history.pop();
-    decId(last);
-    renderAll();
+    decrementCell(last);
   }
 });
 

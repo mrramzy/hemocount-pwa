@@ -10,12 +10,12 @@
     :root {
       --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
       --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
-      --danger: #f87171; --warn: #fbbf24; --border: #334155;
+      --badge: #7c3aed; --danger: #f87171; --warn: #fbbf24; --border: #334155;
     }
     [data-theme="light"] {
       --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9;
       --text: #0f172a; --muted: #475569; --accent: #0284c7;
-      --danger: #dc2626; --warn: #d97706; --border: #cbd5e1;
+      --badge: #6d28d9; --danger: #dc2626; --warn: #d97706; --border: #cbd5e1;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,14 +28,19 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
     }
-    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid var(--border);
+    }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
     .dot.offline { background: var(--warn); }
     .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     button, input, select { font: inherit; color: inherit; }
     button {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 12px; cursor: pointer;
+      border-radius: 8px; padding: 7px 11px; cursor: pointer; font-size: 13px;
     }
     button.primary { background: var(--accent); color: #08111e; border-color: transparent; font-weight: 600; }
     button.active { outline: 2px solid var(--accent); }
@@ -60,17 +65,59 @@
       font-size: 12px; padding: 4px 8px; border-radius: 999px;
       background: rgba(251, 191, 36, .15); border: 1px solid var(--warn); color: var(--warn);
     }
-    .grid-cells { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); }
-    .cell-btn {
-      text-align: left; display: flex; flex-direction: column; justify-content: space-between;
-      min-height: 96px; padding: 10px; border-radius: 10px; transition: transform .08s, border-color .15s;
+
+    /* Grid Layout (Default) */
+    .grid-cells { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); }
+    .cell-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; display: flex; flex-direction: column;
+      justify-content: space-between; min-height: 112px; position: relative;
+      cursor: pointer; user-select: none; transition: border-color .15s;
     }
-    .cell-btn.last-hit { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .cell-top { display: flex; justify-content: space-between; align-items: baseline; }
+    .cell-card.last-hit { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .cell-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .code { font-weight: 700; color: var(--accent); font-size: 13px; }
     .code.imm { color: var(--danger); }
     .cnt { font-size: 22px; font-weight: 700; }
     .sub { font-size: 11px; color: var(--muted); }
+    .cell-actions {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px;
+    }
+    .btn-minus {
+      padding: 2px 9px; font-size: 13px; font-weight: 700; border-radius: 6px;
+      background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.45);
+      color: var(--danger); line-height: 1.4;
+    }
+    .btn-minus:hover { background: rgba(248, 113, 113, 0.28); }
+
+    /* Grouped Accordion Layout */
+    .acc-group { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+    .acc-header {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: var(--surface); border: none; border-radius: 0;
+      font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .acc-body { padding: 10px 12px 12px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+    .acc-body.collapsed { display: none; }
+    .grouped-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+      cursor: pointer; user-select: none;
+    }
+    .grouped-card.last-hit { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .grouped-badge {
+      background: var(--badge); color: #fff; font-weight: 700; text-align: center;
+      padding: 4px 6px; font-size: 15px;
+    }
+    .grouped-mid {
+      padding: 10px 8px 6px; text-align: center; flex: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    .grouped-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 8px 8px; font-size: 11px; color: var(--muted);
+    }
+
     .morph-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
       padding: 10px 0; border-bottom: 1px solid var(--border);
@@ -104,9 +151,10 @@
       max-width: 1280px; margin: 0 auto;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
     .footer-links a {
       color: var(--accent); text-decoration: none; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .footer-links a:hover { text-decoration: underline; }
     @media print {
@@ -119,11 +167,19 @@
 <body>
   <header>
     <div class="brand">
+      <span class="brand-logo" title="HemoCount">
+        <svg width="20" height="20" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="64" cy="64" r="42" stroke="#38bdf8" stroke-width="12"/>
+          <circle cx="64" cy="64" r="14" fill="#f87171"/>
+        </svg>
+      </span>
       <span id="netDot" class="dot" title="Online"></span>
       <span>HemoCount • CLSI H20-A2</span>
     </div>
     <div class="controls">
-      <select id="profileSelect" style="width:auto;padding:7px 10px;"></select>
+      <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
+      <button id="btnLayout">Layout: Grid</button>
+      <button id="btnVibrate">Vibrate: ON</button>
       <button id="btnSound">Sound: ON</button>
       <button id="btnLang">FA / EN</button>
       <button id="btnTheme">Light / Dark</button>
@@ -133,10 +189,10 @@
 
   <main>
     <div class="tabs no-print">
-      <button class="active" data-tab="counter">Counter</button>
-      <button data-tab="morphology">Morphology</button>
-      <button data-tab="report">Report</button>
-      <button data-tab="history">History & Profile</button>
+      <button class="active" data-tab="counter" id="tabCounter">Counter</button>
+      <button data-tab="morphology" id="tabMorph">Morphology</button>
+      <button data-tab="report" id="tabReport">Report</button>
+      <button data-tab="history" id="tabHistory">History & Profile</button>
     </div>
 
     <section id="counter" class="panel active">
@@ -161,14 +217,14 @@
         </div>
         <div id="clsiAlerts" class="alerts"></div>
       </div>
-      <div class="grid-cells" id="cellGrid"></div>
+      <div id="cellContainer"></div>
     </section>
 
     <section id="morphology" class="panel">
       <div class="card">
         <input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" />
         <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <span class="sub">Platelet Estimate:</span>
+          <span class="sub" id="pltEstLabel">Platelet Estimate:</span>
           <button class="plt-btn active" data-plt="Adequate">Adequate</button>
           <button class="plt-btn" data-plt="Decreased">Decreased</button>
           <button class="plt-btn" data-plt="Increased">Increased</button>
@@ -181,7 +237,7 @@
       <div class="card no-print">
         <div class="row-inputs">
           <input id="sampleId" placeholder="Sample ID" />
-          <input id="patientName" placeholder="Patient Name (Optional)" />
+          <input id="patientName" placeholder="Patient Name (Local Only)" />
           <input id="rawWbc" type="number" step="0.01" placeholder="Raw WBC (x10³/µL)" />
         </div>
         <div class="controls">
@@ -196,12 +252,15 @@
 
     <section id="history" class="panel">
       <div class="card">
-        <div style="font-weight:700;margin-bottom:8px;">User Profile & Cloud Sync (Offline-First)</div>
+        <div style="font-weight:700;margin-bottom:8px;" id="profileCardTitle">User Profile & Cloud Sync (Supabase / Offline-First)</div>
         <div class="row-inputs">
           <input id="profName" placeholder="Operator Name / نام کاربر" />
           <input id="profCode" placeholder="Lab ID / کد پرسنلی" />
-          <input id="syncUrl" placeholder="Optional Cloud Sync URL (https://...)" />
-          <input id="syncToken" placeholder="Optional Bearer Token" />
+          <input id="syncUrl" placeholder="Supabase URL / Cloud Sync Endpoint" />
+          <input id="syncToken" placeholder="Supabase Anon Key / Bearer Token" />
+        </div>
+        <div class="sub" style="margin-bottom:10px;" id="privacyNote">
+          Privacy: Patient names are never sent to the server — only anonymized sample codes & counts sync.
         </div>
         <div class="controls">
           <button class="primary" id="btnAddProfile">New Profile</button>
@@ -213,7 +272,7 @@
         <div id="syncStatus" class="sub" style="margin-top:8px;">Pending sync: 0</div>
       </div>
       <div class="card">
-        <div style="font-weight:700;margin-bottom:8px;">Saved Smear Reports</div>
+        <div style="font-weight:700;margin-bottom:8px;" id="historyCardTitle">Saved Smear Reports</div>
         <div id="historyList"></div>
       </div>
     </section>
@@ -222,12 +281,17 @@
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount v2.0</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
-        <span class="sub"> — Offline-First CLSI H20-A2 Hematology Tool</span>
+        <strong>HemoCount v2.1</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
-        <a href="https://t.me/Drxerou" target="_blank" rel="noopener">Support / Admin (@Drxerou)</a>
-        <a href="https://t.me/Drxerou" target="_blank" rel="noopener">Send Feedback</a>
+        <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
+        <a id="linkFeedback" href="#" target="_blank" rel="noopener">Send Feedback</a>
+        <a id="linkTelegram" href="https://t.me/oligosoft" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+          </svg>
+          <span>oligosoft</span>
+        </a>
         <a href="https://github.com/mrramzy/hemocount-pwa" target="_blank" rel="noopener">GitHub</a>
         <span class="sub">© 2026 Oligosoft</span>
       </div>
