@@ -1,7 +1,7 @@
 {
-  "name": "HemoCount CLSI",
+  "name": "HemoCount CLSI • Oligosoft",
   "short_name": "HemoCount",
-  "description": "Offline Hematology Cell Counter & CLSI Peripheral Blood Smear Report",
+  "description": "Offline-First Hematology Cell Counter & CLSI H20-A2 Peripheral Blood Smear Report by Oligosoft",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
