@@ -235,7 +235,7 @@ function switchAccount(user){
   if(!persistDraft())return false;
   account=user;storageKey=user?"hemocount_v22_user_"+user.id:"hemocount_v22_guest";
   db=readDb(storageKey);replaceSession(db.drafts[db.activeProfileId]);syncMessage="";
-  document.getElementById("accountButton").textContent=user?"Sign out / خروج":"Login / Sign up";
+  document.getElementById("accountButton").textContent=user?"Profile":"Profile";
   renderAll();return true;
 }
 const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -527,6 +527,7 @@ function renderProfileAndHistory() {
   const sel = document.getElementById("profileSelect");
   sel.innerHTML = db.profiles.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === db.activeProfileId ? "selected" : ""}>${escapeHtml(db.lang!=="en"&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name)}</option>`).join("");
   const p = activeProfile();
+  document.getElementById("quickName").value=p.name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":p.name;
   document.getElementById("profName").value = p.name;
   document.getElementById("profCode").value = p.code;
   const consent=document.getElementById("syncConsent");
@@ -596,6 +597,8 @@ async function syncPending() {
 
 function renderAll() {
   applyUiLanguage();
+  document.getElementById("accountButton").textContent=db.lang==="en"?"Profile":"پروفایل";
+  document.dispatchEvent(new Event("hemo-language"));
   renderNetStatus();
   renderCounter();
   renderMorph();
@@ -620,7 +623,7 @@ document.getElementById("btnSound").onclick = () => { db.sound = !db.sound; save
 document.getElementById("btnLang").onclick = () => { db.lang = db.lang === "both" ? "en" : "both"; saveDb(); renderAll(); };
 document.getElementById("btnTheme").onclick = () => {
   const h = document.documentElement;
-  h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
+  h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark"; themeIcon();
 };
 document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { session.target = Number(b.dataset.target); renderCounter(); });
 document.querySelectorAll(".plt-btn").forEach(b => b.onclick = () => { session.plt = b.dataset.plt; renderMorph(); renderReport(); });
@@ -787,7 +790,7 @@ document.getElementById("guestButton").onclick=()=>{try{localStorage.setItem("he
 dialog.addEventListener("cancel",e=>{e.preventDefault();if(!authBusy)dialog.close();});
 document.getElementById("accountButton").onclick=async()=>{
   if(syncBusy)return;
-  if(account){if(!switchAccount(null))return;showAuth();await HemoCloud.logout();}
+  if(account){document.getElementById("tabHistory").click();}
   else showAuth();
 };
 // Discard email-confirmation fragment without persisting tokens; user signs in explicitly.
@@ -797,9 +800,12 @@ document.getElementById("splash").hidden=true;
 let guestPreferred=false;try{guestPreferred=localStorage.getItem("hemo_guest_preference")==="1";}catch{}
 if(!guestPreferred)showAuth();
 const mobileTheme=document.getElementById("mobileTheme");
-function themeIcon(){const dark=db.theme==="dark";mobileTheme.textContent=dark?"☀":"☾";}
+function themeIcon(){const dark=document.documentElement.dataset.theme==="dark";mobileTheme.textContent=dark?"☾":"☀";document.getElementById("btnTheme").textContent=mobileTheme.textContent;}
 mobileTheme.onclick=()=>{document.getElementById("btnTheme").click();themeIcon();};themeIcon();
-document.getElementById("quickRename").onclick=()=>{const name=prompt(db.lang==="en"?"Operator name":"نام کاربر",activeProfile().name);if(name&&name.trim()){activeProfile().name=name.trim().slice(0,100);saveDb();renderProfileAndHistory();}};
+const quickName=document.getElementById("quickName");quickName.readOnly=true;
+document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;quickName.focus();quickName.select();};
+quickName.onchange=()=>{if(quickName.value.trim()){activeProfile().name=quickName.value.trim().slice(0,100);saveDb();renderProfileAndHistory();}quickName.readOnly=true;};
+quickName.onkeydown=e=>{if(e.key==="Enter")quickName.blur();};
 const settingsButton=document.getElementById("mobileSettings");
 settingsButton.onclick=()=>{const open=document.querySelector("header").classList.toggle("settings-open");settingsButton.setAttribute("aria-expanded",String(open));};
 
