@@ -29,3 +29,12 @@ Live V2.1 opened in browser. Local V2.2 full browser suite could not launch beca
 - Cache identity is derived from staged public app/asset bytes, including public auth configuration, in both staging flows.
 - Sign-out switches to the guest context before network logout; imported backup drafts are restored under new local profile IDs.
 - RC1 baseline core suite also passed on the owner's Windows machine. RC2 core suite and Python staging passed locally. Supabase remains unconfigured; browser acceptance and clinical review are release gates. No production deployment.
+
+### Windows acceptance QA (2026-12-18)
+- Checked out RC2 commit fb7953f on the owner's Windows device into a separate Desktop test directory; no production files modified.
+- Node core regression PASS on Windows.
+- Python staging and loopback HTTP server PASS (HTTP 200 and RC2 marker).
+- Playwright 1.51.1 using installed Google Chrome: PASS guest, keyboard counting, decrement/undo, synthetic correction arithmetic, local save, escaping sample ID, draft recovery, offline reload, reset; no page errors.
+- Additional tests/update.cjs executed on an independent ephemeral loopback origin: PASS real service worker waiting, defer, explicit activation and preservation of active count across reload.
+- PowerShell execution disabled by device policy. No policy changed; use Python or START_TEST.cmd. PowerShell script runtime remains unverified.
+- Real Supabase sign-up/email verification, RLS against two actual accounts, actual cloud sync and laboratory acceptance remain pending. This is a test build, not a clinical production release.
