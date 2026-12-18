@@ -220,10 +220,13 @@
       body { background: #fff; color: #000; }
       pre.report { border: none; background: #fff; color: #000; }
     }
-  </style>
+   
+#settingsMenu{display:flex;gap:6px;align-items:center} .name-edit{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden}.name-edit input{width:130px;min-width:0;border:0;background:transparent}.name-edit button{border:0} #profileSelect{display:none!important} .tabs{position:sticky;top:60px;z-index:8;background:var(--bg);padding:6px 0;flex-wrap:nowrap;overflow-x:auto} .tabs button{flex-shrink:0}
+@media(max-width:600px){header{position:sticky!important;top:0;flex-wrap:nowrap}header .controls{display:flex!important;width:auto!important;flex-wrap:nowrap!important;position:static!important;padding:0!important}#settingsMenu{display:none;position:absolute;right:8px;top:100%;width:210px;padding:8px;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003}header.settings-open #settingsMenu{display:grid}header.settings-open .controls #settingsMenu :is(#quickRename,#btnLayout,#btnVibrate,#btnSound,#btnLang){position:static!important;width:auto;box-shadow:none}#settingsMenu .name-edit input{width:100%}#settingsMenu .name-edit button{flex:none}.tabs{display:flex;top:48px}.tabs button{flex:1 0 auto;padding:6px 9px}}
+</style>
 </head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.2 • Oligosoft</span></div>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.3 • Oligosoft</span></div>
   <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
     <button id="authLanguage" type="button" aria-label="Change language">فارسی</button>
     <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
@@ -256,16 +259,16 @@
       <span>HemoCount</span>
     </div>
     <div class="controls">
-      <button id="accountButton">Login / Sign up</button>
-      <button id="mobileTheme" type="button" aria-label="Toggle theme">☀ / ☾</button>
+      <button id="accountButton">Profile</button>
+      <button id="mobileTheme" type="button" aria-label="Toggle theme">☾</button>
       <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings">⚙</button>
-      <button id="quickRename" type="button">Edit name</button>
+      <div id="settingsMenu"><div class="name-edit"><input id="quickName" aria-label="Operator name" maxlength="100"><button id="quickRename" type="button" aria-label="Edit name">✎</button></div>
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
       <button id="btnLayout">Layout: Grid</button>
       <button id="btnVibrate">Vibrate: ON</button>
       <button id="btnSound">Sound: ON</button>
       <button id="btnLang">FA / EN</button>
-      <button id="btnTheme">Light / Dark</button>
+      </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
       <button id="btnInstall" style="display:none" class="primary">Install</button>
     </div>
   </header>
