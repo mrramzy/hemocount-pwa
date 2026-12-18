@@ -40,10 +40,10 @@ const UI_TEXT = {
     searchPlaceholder: "Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)",
     pltEst: "Platelet Estimate:",
     adequate: "Adequate", decreased: "Decreased", increased: "Increased",
-    sampleId: "Sample ID", patientName: "Patient Name (Local Only)", rawWbc: "Raw WBC (x10³/µL)",
+    sampleId: "Sample ID", patientName: "Patient Name (Local Only)", rawWbc: "Uncorrected WBC (x10³/µL)",
     saveCase: "Save to Profile", copy: "Copy Report", print: "Print / Save PDF", exportJson: "Export JSON",
     profileTitle: "User Profile & Cloud Sync (Supabase / Offline-First)",
-    privacy: "Privacy: Patient names are never sent to the server — only anonymized sample codes & counts sync.",
+    privacy: "Privacy: Only count snapshots sync after opt-in. Names, sample IDs, raw WBC, morphology and operator details stay local.",
     newProfile: "New Profile", syncNow: "Sync Pending", backupAll: "Backup All JSON", restore: "Restore JSON",
     historyTitle: "Saved Smear Reports", noRecords: "No saved reports yet.",
     load: "Load", del: "Delete", support: "Support / Admin", feedback: "Send Feedback"
@@ -57,10 +57,10 @@ const UI_TEXT = {
     searchPlaceholder: "جستجو (Schistocyte، Howell-Jolly، چدیاک-هیگاشی، مالاریا...)",
     pltEst: "تخمین پلاکت:",
     adequate: "کافی (Adequate)", decreased: "کاهش‌یافته (Decreased)", increased: "افزایش‌یافته (Increased)",
-    sampleId: "کد نمونه", patientName: "نام بیمار (فقط محلی)", rawWbc: "WBC خام (x10³/µL)",
+    sampleId: "کد نمونه", patientName: "نام بیمار (فقط محلی)", rawWbc: "WBC اصلاح‌نشده (x10³/µL)",
     saveCase: "ذخیره در پروفایل", copy: "کپی گزارش", print: "چاپ / ذخیره PDF", exportJson: "خروجی JSON",
     profileTitle: "پروفایل کاربر و همگام‌سازی ابری (Supabase / آفلاین)",
-    privacy: "حریم خصوصی: نام بیمار به سرور ارسال نمی‌شود — فقط کد نمونه و شمارش‌ها همگام می‌شوند.",
+    privacy: "حریم خصوصی: فقط شمارش‌های بدون شناسه با رضایت کاربر همگام می‌شوند. نام، کد نمونه، مورفولوژی و WBC خام محلی هستند.",
     newProfile: "پروفایل جدید", syncNow: "همگام‌سازی", backupAll: "بکاپ کل JSON", restore: "بازیابی JSON",
     historyTitle: "گزارش‌های ذخیره‌شده", noRecords: "هنوز گزارشی ذخیره نشده است.",
     load: "باز کردن", del: "حذف", support: "پشتیبانی / ادمین", feedback: "ارسال فیدبک"
@@ -142,33 +142,103 @@ const MORPH = [
   ]]
 ];
 
-const DB_KEY = "hemocount_v2_db";
-const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({
-  id, name, code, records: []
-});
-
-const db = Object.assign({
-  activeProfileId: "default",
-  sound: true,
-  vibrate: true,
-  layout: "grid", // "grid" | "grouped"
-  lang: "both",   // "both" (FA UI + EN/FA cells) | "en"
-  syncUrl: "",
-  syncToken: "",
-  profiles: [defaultProfile()]
-}, JSON.parse(localStorage.getItem(DB_KEY) || "{}"));
-
-const openGroups = { white: true, abnormal: true, red: true };
-
-function t() { return db.lang === "en" ? UI_TEXT.en : UI_TEXT.fa; }
-function activeProfile() { return db.profiles.find(p => p.id === db.activeProfileId) || db.profiles[0]; }
-function saveDb() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
-
-const session = {
-  target: 100, counts: {}, history: [], grades: {},
-  plt: "Adequate", lastId: null,
-  header: { sampleId: "", patientName: "", rawWbc: "" }
-};
+const LEGACY_KEY = "hemocount_v2_db";
+let account = null;
+let storageKey = "hemocount_v22_guest";
+let lastStored = null;
+let syncBusy = false, syncMessage = "";
+const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[]});
+const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
+const blankSession = () => ({target:100,counts:{},history:[],grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
+const uuid = () => crypto.randomUUID();
+const validUuid = id => typeof id==="string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+const safeText = v => typeof v === "string" ? v.slice(0,500) : "";
+function cleanCounts(value) {
+  return Object.fromEntries(WBC.flatMap(c=>Number.isInteger(value?.[c.id]) && value[c.id]>0 && value[c.id]<=99999 ? [[c.id,value[c.id]]] : []));
+}
+function cleanSession(value={}) {
+  if(!value || typeof value!=="object")value={};
+  const result=blankSession();
+  result.target=[100,200,500].includes(value.target)?value.target:100;
+  result.counts=cleanCounts(value.counts);
+  const remaining={...result.counts};
+  result.history=Array.isArray(value.history)?value.history.filter(id=>remaining[id]>0 && remaining[id]-- > 0):[];
+  // Older saved reports lack event history; reconstruct a deterministic history.
+  for(const [id,n] of Object.entries(remaining)) for(let i=0;i<n;i++)result.history.push(id);
+  result.lastId=result.history.at(-1)||null;
+  for(const [, , graded, items] of MORPH) for(const [id] of items) {
+    const v=value.grades?.[id];
+    if((graded?["1+","2+","3+","4+"]:["Present","+"]).includes(v))result.grades[id]=v;
+  }
+  result.plt=["Adequate","Decreased","Increased"].includes(value.plt)?value.plt:"Adequate";
+  for(const k of Object.keys(result.header))result.header[k]=safeText(value.header?.[k]);
+  if(validUuid(value.id))result.id=value.id;
+  return result;
+}
+function normalizeDb(value, trusted=false) {
+  const result=freshDb();
+  if(!value || !Array.isArray(value.profiles))return result;
+  for(const k of ["sound","vibrate"])if(typeof value[k]==="boolean")result[k]=value[k];
+  if(["grid","grouped"].includes(value.layout))result.layout=value.layout;
+  if(["both","en"].includes(value.lang))result.lang=value.lang;
+  const used=new Set();
+  result.profiles=value.profiles.filter(p=>p && typeof p==="object").map(p=>{
+    let id=safeText(p.id);
+    if(!id || used.has(id) || ["__proto__","constructor","prototype"].includes(id))id=uuid();
+    used.add(id);
+    const records=Array.isArray(p.records)?p.records.filter(r=>r && typeof r==="object").map(r=>({
+      ...cleanSession(r),id:validUuid(r.id)?r.id:uuid(),updatedAt:Number.isFinite(r.updatedAt)?r.updatedAt:Date.now(),
+      ...(trusted && validUuid(r.cloudId)?{cloudId:r.cloudId,dirty:r.dirty===true}: {})
+    })):[];
+    return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records};
+  });
+  if(!result.profiles.length)result.profiles=[defaultProfile()];
+  result.activeProfileId=result.profiles.some(p=>p.id===value.activeProfileId)?value.activeProfileId:result.profiles[0].id;
+  if(trusted){
+    result.cloudConsent=value.cloudConsent===true;
+    result.tombstones=Array.isArray(value.tombstones)?value.tombstones.filter(x=>validUuid(x?.id)).map(x=>({id:x.id,dirty:x.dirty===true})):[];
+  }
+  for(const p of result.profiles)if(value.drafts?.[p.id])result.drafts[p.id]=cleanSession(value.drafts[p.id]);
+  return result;
+}
+function readDb(key) {
+  try {
+    const raw=localStorage.getItem(key);lastStored=raw;
+    if(raw)return normalizeDb(JSON.parse(raw),true);
+    if(key==="hemocount_v22_guest")return normalizeDb(JSON.parse(localStorage.getItem(LEGACY_KEY)||"null"));
+  } catch { document.getElementById("storageWarning").hidden=false; }
+  return freshDb();
+}
+let db=readDb(storageKey);
+const session=blankSession();
+function replaceSession(value) {
+  for(const key of Object.keys(session))delete session[key];
+  Object.assign(session,cleanSession(value));
+  for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
+}
+const openGroups = {white:true,abnormal:true,red:true};
+function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
+function activeProfile(){return db.profiles.find(p=>p.id===db.activeProfileId)||db.profiles[0];}
+function saveDb(){
+  try{
+    if(localStorage.getItem(storageKey)!==lastStored)throw Error("Another tab changed data");
+    const serialized=JSON.stringify(db);localStorage.setItem(storageKey,serialized);lastStored=serialized;document.getElementById("storageWarning").hidden=true;return true;
+  }
+  catch{document.getElementById("storageWarning").hidden=false;return false;}
+}
+function persistDraft(){db.drafts[activeProfile().id]=cleanSession(session);return saveDb();}
+function switchProfile(id){
+  if(!persistDraft())return;
+  db.activeProfileId=id;replaceSession(db.drafts[id]);persistDraft();renderAll();
+}
+function switchAccount(user){
+  if(!persistDraft())return false;
+  account=user;storageKey=user?"hemocount_v22_user_"+user.id:"hemocount_v22_guest";
+  db=readDb(storageKey);replaceSession(db.drafts[db.activeProfileId]);syncMessage="";
+  document.getElementById("accountButton").textContent=user?"Sign out / خروج":"Guest / مهمان";
+  renderAll();return true;
+}
+const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 let audioCtx = null;
 function playClick(kind = "normal") {
@@ -196,6 +266,7 @@ function totalWbc() {
 }
 
 function incrementCell(c) {
+  if ((session.counts[c.id]||0)>=99999) return;
   session.counts[c.id] = (session.counts[c.id] || 0) + 1;
   session.history.push(c.id);
   session.lastId = c.id;
@@ -212,6 +283,9 @@ function incrementCell(c) {
 
 function decrementCell(id) {
   if (!id || !session.counts[id]) return;
+  const historyIndex=session.history.lastIndexOf(id);
+  if(historyIndex>=0)session.history.splice(historyIndex,1);
+  session.lastId=session.history.at(-1)||null;
   const cur = session.counts[id] - 1;
   if (cur <= 0) delete session.counts[id]; else session.counts[id] = cur;
   triggerVibrate(10);
@@ -288,11 +362,12 @@ function renderCellCardGrid(c, idx, tot) {
 }
 
 function renderCounter() {
+  persistDraft();
   const tot = totalWbc();
   const nrbc = session.counts.nrbc || 0;
   const tx = t();
   document.getElementById("totalLabel").textContent = `${tot} / ${session.target}`;
-  document.getElementById("nrbcLabel").textContent = `NRBC: ${nrbc} / ${tot || session.target} WBC`;
+  document.getElementById("nrbcLabel").textContent = `NRBC: ${nrbc} (${tot ? (nrbc*100/tot).toFixed(1)+" / 100 WBC" : "ratio unavailable"})`;
   document.getElementById("progressBar").style.width = `${Math.min(100, (tot / session.target) * 100)}%`;
 
   document.querySelectorAll(".target-btn").forEach(b => {
@@ -307,7 +382,7 @@ function renderCounter() {
   const alerts = [];
   const blastPct = tot > 0 ? ((session.counts.blast || 0) * 100) / tot : 0;
   if (blastPct >= 20) alerts.push(`Blast ${blastPct.toFixed(1)}% (Review)`);
-  if (nrbc >= 10) alerts.push(`NRBC ${nrbc} (Verify Corrected WBC)`);
+  if (tot > 0 && nrbc * 100 / tot >= 10) alerts.push(`NRBC ${nrbc} (Verify Corrected WBC)`);
   if (session.grades.schisto) alerts.push(`Schistocyte ${session.grades.schisto}`);
   document.getElementById("clsiAlerts").innerHTML = alerts.map(a => `<span class="alert-chip">${a}</span>`).join("");
 
@@ -403,7 +478,7 @@ function renderMorph() {
 function buildReportText(rec = session) {
   const tot = WBC.filter(c => !c.nrbc).reduce((s, c) => s + (rec.counts[c.id] || 0), 0);
   const nrbc = rec.counts.nrbc || 0;
-  const raw = parseFloat(rec.header.rawWbc);
+  const raw = rec.header.rawWbc.trim() === "" ? NaN : Number(rec.header.rawWbc);
   const p = activeProfile();
   const lines = [
     "PERIPHERAL BLOOD SMEAR REPORT (CLSI H20-A2)",
@@ -412,8 +487,10 @@ function buildReportText(rec = session) {
     rec.header.sampleId ? `Sample ID: ${rec.header.sampleId}` : null,
     rec.header.patientName ? `Patient:   ${rec.header.patientName}` : null,
     `Total WBC Counted: ${tot}`,
-    nrbc > 0 ? `NRBC: ${nrbc} / ${tot || rec.target} WBC` : null,
-    (nrbc > 0 && !Number.isNaN(raw) && tot > 0) ? `Corrected WBC: ${((raw * tot) / (tot + nrbc)).toFixed(2)} x10³/µL` : null,
+    nrbc > 0 ? `NRBC: ${nrbc} counted; ${tot ? (nrbc*100/tot).toFixed(1)+" / 100 WBC" : "ratio unavailable"}` : null,
+    tot < rec.target ? "INCOMPLETE DIFFERENTIAL — review before reporting" : null,
+    nrbc > 0 && Number.isFinite(raw) ? "Correction assumes analyzer count includes NRBC; verify instrument and laboratory SOP." : null,
+    (nrbc > 0 && Number.isFinite(raw) && raw >= 0 && tot > 0) ? `Corrected WBC: ${((raw * tot) / (tot + nrbc)).toFixed(2)} x10³/µL` : null,
     "", "[WBC DIFFERENTIAL]",
     ...WBC.filter(c => !c.nrbc && (rec.counts[c.id] || 0) > 0).map(c => {
       const cnt = rec.counts[c.id];
@@ -429,26 +506,28 @@ function buildReportText(rec = session) {
       active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`));
     }
   });
-  lines.push("", "Generated by HemoCount v2.1 • Oligosoft");
+  lines.push("", "Generated by HemoCount v2.2 RC2 • Oligosoft");
   return lines.join("\n");
 }
 
 function renderReport() {
+  persistDraft();
   document.getElementById("reportOut").textContent = buildReportText(session);
 }
 
 function renderProfileAndHistory() {
   const tx = t();
   const sel = document.getElementById("profileSelect");
-  sel.innerHTML = db.profiles.map(p => `<option value="${p.id}" ${p.id === db.activeProfileId ? "selected" : ""}>${p.name}</option>`).join("");
+  sel.innerHTML = db.profiles.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === db.activeProfileId ? "selected" : ""}>${escapeHtml(p.name)}</option>`).join("");
   const p = activeProfile();
   document.getElementById("profName").value = p.name;
   document.getElementById("profCode").value = p.code;
-  document.getElementById("syncUrl").value = db.syncUrl || "";
-  document.getElementById("syncToken").value = db.syncToken || "";
-
-  const pending = p.records.filter(r => r.dirty).length;
-  document.getElementById("syncStatus").textContent = `Pending sync: ${pending} • Total saved: ${p.records.length}`;
+  const consent=document.getElementById("syncConsent");
+  consent.checked=!!account && db.cloudConsent;
+  consent.disabled=!account || !HemoCloud.configured;
+  document.getElementById("btnSyncNow").disabled=!account || !db.cloudConsent || syncBusy;
+  const pending=db.profiles.flatMap(x=>x.records).filter(r=>r.dirty && r.cloudId).length+db.tombstones.filter(x=>x.dirty).length;
+  document.getElementById("syncStatus").textContent=(syncMessage || (!account?"Local-only guest":!db.cloudConsent?"Cloud sync disabled":"Cloud ready"))+` • Pending: ${pending} • Saved: ${p.records.length}`;
 
   const list = document.getElementById("historyList");
   list.innerHTML = p.records.length ? "" : `<div class="sub">${tx.noRecords}</div>`;
@@ -457,7 +536,7 @@ function renderProfileAndHistory() {
     div.className = "hist-item";
     div.innerHTML = `
       <div>
-        <div style="font-weight:600">${r.header.sampleId || "Untitled"} ${r.dirty ? "• [Unsynced]" : "• [Synced]"}</div>
+        <div style="font-weight:600">${escapeHtml(r.header.sampleId || "Untitled")} ${r.cloudId ? (r.dirty ? "• [Pending]" : "• [Cloud snapshot]") : "• [Local]"}</div>
         <div class="sub num">${new Date(r.updatedAt).toLocaleString()}</div>
       </div>
       <div class="controls">
@@ -465,12 +544,16 @@ function renderProfileAndHistory() {
         <button data-act="del">${tx.del}</button>
       </div>`;
     div.querySelector('[data-act="load"]').onclick = () => {
-      Object.assign(session, JSON.parse(JSON.stringify(r)));
+      if(!persistDraft() || !confirm("Load report and replace current draft?"))return;
+      replaceSession(r);
       ["sampleId", "patientName", "rawWbc"].forEach(k => document.getElementById(k).value = session.header[k] || "");
       renderAll();
     };
     div.querySelector('[data-act="del"]').onclick = () => {
+      if(!confirm("Delete this saved snapshot?"))return;
+      if(r.cloudId && !db.tombstones.some(x=>x.id===r.cloudId))db.tombstones.push({id:r.cloudId,dirty:true});
       p.records = p.records.filter(x => x.id !== r.id);
+      if(session.id===r.id)delete session.id;
       saveDb(); renderProfileAndHistory();
     };
     list.appendChild(div);
@@ -478,42 +561,30 @@ function renderProfileAndHistory() {
 }
 
 async function syncPending() {
-  const p = activeProfile();
-  const dirty = p.records.filter(r => r.dirty);
-  if (!db.syncUrl || !navigator.onLine || !dirty.length) {
-    renderProfileAndHistory();
-    return;
-  }
+  if(syncBusy || !account || !db.cloudConsent || !navigator.onLine || !persistDraft())return;
+  const owner=account.id, current=db;
+  syncBusy=true;syncMessage="Syncing…";renderProfileAndHistory();
   try {
-    // Strip patientName before sending to cloud server for privacy
-    const sanitized = dirty.map(r => ({
-      id: r.id,
-      sample_code: r.header.sampleId || null,
-      target_count: r.target,
-      counts: r.counts,
-      grades: r.grades,
-      platelet_estimate: r.plt,
-      raw_wbc: r.header.rawWbc ? parseFloat(r.header.rawWbc) : null,
-      updated_at: new Date(r.updatedAt).toISOString()
-    }));
-
-    const isSupabase = db.syncUrl.includes("supabase.co");
-    const headers = {
-      "Content-Type": "application/json",
-      ...(db.syncToken ? { Authorization: `Bearer ${db.syncToken}` } : {}),
-      ...(isSupabase && db.syncToken ? { apikey: db.syncToken, Prefer: "resolution=merge-duplicates" } : {})
-    };
-    const res = await fetch(db.syncUrl, {
-      method: "POST",
-      headers,
-      body: JSON.stringify(isSupabase ? sanitized : { profileId: p.id, records: sanitized })
-    });
-    if (res.ok) {
-      dirty.forEach(r => { r.dirty = false; });
-      saveDb();
+    const pending=current.profiles.flatMap(p=>p.records).filter(r=>r.dirty && r.cloudId);
+    const deletes=current.tombstones.filter(t=>t.dirty);
+    const events=[...pending.map(r=>({record_id:r.cloudId,kind:"save",target_count:r.target,counts:cleanCounts(r.counts)})),
+      ...deletes.map(t=>({record_id:t.id,kind:"delete",target_count:null,counts:null}))];
+    for(let i=0;i<events.length;i+=100)await HemoCloud.push(owner,events.slice(i,i+100));
+    const remote=await HemoCloud.events(owner);
+    if(db!==current || account?.id!==owner || !current.cloudConsent || localStorage.getItem(storageKey)!==lastStored)throw Error("Local state changed");
+    pending.forEach(r=>r.dirty=false);deletes.forEach(t=>t.dirty=false);
+    const deleted=new Set([...current.tombstones.map(t=>t.id),...remote.filter(r=>r.kind==="delete").map(r=>r.record_id)]);
+    for(const id of deleted)if(validUuid(id)&&!current.tombstones.some(t=>t.id===id))current.tombstones.push({id,dirty:false});
+    for(const p of current.profiles)p.records=p.records.filter(r=>!r.cloudId || !deleted.has(r.cloudId));
+    const known=new Set(current.profiles.flatMap(p=>p.records).map(r=>r.cloudId));
+    for(const r of remote)if(r.kind==="save" && validUuid(r.record_id) && !deleted.has(r.record_id) && !known.has(r.record_id)){
+      let p=current.profiles.find(p=>p.id==="cloud-snapshots");
+      if(!p){p=defaultProfile("cloud-snapshots","Cloud snapshots");current.profiles.push(p);}
+      p.records.unshift({...cleanSession({target:r.target_count,counts:r.counts}),id:uuid(),cloudId:r.record_id,dirty:false,updatedAt:Date.now()});known.add(r.record_id);
     }
-  } catch {}
-  renderProfileAndHistory();
+    syncMessage=saveDb()?"Synced count snapshots":"Storage failed — retry";
+  } catch { if(db===current)syncMessage="Sync failed — local data retained; retry online"; }
+  finally {syncBusy=false;renderProfileAndHistory();}
 }
 
 function renderAll() {
@@ -535,7 +606,7 @@ document.querySelectorAll(".tabs button").forEach(b => {
   };
 });
 
-document.getElementById("profileSelect").onchange = e => { db.activeProfileId = e.target.value; saveDb(); renderAll(); };
+document.getElementById("profileSelect").onchange = e => { switchProfile(e.target.value); };
 document.getElementById("btnLayout").onclick = () => { db.layout = db.layout === "grid" ? "grouped" : "grid"; saveDb(); renderAll(); };
 document.getElementById("btnVibrate").onclick = () => { db.vibrate = !db.vibrate; if (db.vibrate) triggerVibrate(25); saveDb(); renderAll(); };
 document.getElementById("btnSound").onclick = () => { db.sound = !db.sound; saveDb(); renderAll(); };
@@ -548,8 +619,8 @@ document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { sessio
 document.querySelectorAll(".plt-btn").forEach(b => b.onclick = () => { session.plt = b.dataset.plt; renderMorph(); renderReport(); });
 
 document.getElementById("btnDecLast").onclick = () => decrementCell(session.lastId);
-document.getElementById("btnUndo").onclick = () => { const last = session.history.pop(); decrementCell(last); };
-document.getElementById("btnReset").onclick = () => { session.counts = {}; session.history = []; session.lastId = null; renderAll(); };
+document.getElementById("btnUndo").onclick = () => { decrementCell(session.history.at(-1)); };
+document.getElementById("btnReset").onclick = () => { if(!confirm("Start a new count? Current unsaved draft will be cleared."))return; replaceSession(blankSession()); renderAll(); };
 document.getElementById("morphSearch").oninput = renderMorph;
 
 ["sampleId", "patientName", "rawWbc"].forEach(id => {
@@ -558,32 +629,35 @@ document.getElementById("morphSearch").oninput = renderMorph;
 });
 
 document.getElementById("btnSaveCase").onclick = () => {
+  if(!persistDraft())return;
   const p = activeProfile();
-  const id = session.id || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  const id = uuid();
   const rec = {
-    id, updatedAt: Date.now(), dirty: true, target: session.target,
+    id, updatedAt: Date.now(), ...(account && db.cloudConsent ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history],
     counts: { ...session.counts }, grades: { ...session.grades },
     plt: session.plt, header: { ...session.header }
   };
   const idx = p.records.findIndex(x => x.id === id);
   if (idx >= 0) p.records[idx] = rec; else p.records.unshift(rec);
   session.id = id;
-  saveDb();
+  persistDraft(); renderProfileAndHistory();
   syncPending();
 };
 
 document.getElementById("profName").oninput = e => { activeProfile().name = e.target.value || "Operator"; saveDb(); renderProfileAndHistory(); };
 document.getElementById("profCode").oninput = e => { activeProfile().code = e.target.value; saveDb(); };
-document.getElementById("syncUrl").oninput = e => { db.syncUrl = e.target.value.trim(); saveDb(); };
-document.getElementById("syncToken").oninput = e => { db.syncToken = e.target.value.trim(); saveDb(); };
+document.getElementById("syncConsent").onchange = e => {
+  if(syncBusy){e.target.checked=db.cloudConsent;return;}
+  db.cloudConsent=!!account && e.target.checked && confirm("Send only cell-count snapshots to your account? Do not use cloud sync for identifiable patient data.");
+  saveDb();renderProfileAndHistory();if(db.cloudConsent)syncPending();
+};
 
 document.getElementById("btnAddProfile").onclick = () => {
   const name = prompt(db.lang === "en" ? "Profile name:" : "نام پروفایل:");
   if (!name) return;
   const p = defaultProfile(`p_${Date.now()}`, name.trim(), "");
   db.profiles.push(p);
-  db.activeProfileId = p.id;
-  saveDb(); renderAll();
+  switchProfile(p.id);
 };
 
 document.getElementById("btnSyncNow").onclick = syncPending;
@@ -598,11 +672,15 @@ document.getElementById("btnRestoreTrigger").onclick = () => document.getElement
 document.getElementById("restoreFile").onchange = async e => {
   const f = e.target.files?.[0];
   if (!f) return;
-  const parsed = JSON.parse(await f.text());
-  if (Array.isArray(parsed.profiles)) {
-    Object.assign(db, parsed);
-    saveDb(); renderAll();
-  }
+  try {
+    if(f.size>10_000_000)throw Error("File too large");
+    const parsed=JSON.parse(await f.text());
+    if(!Array.isArray(parsed.profiles))throw Error("Invalid backup");
+    if(!confirm("Import as new local profiles? Existing data will be kept."))return;
+    const incoming=normalizeDb(parsed);
+    for(const p of incoming.profiles){const draft=incoming.drafts[p.id];p.id=uuid();p.records.forEach(r=>r.id=uuid());db.profiles.push(p);if(draft){delete draft.id;db.drafts[p.id]=draft;}}
+    saveDb();renderAll();
+  }catch{alert("Invalid backup file.");}finally{e.target.value="";}
 };
 
 document.getElementById("btnCopy").onclick = () => navigator.clipboard?.writeText(buildReportText(session));
@@ -616,18 +694,18 @@ document.getElementById("btnJson").onclick = () => {
 };
 
 window.addEventListener("keydown", e => {
-  if (["INPUT", "SELECT"].includes(document.activeElement?.tagName)) return;
+  if (document.getElementById("authDialog").open || ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key >= "1" && e.key <= "9") {
     const cell = WBC[Number(e.key) - 1];
     if (cell) incrementCell(cell);
   } else if (e.key === "Backspace") {
-    const last = session.history.pop();
-    decrementCell(last);
+    e.preventDefault(); decrementCell(session.history.at(-1));
   }
 });
 
 window.addEventListener("online", () => { renderNetStatus(); syncPending(); });
 window.addEventListener("offline", renderNetStatus);
+window.addEventListener("storage",e=>{if(e.key===storageKey && e.newValue!==lastStored)document.getElementById("storageWarning").hidden=false;});
 
 let deferredPrompt;
 window.addEventListener("beforeinstallprompt", e => {
@@ -637,5 +715,43 @@ window.addEventListener("beforeinstallprompt", e => {
   btn.onclick = async () => { deferredPrompt.prompt(); deferredPrompt = null; btn.style.display = "none"; };
 });
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
-renderAll();
+const dialog=document.getElementById("authDialog");
+const authStatus=document.getElementById("authStatus");
+const form=document.getElementById("authForm");
+const password=document.getElementById("authPassword");
+let authBusy=false;
+function showAuth(){
+  authStatus.textContent=HemoCloud.configured?"":"Cloud is not configured. Guest mode is available offline.";
+  form.querySelectorAll("input,button").forEach(el=>el.disabled=!HemoCloud.configured);
+  if(!dialog.open)dialog.showModal();
+}
+async function authenticate(signup){
+  if(authBusy || !form.reportValidity())return;
+  authBusy=true;form.querySelectorAll("button").forEach(el=>el.disabled=true);
+  document.getElementById("guestButton").disabled=true;
+  try{
+    const email=document.getElementById("authEmail").value.trim(), pw=password.value;
+    if(signup){await HemoCloud.signup(email,pw);authStatus.textContent="Check your email, verify, then sign in.";}
+    else {
+      const user=await HemoCloud.login(email,pw);
+      if(!switchAccount(user)){await HemoCloud.logout();throw Error("Storage unavailable");}
+      dialog.close();syncPending();
+    }
+  }catch{authStatus.textContent="Authentication unavailable. Check credentials or network; guest data is safe.";}
+  finally{password.value="";authBusy=false;form.querySelectorAll("button").forEach(el=>el.disabled=!HemoCloud.configured);document.getElementById("guestButton").disabled=false;}
+}
+form.onsubmit=e=>{e.preventDefault();authenticate(false);};
+document.getElementById("signupButton").onclick=()=>authenticate(true);
+document.getElementById("guestButton").onclick=()=>{password.value="";dialog.close();};
+dialog.addEventListener("cancel",e=>{e.preventDefault();if(!authBusy)dialog.close();});
+document.getElementById("accountButton").onclick=async()=>{
+  if(syncBusy)return;
+  if(account){if(!switchAccount(null))return;showAuth();await HemoCloud.logout();}
+  else showAuth();
+};
+// Discard email-confirmation fragment without persisting tokens; user signs in explicitly.
+if(location.hash.includes("access_token=")||location.hash.includes("error="))history.replaceState(null,"",location.pathname+location.search);
+replaceSession(db.drafts[db.activeProfileId]);renderAll();
+document.getElementById("splash").hidden=true;
+showAuth();
+

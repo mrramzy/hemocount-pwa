@@ -1,39 +1,12 @@
-const CACHE_NAME = "hemocount-clsi-v2.1-logo";
-const ASSETS = [
-  "./",
-  "./index.html",
-  "./app.js",
-  "./manifest.json"
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-          return res;
-        })
-        .catch(() => caches.match("./index.html"));
-    })
-  );
+const CACHE = "hemocount-v2.2-rc2-b8c1a5091774424c9114ec5e674a97fb-" + self.registration.scope;
+const ASSETS = ["./","./index.html","./app.js","./cloud.js","./auth-config.js","./auth.css","./updates.js","./manifest.json","./assets/logo.png","./assets/icon-192.png","./assets/icon-512.png","./assets/maskable-512.png","./assets/apple-touch-icon.png","./assets/favicon.png"];
+const urls = new Set(ASSETS.map(path => new URL(path,self.registration.scope).href));
+self.addEventListener("install",event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(path => new Request(path,{cache:"reload"}))))));
+self.addEventListener("activate",event => event.waitUntil(self.clients.claim()));
+self.addEventListener("message",event => { if (event.data?.type === "ACTIVATE_UPDATE") self.skipWaiting(); });
+self.addEventListener("fetch",event => {
+  const req=event.request;
+  if (req.method!=="GET" || !urls.has(req.url) || req.headers.has("Authorization")) return;
+  // Each activated version uses its complete cached shell. Never cache API responses.
+  event.respondWith(caches.open(CACHE).then(async cache => (await cache.match(req)) || fetch(req)));
 });
