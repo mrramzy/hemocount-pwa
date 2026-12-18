@@ -1,9 +1,27 @@
-#splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
-#splash img,.auth-logo {width:88px;height:88px;border-radius:20px}
+#splash {position:fixed;inset:0;z-index:100;background:var(--bg);color:var(--text);display:grid;align-content:center;justify-items:center;gap:12px}
+#splash .splash-brand {width:min(270px,68vw);height:auto}
+.splash-brand img,.auth-logo img {width:100%;height:auto;object-fit:contain}
+.auth-logo {width:126px;max-width:100%;margin:auto}
+.theme-logo {display:block}
+.logo-light{display:none}
+[data-theme="light"] .logo-dark{display:none}
+[data-theme="light"] .logo-light{display:block}
+.brand-logo .theme-logo{width:100%;height:100%;object-fit:contain}
+body{position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 8% 12%,rgba(16,84,164,.19),transparent 52%),radial-gradient(ellipse at 91% 75%,rgba(199,25,53,.12),transparent 52%);filter:blur(26px)}
+[data-theme="light"] body::before{opacity:.68}
+body > header,body > footer{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px)}
+#splash{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--surface) 78%,#1054a4 22%),var(--bg) 70%)}
+.clinical-config{margin-top:10px;color:var(--muted);font-size:12px}
+.clinical-config summary{cursor:pointer}
+.clinical-config input{margin-top:5px}
+.cloud-profile{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid var(--border);margin-bottom:12px}
+.cloud-profile button{justify-self:start}
+@media print{body::before{display:none}}
 #splash strong {font-size:26px}
 #splash[hidden], [hidden] {display:none!important}
 #authDialog {width:min(420px,calc(100% - 32px));border:1px solid var(--border);border-radius:20px;padding:24px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px #0008}
-#authDialog::backdrop {background:#0f172ae8}
+#authDialog::backdrop {background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(12px)}
 #authDialog h1 {margin:12px 0 4px;font-size:26px}
 #authDialog form {display:grid;gap:12px}
 #authDialog label {display:grid;gap:5px;font-size:13px}
@@ -12,3 +30,4 @@
 .notice {padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);color:var(--text)}
 #syncConsent {width:auto;accent-color:var(--accent)}
 @media print {#authDialog,#splash,.notice {display:none!important}}
+

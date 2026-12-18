@@ -67,5 +67,16 @@ window.HemoCloud = (() => {
       extra:{Prefer:"resolution=ignore-duplicates,return=minimal"}
     });
   }
-  return {configured,login,signup,logout,events,push};
+  async function updateProfile(owner,name) {
+    const epoch=generation;
+    if(owner!==auth?.user.id)throw Error("Account changed");
+    const access=await token();
+    if(epoch!==generation||owner!==auth?.user.id)throw Error("Account changed");
+    const user=await request("/auth/v1/user",{method:"PUT",token:access,body:{data:{hemocount_display_name:String(name).slice(0,100)}}});
+    if(epoch!==generation||owner!==auth?.user.id||user?.id!==owner)throw Error("Account changed");
+    auth.user=user;
+    return user;
+  }
+  return {configured,login,signup,logout,events,push,updateProfile};
 })();
+

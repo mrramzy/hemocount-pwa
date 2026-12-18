@@ -1,6 +1,6 @@
 // Configurable Support & Community Links (edit here without touching HTML)
 const APP_CONFIG = {
-  supportUrl: "https://t.me/oligosoft",
+  supportUrl: "https://t.me/mrramzy",
   feedbackUrl: "https://t.me/oligosoft",
   telegramChannelUrl: "https://t.me/oligosoft",
   telegramChannelLabel: "oligosoft"
@@ -43,7 +43,7 @@ const UI_TEXT = {
     sampleId: "Sample ID", patientName: "Patient Name (Local Only)", rawWbc: "Uncorrected WBC (x10³/µL)",
     saveCase: "Save to Profile", copy: "Copy Report", print: "Print / Save PDF", exportJson: "Export JSON",
     profileTitle: "User Profile & Cloud Sync (Supabase / Offline-First)",
-    privacy: "Privacy: Only count snapshots sync after opt-in. Names, sample IDs, raw WBC, morphology and operator details stay local.",
+    privacy: "Privacy: Only count snapshots sync after opt-in. Patient names, sample IDs, raw WBC, morphology and local operator details stay local. The account display name is saved separately only when requested.",
     newProfile: "New Profile", syncNow: "Sync Pending", backupAll: "Backup All JSON", restore: "Restore JSON",
     historyTitle: "Saved Smear Reports", noRecords: "No saved reports yet.",
     load: "Load", del: "Delete", support: "Support / Admin", feedback: "Send Feedback"
@@ -142,6 +142,45 @@ const MORPH = [
   ]]
 ];
 
+// Lab-specific reference limits, not CLSI diagnostic cutoffs.
+const REFERENCE_FIELDS = {neut:"refNeut",lymph:"refLymph",mono:"refMono",eos:"refEos",baso:"refBaso"};
+const REVIEW_PATTERNS = {
+  neut:["Neutrophils","infection, inflammation, stress or medications"],
+  lymph:["Lymphocytes","reactive infection or lymphoid disorders"],
+  mono:["Monocytes","inflammatory, infectious or marrow disorders"],
+  eos:["Eosinophils","allergy, drug reaction or parasitic infection"],
+  baso:["Basophils","allergic/inflammatory or myeloid disorders"]
+};
+function parseReferenceRange(text){
+  const m=String(text).trim().match(/^(\d{1,3}(?:\.\d+)?)\s*[-–]\s*(\d{1,3}(?:\.\d+)?)$/);
+  if(!m)return null;
+  const range=[Number(m[1]),Number(m[2])];
+  return range[0]<=range[1]&&range[1]<=100?range:null;
+}
+function reviewAlerts(rec){
+  const counts=rec.counts||{}, grades=rec.grades||{};
+  const tot=WBC.filter(c=>!c.nrbc).reduce((sum,c)=>sum+(counts[c.id]||0),0);
+  const alerts=[];
+  if(counts.blast||grades.auer)alerts.push("Blasts / Auer rods recorded — verify morphology and arrange urgent hematology review; acute leukemia is a consideration, not a diagnosis.");
+  if(counts.abn_lym)alerts.push("Abnormal lymphocytes recorded — review morphology and clinical context.");
+  if(counts.promyelo||counts.myelo||counts.metamyelo)alerts.push("Immature granulocytes recorded — review possible reactive left shift or marrow disorder.");
+  if(counts.nrbc)alerts.push("NRBC recorded — verify analyzer method before applying WBC correction.");
+  if(grades.schisto)alerts.push("Schistocytes recorded — confirm on smear and quantify using local SOP.");
+  if(grades.plt_clump)alerts.push("Platelet clumping — verify platelet estimate and possible count interference.");
+  if(tot>rec.target)alerts.push("Target exceeded — verify intended denominator before reporting.");
+  else if(tot>0&&tot<rec.target)alerts.push("Differential incomplete — percentage-based review deferred.");
+  if(tot>=rec.target&&tot>0){
+    for(const [id,range] of Object.entries(rec.referenceRanges||{})){
+      if(!REVIEW_PATTERNS[id]||!Array.isArray(range))continue;
+      const value=((counts[id]||0)+(id==="neut"?(counts.band||0):0))*100/tot;
+      const [label,causes]=REVIEW_PATTERNS[id];
+      if(value>range[1])alerts.push(label+" "+value.toFixed(1)+"% above lab interval — consider "+causes+"; verify absolute count.");
+      else if(value<range[0])alerts.push(label+" "+value.toFixed(1)+"% below lab interval — verify absolute count and clinical context.");
+    }
+  }
+  return alerts;
+}
+
 const LEGACY_KEY = "hemocount_v2_db";
 let account = null;
 let storageKey = "hemocount_v22_guest";
@@ -149,7 +188,7 @@ let lastStored = null;
 let syncBusy = false, syncMessage = "";
 const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[]});
 const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
-const blankSession = () => ({target:100,counts:{},history:[],grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
+const blankSession = () => ({target:100,counts:{},history:[],grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""},referenceRanges:{}});
 const uuid = () => crypto.randomUUID();
 const validUuid = id => typeof id==="string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 const safeText = v => typeof v === "string" ? v.slice(0,500) : "";
@@ -172,6 +211,10 @@ function cleanSession(value={}) {
   }
   result.plt=["Adequate","Decreased","Increased"].includes(value.plt)?value.plt:"Adequate";
   for(const k of Object.keys(result.header))result.header[k]=safeText(value.header?.[k]);
+  for(const key of ["neut","lymph","mono","eos","baso"]){
+    const range=value.referenceRanges?.[key];
+    if(Array.isArray(range)&&range.length===2&&range.every(Number.isFinite)&&range[0]>=0&&range[1]<=100&&range[0]<=range[1]) result.referenceRanges[key]=range;
+  }
   if(validUuid(value.id))result.id=value.id;
   return result;
 }
@@ -215,6 +258,7 @@ function replaceSession(value) {
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
   for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
+  for(const [key,id] of Object.entries(REFERENCE_FIELDS)){const field=document.getElementById(id);field.value=session.referenceRanges[key]?.join("–")||"";field.setCustomValidity?.("");}
 }
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
@@ -236,6 +280,10 @@ function switchAccount(user){
   account=user;storageKey=user?"hemocount_v22_user_"+user.id:"hemocount_v22_guest";
   db=readDb(storageKey);replaceSession(db.drafts[db.activeProfileId]);syncMessage="";
   document.getElementById("accountButton").textContent=user?"Sign out / خروج":"Guest / مهمان";
+  document.getElementById("cloudProfile").hidden=!user;
+  document.getElementById("accountEmail").textContent=user?.email||"";
+  document.getElementById("accountName").value=safeText(user?.user_metadata?.hemocount_display_name);
+  document.getElementById("accountProfileStatus").textContent="";
   renderAll();return true;
 }
 const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -324,7 +372,7 @@ function applyUiLanguage() {
   document.getElementById("btnBackupAll").textContent = tx.backupAll;
   document.getElementById("btnRestoreTrigger").textContent = tx.restore;
   document.getElementById("historyCardTitle").textContent = tx.historyTitle;
-  document.getElementById("linkSupport").textContent = tx.support;
+  document.getElementById("linkSupport").textContent = tx.support + " (@mrramzy)";
   document.getElementById("linkSupport").href = APP_CONFIG.supportUrl;
   document.getElementById("linkFeedback").textContent = tx.feedback;
   document.getElementById("linkFeedback").href = APP_CONFIG.feedbackUrl;
@@ -350,7 +398,7 @@ function renderCellCardGrid(c, idx, tot) {
     </div>
     <div style="margin-top:6px;">
       <div style="font-size:12px;font-weight:600">${c.en}</div>
-      <div class="sub">${db.lang === "en" ? pct : `<span class="rtl">${c.fa}</span>${pct ? ` • <span class="num">${pct}</span>` : ""}`}</div>
+      ${db.lang === "en" ? "" : `<div class="sub rtl">${c.fa}</div>`}
     </div>
     <div class="cell-actions">
       <span class="sub num">${pct || (c.nrbc ? "/100 WBC" : "0.0%")}</span>
@@ -379,12 +427,8 @@ function renderCounter() {
     ? `${tx.last}: ${lastCell.code} (${session.counts[lastCell.id] || 0}) — ${lastCell.en}`
     : `${tx.last}: —`;
 
-  const alerts = [];
-  const blastPct = tot > 0 ? ((session.counts.blast || 0) * 100) / tot : 0;
-  if (blastPct >= 20) alerts.push(`Blast ${blastPct.toFixed(1)}% (Review)`);
-  if (tot > 0 && nrbc * 100 / tot >= 10) alerts.push(`NRBC ${nrbc} (Verify Corrected WBC)`);
-  if (session.grades.schisto) alerts.push(`Schistocyte ${session.grades.schisto}`);
-  document.getElementById("clsiAlerts").innerHTML = alerts.map(a => `<span class="alert-chip">${a}</span>`).join("");
+  const alerts = reviewAlerts(session);
+  document.getElementById("clsiAlerts").innerHTML = alerts.map(a => `<span class="alert-chip">${escapeHtml(a)}</span>`).join("");
 
   const container = document.getElementById("cellContainer");
   container.innerHTML = "";
@@ -506,7 +550,9 @@ function buildReportText(rec = session) {
       active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`));
     }
   });
-  lines.push("", "Generated by HemoCount v2.2 RC2 • Oligosoft");
+  const reviews=reviewAlerts(rec);
+  if(reviews.length)lines.push("", "[REVIEW PROMPTS — NOT DIAGNOSIS]",...reviews.map(a=>"- "+a));
+  lines.push("", "Generated by HemoCount v2.2 RC3 • Oligosoft");
   return lines.join("\n");
 }
 
@@ -611,10 +657,28 @@ document.getElementById("btnLayout").onclick = () => { db.layout = db.layout ===
 document.getElementById("btnVibrate").onclick = () => { db.vibrate = !db.vibrate; if (db.vibrate) triggerVibrate(25); saveDb(); renderAll(); };
 document.getElementById("btnSound").onclick = () => { db.sound = !db.sound; saveDb(); renderAll(); };
 document.getElementById("btnLang").onclick = () => { db.lang = db.lang === "both" ? "en" : "both"; saveDb(); renderAll(); };
+function applyTheme(theme){
+  document.documentElement.dataset.theme=theme==="light"?"light":"dark";
+  const meta=document.querySelector?.('meta[name="theme-color"]');
+  if(meta)meta.setAttribute("content",theme==="light"?"#f8fafc":"#0f172a");
+}
+try{applyTheme(localStorage.getItem("hemocount_theme")||"dark");}catch{applyTheme("dark");}
 document.getElementById("btnTheme").onclick = () => {
-  const h = document.documentElement;
-  h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
+  const theme=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  applyTheme(theme);
+  try{localStorage.setItem("hemocount_theme",theme);}catch{}
 };
+for(const [key,id] of Object.entries(REFERENCE_FIELDS)){
+  const field=document.getElementById(id);
+  field.onchange=()=>{
+    const range=parseReferenceRange(field.value);
+    if(range)session.referenceRanges[key]=range;
+    else delete session.referenceRanges[key];
+    field.setCustomValidity?.(field.value.trim()&&!range?"Use valid min–max percentages from 0 to 100.":"");
+    field.reportValidity?.();
+    renderCounter();renderReport();
+  };
+}
 document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { session.target = Number(b.dataset.target); renderCounter(); });
 document.querySelectorAll(".plt-btn").forEach(b => b.onclick = () => { session.plt = b.dataset.plt; renderMorph(); renderReport(); });
 
@@ -634,7 +698,7 @@ document.getElementById("btnSaveCase").onclick = () => {
   const id = uuid();
   const rec = {
     id, updatedAt: Date.now(), ...(account && db.cloudConsent ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history],
-    counts: { ...session.counts }, grades: { ...session.grades },
+    counts: { ...session.counts }, grades: { ...session.grades }, referenceRanges: {...session.referenceRanges},
     plt: session.plt, header: { ...session.header }
   };
   const idx = p.records.findIndex(x => x.id === id);
@@ -719,7 +783,19 @@ const dialog=document.getElementById("authDialog");
 const authStatus=document.getElementById("authStatus");
 const form=document.getElementById("authForm");
 const password=document.getElementById("authPassword");
-let authBusy=false;
+let authBusy=false,profileBusy=false;
+document.getElementById("saveAccountName").onclick=async()=>{
+  if(!account||profileBusy)return;
+  const owner=account.id,button=document.getElementById("saveAccountName"),status=document.getElementById("accountProfileStatus");
+  profileBusy=true;button.disabled=true;
+  try{
+    const user=await HemoCloud.updateProfile(owner,document.getElementById("accountName").value.trim().slice(0,100));
+    if(account?.id!==owner)return;
+    account=user;
+    status.textContent="Account profile saved.";
+  }catch{status.textContent="Could not save account profile — retry online.";}
+  finally{profileBusy=false;button.disabled=false;}
+};
 function showAuth(){
   authStatus.textContent=HemoCloud.configured?"":"Cloud is not configured. Guest mode is available offline.";
   form.querySelectorAll("input,button").forEach(el=>el.disabled=!HemoCloud.configured);
@@ -745,13 +821,16 @@ document.getElementById("signupButton").onclick=()=>authenticate(true);
 document.getElementById("guestButton").onclick=()=>{password.value="";dialog.close();};
 dialog.addEventListener("cancel",e=>{e.preventDefault();if(!authBusy)dialog.close();});
 document.getElementById("accountButton").onclick=async()=>{
-  if(syncBusy)return;
+  if(syncBusy||authBusy||profileBusy)return;
   if(account){if(!switchAccount(null))return;showAuth();await HemoCloud.logout();}
   else showAuth();
 };
 // Discard email-confirmation fragment without persisting tokens; user signs in explicitly.
 if(location.hash.includes("access_token=")||location.hash.includes("error="))history.replaceState(null,"",location.pathname+location.search);
 replaceSession(db.drafts[db.activeProfileId]);renderAll();
-document.getElementById("splash").hidden=true;
-showAuth();
+// Give the themed splash a visible first paint without blocking startup indefinitely.
+const finishStartup=()=>{document.getElementById("splash").hidden=true;showAuth();};
+if(typeof setTimeout==="function")setTimeout(finishStartup,850);
+else finishStartup();
+
 
