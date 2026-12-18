@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
-  <title>HemoCount • CLSI H20-A2 • Oligosoft</title>
+  <title>HemoCount • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
@@ -24,7 +24,7 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; background: var(--bg); color: var(--text);
+      margin: 0; background: radial-gradient(ellipse at 10% 0%, #0284c714, transparent 55%), radial-gradient(ellipse at 95% 100%, #6d28d914, transparent 55%), var(--bg); color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       min-height: 100dvh; display: flex; flex-direction: column;
     }
@@ -223,7 +223,7 @@
   </style>
 </head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.1 • Oligosoft</span></div>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.2 • Oligosoft</span></div>
   <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
     <button id="authLanguage" type="button" aria-label="Change language">فارسی</button>
     <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
@@ -253,7 +253,7 @@
         </svg>
       </span>
       <span id="netDot" class="dot" title="Online"></span>
-      <span>HemoCount • CLSI H20-A2</span>
+      <span>HemoCount</span>
     </div>
     <div class="controls">
       <button id="accountButton">Login / Sign up</button>
