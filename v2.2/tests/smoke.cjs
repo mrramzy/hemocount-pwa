@@ -6,6 +6,12 @@ const assert=require("node:assert/strict");
  const page=await ctx.newPage(); const errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  await page.goto(process.env.HEMO_TEST_URL||"http://localhost:8765/");
+ await page.locator("#authLangFa").click();
+ assert.equal(await page.locator("#authDialog").getAttribute("dir"),"rtl");
+ assert.equal(await page.locator("#loginButton").innerText(),"ورود");
+ await page.locator("#authLangEn").click();
+ assert.equal(await page.locator("#authDialog").getAttribute("dir"),"ltr");
+ assert.equal(await page.locator("#loginButton").innerText(),"Sign in");
  await page.locator("#guestButton").click();
  await page.locator("#totalLabel").click();
  const label=()=>page.locator("#totalLabel").innerText();
@@ -41,3 +47,4 @@ const assert=require("node:assert/strict");
  console.log("PASS: guest, count, decrement/undo, clinical arithmetic, local save, XSS, draft recovery, offline reload, reset");
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});
+

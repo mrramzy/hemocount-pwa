@@ -171,18 +171,22 @@
 </head>
 <body>
   <div id="splash" role="status"><div class="splash-brand"><img class="theme-logo logo-dark" src="./assets/oligosoft-stacked-dark.svg" alt="Oligosoft"><img class="theme-logo logo-light" src="./assets/oligosoft-stacked-light.svg" alt="Oligosoft"></div><strong>HemoCount</strong><span>V2.2 RC3 • Oligosoft</span></div>
-  <dialog id="authDialog" aria-labelledby="authTitle">
+  <dialog id="authDialog" aria-labelledby="authTitle" lang="en" dir="ltr">
+    <div class="auth-lang" id="authLanguage" role="group" aria-label="Language">
+      <button type="button" id="authLangEn" lang="en" dir="ltr" aria-pressed="true">English</button>
+      <button type="button" id="authLangFa" lang="fa" dir="rtl" aria-pressed="false">فارسی</button>
+    </div>
     <div class="auth-logo"><img class="theme-logo logo-dark" src="./assets/oligosoft-stacked-dark.svg" alt="Oligosoft"><img class="theme-logo logo-light" src="./assets/oligosoft-stacked-light.svg" alt="Oligosoft"></div>
-    <h1 id="authTitle">HemoCount</h1>
-    <p class="sub">Sign in to your account or count offline as a guest. / ورود به حساب یا شمارش آفلاین به‌صورت مهمان</p>
+    <h1 id="authTitle" dir="ltr">HemoCount</h1>
+    <p id="authDescription" class="sub">Sign in to your account or count offline as a guest.</p>
     <form id="authForm">
-      <label>Email / ایمیل<input id="authEmail" type="email" autocomplete="username" required></label>
-      <label>Password / رمز عبور<input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label>
-      <div class="controls"><button class="primary" type="submit" id="loginButton">Sign in / ورود</button>
-      <button type="button" id="signupButton">Sign up / ثبت‌نام</button></div>
+      <label for="authEmail"><span id="authEmailLabel">Email</span><input id="authEmail" type="email" dir="ltr" autocomplete="username" required></label>
+      <label for="authPassword"><span id="authPasswordLabel">Password</span><input id="authPassword" type="password" dir="ltr" autocomplete="current-password" required minlength="8"></label>
+      <div class="controls"><button class="primary" type="submit" id="loginButton">Sign in</button>
+      <button type="button" id="signupButton">Sign up</button></div>
     </form>
     <p id="authStatus" role="status" class="sub"></p>
-    <button id="guestButton" type="button">Continue locally / ادامه به‌صورت مهمان</button>
+    <button id="guestButton" type="button">Continue as guest</button>
   </dialog>
   <div id="updateBanner" hidden class="notice no-print" role="status">Update ready / نسخه جدید آماده است
     <button id="applyUpdate">Save count & reload / ذخیره و به‌روزرسانی</button>

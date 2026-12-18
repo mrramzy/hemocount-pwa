@@ -31,3 +31,12 @@ body > header,body > footer{background:color-mix(in srgb,var(--surface) 88%,tran
 #syncConsent {width:auto;accent-color:var(--accent)}
 @media print {#authDialog,#splash,.notice {display:none!important}}
 
+
+#authDialog .auth-lang{display:flex;direction:ltr;justify-content:flex-end;gap:4px;margin-block-end:12px}
+#authDialog .auth-lang button{min-height:32px;padding:5px 11px;border-radius:9px;font-size:12px;color:var(--muted);background:transparent}
+#authDialog .auth-lang button[aria-pressed="true"]{color:var(--text);border-color:var(--accent);background:var(--surface-2)}
+#authDialog[dir="rtl"]{text-align:right}
+#authDialog[dir="rtl"] .auth-lang{justify-content:flex-start}
+#authDialog[dir="rtl"] #authTitle{text-align:right}
+#authDialog input[dir="ltr"]{text-align:left;direction:ltr}
+#authStatus:empty{display:none}

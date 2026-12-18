@@ -1,6 +1,6 @@
 const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:assert/strict'), crypto = require('node:crypto');
 const nodes=new Map(), memory=new Map(), timers=[];
-function node(){return {style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},appendChild(){},querySelector(){return node()},querySelectorAll(){return []},addEventListener(){},showModal(){this.open=true},close(){this.open=false},reportValidity(){return true},value:"",hidden:false};}
+function node(){return {style:{},dataset:{},attributes:{},setAttribute(k,v){this.attributes[k]=v},classList:{toggle(){},add(){},remove(){}},appendChild(){},querySelector(){return node()},querySelectorAll(){return []},addEventListener(){},showModal(){this.open=true},close(){this.open=false},reportValidity(){return true},value:"",hidden:false};}
 const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},querySelectorAll(){return []},createElement:node,addEventListener(){},documentElement:node()};
 const ctx=vm.createContext({document:doc,window:{addEventListener(){}},navigator:{onLine:true},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},crypto,location:{hash:""},history:{},confirm:()=>true,alert(){},setTimeout:(fn,ms)=>timers.push([fn,ms]),HemoCloud:{configured:true}});
 const run=s=>vm.runInContext(s,ctx);
@@ -8,6 +8,35 @@ const file=name=>fs.readFileSync(name,'utf8');
 run(file("app.js"));
 assert.equal(doc.getElementById('splash').hidden,false); assert.equal(timers.at(-1)[1],850); timers.at(-1)[0](); assert.equal(nodes.get('splash').hidden,true);
 assert.equal(nodes.get('linkSupport').href,'https://t.me/mrramzy');
+// Auth language is independent, persists, changes status strings and never clears credentials.
+assert.equal(nodes.get('authDialog').dir,'ltr');
+assert.equal(nodes.get('loginButton').textContent,'Sign in');
+doc.getElementById('authEmail').value='test@example.invalid';
+doc.getElementById('authPassword').value='synthetic-password';
+run('setAuthMessage("verify");document.getElementById("authLangFa").onclick()');
+assert.equal(nodes.get('authDialog').dir,'rtl');
+assert.equal(nodes.get('authDialog').lang,'fa');
+assert.equal(nodes.get('loginButton').textContent,'ورود');
+assert.match(nodes.get('authStatus').textContent,/ایمیل/);
+assert.equal(nodes.get('authLangFa').attributes['aria-pressed'],'true');
+assert.equal(nodes.get('authLangEn').attributes['aria-pressed'],'false');
+assert.equal(memory.get('hemocount_auth_language'),'fa');
+assert.equal(doc.getElementById('authEmail').value,'test@example.invalid');
+assert.equal(doc.getElementById('authPassword').value,'synthetic-password');
+run('document.getElementById("authLangEn").onclick()');
+assert.equal(nodes.get('authDialog').lang,'en');
+assert.equal(nodes.get('authDialog').dir,'ltr');
+assert.match(nodes.get('authStatus').textContent,/Check your email/);
+assert.equal(nodes.get('guestButton').textContent,'Continue as guest');
+assert.equal(memory.get('hemocount_auth_language'),'en');
+// A fresh JS runtime restores the device language without resetting other data.
+run('setAuthLanguage("fa")');
+const fresh=vm.createContext({document:doc,window:{addEventListener(){}},navigator:{onLine:true},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},crypto,location:{hash:""},history:{},confirm:()=>true,alert(){},setTimeout:()=>{},HemoCloud:{configured:true}});
+vm.runInContext(file("app.js"),fresh);
+assert.equal(nodes.get('authDialog').lang,'fa');
+assert.equal(nodes.get('loginButton').textContent,'ورود');
+console.log('PASS: login English/Persian labels, RTL/LTR, status localization, persistent language, preserved input values');
+
 run('replaceSession({target:100,counts:{neut:60,lymph:40}})');
 for(const lang of ['en','both']){
   run('db.lang="'+lang+'"');
