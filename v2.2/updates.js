@@ -19,10 +19,7 @@
   }).catch(()=>{});
   document.getElementById("deferUpdate").onclick=()=>{banner.hidden=true;};
   document.getElementById("applyUpdate").onclick=()=>{
-    if (!waiting) return;
-    if (syncBusy || authBusy || profileBusy) { alert("Please wait for the current account operation before updating."); return; }
-    if (account && !confirm("Your local history is retained. You will need to sign in to the same account after updating. Continue?"))return;
-    if (!persistDraft()) return;
+    if (!waiting || !persistDraft()) return;
     applying=true; waiting.postMessage({type:"ACTIVATE_UPDATE"});
   };
   navigator.serviceWorker.addEventListener("controllerchange",()=>{
@@ -30,4 +27,3 @@
     if(applying && persistDraft()) location.reload();
   });
 })();
-
