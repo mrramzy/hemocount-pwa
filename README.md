@@ -1,4 +1,4 @@
-# HemoCount • CLSI H20-A2 v2.0 (Offline-PWA)
+# HemoCount • CLSI H20-A2 v2.0 (Offline-First PWA)
 
 Designed by **Hooman Ramezany** • **Oligosoft**
 
