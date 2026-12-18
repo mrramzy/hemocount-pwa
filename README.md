@@ -1,51 +1,17 @@
-# HemoCount • CLSI H20-A2 (Offline PWA)
+# HemoCount V2.2 RC2 • Oligosoft
 
-اپلیکیشن وب پیش‌رونده (PWA) مستقل و آفلاین برای شمارش دیفرانسیل WBC، محاسبه خودکار Corrected WBC در حضور NRBC، ثبت تمام مورفولوژی‌های استاندارد بخش هماتولوژی (RBC, Inclusions, Hemoparasites, WBC Benign/Hereditary, Platelets) و تولید گزارش استاندارد CLSI.
+Offline-first bilingual peripheral blood smear differential counter and reporting PWA.
+Designed by **Hooman Ramezany** • **Oligosoft**.
 
-## ویژگی‌ها
-- **کاملاً آفلاین:** مجهز به `Service Worker` و `localStorage`
-- **سازگار با همه دستگاه‌ها:** اندروید، iOS، ویندوز و تبلت (واکنش‌گرا)
-- **دوزبانه (فارسی/انگلیسی):** بر اساس استاندارد CLSI H20-A2
-- **تم تاریک و روشن مینیمال:** مناسب کار طولانی کنار میکروسکوپ
-- **امکانات گزارش:** محاسبه Corrected WBC، کپی متن، چاپ/ذخیره PDF و خروجی JSON
+**Release candidate only — not validated for clinical deployment.** The V2.1 production branch and historical directories are unchanged. See [RELEASE_V2.2.md](RELEASE_V2.2.md) for implementation, rollout, QA and blockers.
 
-## ساختار فایل‌ها
-- `index.html` — رابط کاربری و استایل‌ها
-- `app.js` — منطق شمارش، دیتاست کامل CLSI و تولید گزارش
-- `manifest.json` — تنظیمات نصب روی هوم‌اسکرین/دسکتاپ
-- `sw.js` — کش آفلاین
+## Local development
+Windows: double-click `START_TEST.cmd` (Python 3 required) or run `python test_local.py --open`. This stages public files only and serves http://127.0.0.1:8902/. For an already staged build, use `python test_local.py --serve-existing --open`. Guest mode works without Supabase. Run `node tests/core.cjs` for the dependency-free regression suite. For browser tests, install Playwright in a local development environment and its Chromium browser (or set CHROMIUM_PATH to an installed Chromium), then set HEMO_TEST_URL to the running local test URL and run `node tests/smoke.cjs`.
 
-## ۱. تست محلی (روی کامپیوتر)
-در ترمینال داخل همین پوشه اجرا کنید:
-```bash
-python -m http.server 8080
+## Stage publication from PowerShell
+```powershell
+.\publish.ps1 -Destination .\dist\v2.2-rc2
 ```
-سپس در مرورگر آدرس `http://localhost:8080` را باز کنید.
+The script stages only public assets and app files. It refuses nonempty destinations. It does not upload to production or make changes to Git.
 
-## ۲. آپلود در GitHub
-1. یک ریپازیتوری جدید در GitHub بسازید (مثلاً `hemocount-pwa`).
-2. یکی از دو روش زیر را انتخاب کنید:
-   - **روش وب:** در صفحه ریپازیتوری روی **Add file → Upload files** کلیک کرده و هر ۵ فایل داخل این پوشه را آپلود و Commit کنید.
-   - **روش Git:**
-     ```bash
-     git init
-     git add .
-     git commit -m "Initial HemoCount CLSI PWA"
-     git branch -M main
-     git remote add origin https://github.com/USERNAME/hemocount-pwa.git
-     git push -u origin main
-     ```
-
-## ۳. دیپلوی در Enzonic Deploy
-1. وارد `https://deploy.enzonic.com/new` شوید.
-2. در تب **Import from GitHub** ریپازیتوری `hemocount-pwa` را انتخاب کنید.
-3. تنظیمات بیلد را به شکل زیر بگذارید:
-   - **Framework:** Static / Auto-detect
-   - **Build Command:** خالی بگذارید
-   - **Output Directory:** `.` (ریشه پروژه)
-4. روی **Deploy** کلیک کنید. پس از پایان، آدرس HTTPS اختصاصی (`*.enzonic.dev`) در دسترس است.
-
-## ۴. نصب به‌صورت اپلیکیشن آفلاین
-- **اندروید (Chrome):** منوی سه‌نقطه → **Install app** یا **Add to Home screen**
-- **iOS (Safari):** دکمه Share → **Add to Home Screen**
-- **ویندوز (Chrome / Edge):** آیکون Install در نوار آدرس مرورگر
+Optional Supabase: apply `supabase/schema.sql` in a test project, configure email authentication, email confirmation and allowed redirect URLs. Set HEMO_SUPABASE_URL and HEMO_SUPABASE_PUBLISHABLE_KEY in the deployment environment, then run the script. Only a browser-safe publishable key is accepted. Never put a secret/service-role key, test patient data or tokens in source control. Account data and plaintext local backups are not encrypted; use only approved, non-identifying data pending institutional privacy and clinical validation.
