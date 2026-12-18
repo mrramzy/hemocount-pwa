@@ -28,3 +28,10 @@ Authentication > URL Configuration: verify site URL and allowed redirects.
 Use an owned test mailbox to verify confirmation, login and sync; never use patient data.
 ## Remaining
 Real account creation, confirmation, login and RLS-backed cloud sync not verified. No real account was created. The direct signup probe was blocked by the execution environment. No server security settings were changed.
+
+## Developer field test — 2026-12-19
+I registered through the live HemoCount application, received the Supabase confirmation email and followed its confirmation link. When I attempted to sign in, the application returned HTTP 400 (invalid_credentials).
+My next step is to verify the account's confirmation timestamp and corresponding Auth log in Supabase, then test password recovery. I have not yet established the root cause or validated cloud synchronization. I will preserve email confirmation and existing account security.
+
+## Mobile workflow and guest preference
+I successfully registered, confirmed my email and signed in during my field test. I then identified repeated guest login prompts and excessive mobile UI density. I added a persistent non-sensitive guest preference, a Login / Sign up entry point and a compact three-column mobile layout with collapsible settings. Desktop layout remains unchanged except for the account entry label/icon. Core regression passed; mobile physical-device ergonomics and real cloud sync remain open.

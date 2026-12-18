@@ -29,10 +29,10 @@ const server=http.createServer((req,res)=>{
     await page.locator("#deferUpdate").click();
     assert.equal(await page.locator("#totalLabel").innerText(),"2 / 100");
     // Reload with waiting worker: dialog reopens, but active count stays.
-    await page.reload();await page.locator("#guestButton").click();
+    await page.reload();await page.locator("#authDialog").waitFor({state:"hidden"});
     await page.locator("#updateBanner").waitFor({state:"visible"});
     await Promise.all([page.waitForNavigation(),page.locator("#applyUpdate").click()]);
-    await page.locator("#guestButton").click();
+    await page.locator("#authDialog").waitFor({state:"hidden"});
     assert.equal(await page.locator("#totalLabel").innerText(),"2 / 100");
     console.log("PASS: real service worker waiting, defer, explicit activation and preserved active count");
   } finally {await browser.close();}

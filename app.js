@@ -235,7 +235,7 @@ function switchAccount(user){
   if(!persistDraft())return false;
   account=user;storageKey=user?"hemocount_v22_user_"+user.id:"hemocount_v22_guest";
   db=readDb(storageKey);replaceSession(db.drafts[db.activeProfileId]);syncMessage="";
-  document.getElementById("accountButton").textContent=user?"Sign out / خروج":"Guest / مهمان";
+  document.getElementById("accountButton").textContent=user?"Sign out / خروج":"Login / Sign up";
   renderAll();return true;
 }
 const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -776,7 +776,7 @@ async function authenticate(signup){
 }
 form.onsubmit=e=>{e.preventDefault();authenticate(false);};
 document.getElementById("signupButton").onclick=()=>authenticate(true);
-document.getElementById("guestButton").onclick=()=>{password.value="";dialog.close();};
+document.getElementById("guestButton").onclick=()=>{try{localStorage.setItem("hemo_guest_preference","1");}catch{} password.value="";dialog.close();};
 dialog.addEventListener("cancel",e=>{e.preventDefault();if(!authBusy)dialog.close();});
 document.getElementById("accountButton").onclick=async()=>{
   if(syncBusy)return;
@@ -787,5 +787,8 @@ document.getElementById("accountButton").onclick=async()=>{
 if(location.hash.includes("access_token=")||location.hash.includes("error="))history.replaceState(null,"",location.pathname+location.search);
 replaceSession(db.drafts[db.activeProfileId]);renderAll();
 document.getElementById("splash").hidden=true;
-showAuth();
+let guestPreferred=false;try{guestPreferred=localStorage.getItem("hemo_guest_preference")==="1";}catch{}
+if(!guestPreferred)showAuth();
+const settingsButton=document.getElementById("mobileSettings");
+settingsButton.onclick=()=>{const open=document.querySelector("header").classList.toggle("settings-open");settingsButton.setAttribute("aria-expanded",String(open));};
 

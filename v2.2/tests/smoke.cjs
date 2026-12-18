@@ -26,13 +26,13 @@ const assert=require("node:assert/strict");
  await page.locator("#btnSaveCase").click();
  await page.locator("#tabHistory").click();
  assert.equal(await page.locator("#historyList img").count(),0);
- await page.reload();await page.locator("#guestButton").click();
+ await page.reload();await page.locator("#authDialog").waitFor({state:"hidden"});
  assert.equal(await label(),"100 / 100");
  await page.locator("#tabReport").click(); assert.match(await page.locator("#reportOut").innerText(),/Corrected WBC: 10.00/);
  // Offline after worker has established its app shell.
  await page.evaluate(()=>navigator.serviceWorker.ready);
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
- await ctx.setOffline(true);await page.reload();await page.locator("#guestButton").click();
+ await ctx.setOffline(true);await page.reload();await page.locator("#authDialog").waitFor({state:"hidden"});
  assert.equal(await label(),"100 / 100");await page.locator("#tabReport").click();assert.match(await page.locator("#reportOut").innerText(),/Corrected WBC: 10.00/);
  await ctx.setOffline(false);await page.locator("#tabCounter").click();
  page.on("dialog", d=>d.accept());await page.locator("#btnReset").click();

@@ -162,6 +162,35 @@
       display: inline-flex; align-items: center; gap: 5px;
     }
     .footer-links a:hover { text-decoration: underline; }
+    #mobileSettings {display:none}
+    #accountButton::before {content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;clip-path:polygon(35% 0,65% 0,78% 25%,65% 48%,35% 48%,22% 25%,35% 0,0 100%,0 78%,22% 58%,78% 58%,100% 78%,100% 100%,0 100%)}
+    @media (max-width:600px) {
+      header {padding:6px 8px;gap:4px;position:static}
+      .brand {font-size:12px;gap:5px}
+      .brand-logo {width:24px;height:24px}
+      header .controls {gap:4px}
+      header button {padding:6px;min-height:36px;font-size:11px}
+      #mobileSettings {display:inline-block;font-size:18px}
+      header:not(.settings-open) :is(#profileSelect,#btnLayout,#btnVibrate,#btnSound,#btnLang,#btnTheme,#btnInstall) {display:none!important}
+      main {padding:6px}
+      .tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
+      .tabs button {font-size:11px;padding:6px 2px;min-height:40px}
+      .card {padding:7px;margin-bottom:6px}
+      .acc-group {margin-bottom:6px;border-radius:8px}
+      .acc-header {padding:7px 8px;font-size:12px;min-height:36px}
+      .acc-body,.grid-cells {padding:5px;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .grouped-card,.cell-card {border-radius:7px;min-height:84px}
+      .grouped-badge {padding:2px;font-size:16px}
+      .grouped-mid {padding:3px;gap:2px}
+      .grouped-mid .sub,.cell-card .sub {font-size:10px;line-height:1.2}
+      .grouped-foot {padding:2px 4px 4px}
+      .btn-minus {min-width:32px;min-height:30px}
+      .cell-card {padding:5px}
+      .last-bar {margin-top:5px;padding-top:5px;font-size:11px}
+      .morph-row {padding:6px 0;gap:4px}
+      .grades button {min-height:40px;padding:5px 8px}
+      footer {padding:8px;font-size:10px}
+    }
     @media print {
       header, .tabs, .no-print, footer { display: none !important; }
       body { background: #fff; color: #000; }
@@ -203,7 +232,8 @@
       <span>HemoCount • CLSI H20-A2</span>
     </div>
     <div class="controls">
-      <button id="accountButton">Guest / مهمان</button>
+      <button id="accountButton">Login / Sign up</button>
+      <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings">⚙</button>
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
       <button id="btnLayout">Layout: Grid</button>
       <button id="btnVibrate">Vibrate: ON</button>
