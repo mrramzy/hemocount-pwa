@@ -1,0 +1,43 @@
+const {chromium}=require("playwright");
+const assert=require("node:assert/strict");
+(async()=>{
+ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:["--no-sandbox"]});
+ const ctx=await browser.newContext();
+ const page=await ctx.newPage(); const errors=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ await page.goto(process.env.HEMO_TEST_URL||"http://localhost:8765/");
+ await page.locator("#guestButton").click();
+ await page.locator("#totalLabel").click();
+ const label=()=>page.locator("#totalLabel").innerText();
+ assert.equal(await label(),"0 / 100");
+ await page.keyboard.press("1");await page.keyboard.press("1");await page.keyboard.press("3");
+ assert.equal(await label(),"3 / 100");
+ await page.locator(".cell-card").first().locator("button").click();
+ await page.locator("#btnUndo").click();
+ assert.equal(await label(),"1 / 100");
+ // Synthetic case: 60 neutrophils + 40 lymphocytes + 20 NRBC, raw WBC 12.
+ await page.evaluate(()=>{replaceSession(blankSession());session.counts={neut:60,lymph:40,nrbc:20};session.history=[...Array(60).fill("neut"),...Array(40).fill("lymph"),...Array(20).fill("nrbc")];renderAll();});
+ await page.locator("#tabReport").click();
+ await page.locator("#rawWbc").fill("12");
+ await page.locator("#sampleId").fill("<img src=x onerror=alert(1)>");
+ await page.locator("#patientName").fill("SYNTHETIC ONLY");
+ let report=await page.locator("#reportOut").innerText();
+ assert.match(report,/60 \(60.0%\)/);assert.match(report,/40 \(40.0%\)/);assert.match(report,/Corrected WBC: 10.00/);assert.match(report,/20.0 \/ 100 WBC/);
+ await page.locator("#btnSaveCase").click();
+ await page.locator("#tabHistory").click();
+ assert.equal(await page.locator("#historyList img").count(),0);
+ await page.reload();await page.locator("#authDialog").waitFor({state:"hidden"});
+ assert.equal(await label(),"100 / 100");
+ await page.locator("#tabReport").click(); assert.match(await page.locator("#reportOut").innerText(),/Corrected WBC: 10.00/);
+ // Offline after worker has established its app shell.
+ await page.evaluate(()=>navigator.serviceWorker.ready);
+ await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
+ await ctx.setOffline(true);await page.reload();await page.locator("#authDialog").waitFor({state:"hidden"});
+ assert.equal(await label(),"100 / 100");await page.locator("#tabReport").click();assert.match(await page.locator("#reportOut").innerText(),/Corrected WBC: 10.00/);
+ await ctx.setOffline(false);await page.locator("#tabCounter").click();
+ page.on("dialog", d=>d.accept());await page.locator("#btnReset").click();
+ assert.equal(await label(),"0 / 100");await page.locator("#tabReport").click();assert.equal(await page.locator("#sampleId").inputValue(),"");
+ assert.deepEqual(errors,[]);
+ console.log("PASS: guest, count, decrement/undo, clinical arithmetic, local save, XSS, draft recovery, offline reload, reset");
+ await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});

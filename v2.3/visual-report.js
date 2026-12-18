@@ -1,0 +1,5 @@
+(function(){
+const button=document.getElementById("visualDiff"),dialog=document.getElementById("visualDialog"),host=document.getElementById("visualBars");
+button.onclick=()=>{host.replaceChildren();const total=totalWbc();WBC.filter(c=>!c.nrbc&&(session.counts[c.id]||0)>0).forEach(c=>{const n=session.counts[c.id],pct=n*100/total;const row=document.createElement("div");row.style.margin="8px 0";const label=document.createElement("div");label.textContent=c.code+" — "+n+" ("+pct.toFixed(1)+"%)";const bar=document.createElement("progress");bar.max=100;bar.value=pct;bar.style.width="100%";row.append(label,bar);host.append(row);});const note=document.createElement("p");note.textContent="WBC: "+total+" / "+session.target+" | NRBC: "+(session.counts.nrbc||0)+" (excluded from WBC denominator)";host.append(note);dialog.showModal();};
+document.getElementById("closeVisual").onclick=()=>dialog.close();
+})();

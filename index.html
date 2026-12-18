@@ -162,7 +162,31 @@
       display: inline-flex; align-items: center; gap: 5px;
     }
     .footer-links a:hover { text-decoration: underline; }
-    #mobileSettings {display:none}
+    #mobileSettings,#mobileTheme {display:none}
+    @media(max-width:600px){
+      header.settings-open {position:relative}
+      header.settings-open .controls {position:relative;display:flex!important;flex-wrap:wrap;width:auto!important;background:transparent!important}
+      header.settings-open .controls :is(#quickRename,#profileSelect,#btnLayout,#btnVibrate,#btnSound,#btnLang,#btnInstall) {position:absolute;right:0;top:40px;width:180px;z-index:30;background:var(--surface);box-shadow:0 4px 12px #0003}
+      header.settings-open #profileSelect {top:80px!important}
+      header.settings-open #btnLayout {top:120px!important}
+      header.settings-open #btnVibrate {top:160px!important}
+      header.settings-open #btnSound {top:200px!important}
+      header.settings-open #btnLang {top:240px!important}
+      header.settings-open #btnInstall {top:280px!important}
+      header #btnTheme {display:none!important}
+      #pltEstLabel {font-size:10px}
+      .plt-btn {font-size:10px;padding:5px 3px;white-space:nowrap}
+    }
+    @media(max-width:600px){
+      #mobileTheme {display:inline-block}
+      header:not(.settings-open) #quickRename {display:none}
+      header.settings-open .controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;padding:6px;background:var(--surface);border-radius:10px}
+      header.settings-open .controls select {max-width:100%}
+      #morphList .morph-row {display:grid;grid-template-columns:1fr;gap:4px}
+      #morphList .grades {display:flex}
+      #morphList .grades button {flex:1}
+      #calculatorList summary {cursor:pointer;font-weight:600;padding:6px}
+    }
     #accountButton::before {content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;clip-path:polygon(35% 0,65% 0,78% 25%,65% 48%,35% 48%,22% 25%,35% 0,0 100%,0 78%,22% 58%,78% 58%,100% 78%,100% 100%,0 100%)}
     @media (max-width:600px) {
       header {padding:6px 8px;gap:4px;position:static}
@@ -173,7 +197,7 @@
       #mobileSettings {display:inline-block;font-size:18px}
       header:not(.settings-open) :is(#profileSelect,#btnLayout,#btnVibrate,#btnSound,#btnLang,#btnTheme,#btnInstall) {display:none!important}
       main {padding:6px}
-      .tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:6px}
+      .tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:6px}
       .tabs button {font-size:11px;padding:6px 2px;min-height:40px}
       .card {padding:7px;margin-bottom:6px}
       .acc-group {margin-bottom:6px;border-radius:8px}
@@ -199,7 +223,7 @@
   </style>
 </head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>V2.2 • Oligosoft</span></div>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.1 • Oligosoft</span></div>
   <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
     <button id="authLanguage" type="button" aria-label="Change language">فارسی</button>
     <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
@@ -233,7 +257,9 @@
     </div>
     <div class="controls">
       <button id="accountButton">Login / Sign up</button>
+      <button id="mobileTheme" type="button" aria-label="Toggle theme">☀ / ☾</button>
       <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings">⚙</button>
+      <button id="quickRename" type="button">Edit name</button>
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
       <button id="btnLayout">Layout: Grid</button>
       <button id="btnVibrate">Vibrate: ON</button>
@@ -248,11 +274,14 @@
     <div class="tabs no-print">
       <button class="active" data-tab="counter" id="tabCounter">Counter</button>
       <button data-tab="morphology" id="tabMorph">Morphology</button>
+      <button data-tab="calculators" id="tabCalculators">Calculators</button>
       <button data-tab="report" id="tabReport">Report</button>
       <button data-tab="history" id="tabHistory">History & Profile</button>
     </div>
 
     <section id="counter" class="panel active">
+      <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart" style="float:right;position:relative;z-index:1;margin:4px">▥</button>
+      <dialog id="visualDialog" style="width:min(420px,90vw);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px"><button id="closeVisual" style="float:right" aria-label="Close">×</button><strong>Differential overview</strong><div id="visualBars"></div></dialog>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <div>
@@ -290,6 +319,7 @@
       <div id="morphList"></div>
     </section>
 
+    <section id="calculators" class="panel"><div class="card"><strong>Hematology Calculators</strong><p class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card"><strong>ESR</strong><p>No universal validated hematocrit correction is recommended here. Report measured ESR using the validated method and interpret in clinical context.</p></div></section>
     <section id="report" class="panel">
       <div class="card no-print">
         <div class="row-inputs">
@@ -337,7 +367,7 @@
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount v2.2 RC2</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 2.3.0-beta.1</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -357,6 +387,10 @@
   <script src="./auth-config.js"></script>
   <script src="./cloud.js"></script>
   <script src="./app.js"></script>
+  <script src="./calculators.js"></script>
+  <script src="./manual-count.js"></script>
+  <script src="./field-counter.js"></script>
+  <script src="./visual-report.js"></script>
   <script src="./updates.js"></script>
 </body>
 </html>
