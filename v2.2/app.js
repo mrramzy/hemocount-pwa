@@ -783,6 +783,53 @@ const dialog=document.getElementById("authDialog");
 const authStatus=document.getElementById("authStatus");
 const form=document.getElementById("authForm");
 const password=document.getElementById("authPassword");
+// Login language is a device preference independent of operator/account data.
+const AUTH_LANGUAGE_KEY="hemocount_auth_language";
+const AUTH_TEXT={
+  en:{
+    language:"Language",description:"Sign in to your account or count offline as a guest.",email:"Email",password:"Password",
+    login:"Sign in",signup:"Sign up",guest:"Continue as guest",
+    unconfigured:"Cloud is not configured. Guest mode is available offline.",
+    pending:"Please wait…",verify:"Check your email, verify your address, then sign in.",
+    failed:"Authentication unavailable. Check your credentials or network; guest data is safe."
+  },
+  fa:{
+    language:"زبان",description:"وارد حساب خود شوید یا به‌صورت مهمان و آفلاین شمارش کنید.",email:"ایمیل",password:"رمز عبور",
+    login:"ورود",signup:"ثبت‌نام",guest:"ادامه به‌صورت مهمان",
+    unconfigured:"اتصال ابری تنظیم نشده است. حالت مهمان به‌صورت آفلاین در دسترس است.",
+    pending:"لطفاً صبر کنید…",verify:"ایمیل خود را بررسی و آدرس ایمیل را تأیید کنید؛ سپس وارد شوید.",
+    failed:"ورود یا ثبت‌نام انجام نشد. اطلاعات ورود یا اتصال اینترنت را بررسی کنید؛ داده‌های مهمان محفوظ است."
+  }
+};
+let authLanguage=String(navigator.language||"en").toLowerCase().startsWith("fa")?"fa":"en";
+try{
+  const saved=localStorage.getItem(AUTH_LANGUAGE_KEY);
+  if(saved==="fa"||saved==="en") authLanguage=saved;
+}catch{}
+let authMessage="";
+function renderAuthLanguage(){
+  const tx=AUTH_TEXT[authLanguage];
+  dialog.lang=authLanguage;dialog.dir=authLanguage==="fa"?"rtl":"ltr";
+  document.getElementById("authLanguage").setAttribute?.("aria-label",tx.language);
+  for(const [id,key] of Object.entries({authDescription:"description",authEmailLabel:"email",authPasswordLabel:"password",loginButton:"login",signupButton:"signup",guestButton:"guest"}))
+    document.getElementById(id).textContent=tx[key];
+  document.getElementById("authLangEn").setAttribute?.("aria-pressed",String(authLanguage==="en"));
+  document.getElementById("authLangFa").setAttribute?.("aria-pressed",String(authLanguage==="fa"));
+  authStatus.textContent=tx[authMessage]||"";
+}
+function setAuthLanguage(language){
+  if(language!=="en"&&language!=="fa")return;
+  authLanguage=language;
+  try{localStorage.setItem(AUTH_LANGUAGE_KEY,language);}catch{}
+  renderAuthLanguage();
+}
+function setAuthMessage(key){
+  authMessage=key;
+  authStatus.textContent=AUTH_TEXT[authLanguage][key]||"";
+}
+document.getElementById("authLangEn").onclick=()=>setAuthLanguage("en");
+document.getElementById("authLangFa").onclick=()=>setAuthLanguage("fa");
+renderAuthLanguage();
 let authBusy=false,profileBusy=false;
 document.getElementById("saveAccountName").onclick=async()=>{
   if(!account||profileBusy)return;
@@ -797,23 +844,23 @@ document.getElementById("saveAccountName").onclick=async()=>{
   finally{profileBusy=false;button.disabled=false;}
 };
 function showAuth(){
-  authStatus.textContent=HemoCloud.configured?"":"Cloud is not configured. Guest mode is available offline.";
+  setAuthMessage(HemoCloud.configured?"":"unconfigured");
   form.querySelectorAll("input,button").forEach(el=>el.disabled=!HemoCloud.configured);
   if(!dialog.open)dialog.showModal();
 }
 async function authenticate(signup){
   if(authBusy || !form.reportValidity())return;
-  authBusy=true;form.querySelectorAll("button").forEach(el=>el.disabled=true);
+  authBusy=true;setAuthMessage("pending");form.querySelectorAll("button").forEach(el=>el.disabled=true);
   document.getElementById("guestButton").disabled=true;
   try{
     const email=document.getElementById("authEmail").value.trim(), pw=password.value;
-    if(signup){await HemoCloud.signup(email,pw);authStatus.textContent="Check your email, verify, then sign in.";}
+    if(signup){await HemoCloud.signup(email,pw);setAuthMessage("verify");}
     else {
       const user=await HemoCloud.login(email,pw);
       if(!switchAccount(user)){await HemoCloud.logout();throw Error("Storage unavailable");}
       dialog.close();syncPending();
     }
-  }catch{authStatus.textContent="Authentication unavailable. Check credentials or network; guest data is safe.";}
+  }catch{setAuthMessage("failed");}
   finally{password.value="";authBusy=false;form.querySelectorAll("button").forEach(el=>el.disabled=!HemoCloud.configured);document.getElementById("guestButton").disabled=false;}
 }
 form.onsubmit=e=>{e.preventDefault();authenticate(false);};
