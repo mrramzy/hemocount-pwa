@@ -598,6 +598,8 @@ async function syncPending() {
 function renderAll() {
   applyUiLanguage();
   document.getElementById("accountButton").textContent=db.lang==="en"?"Profile":"پروفایل";
+  document.getElementById("logoutQuick").hidden=!account;
+  document.getElementById("logoutQuick").textContent=db.lang==="en"?"Sign out":"خروج";
   document.dispatchEvent(new Event("hemo-language"));
   renderNetStatus();
   renderCounter();
@@ -788,6 +790,7 @@ form.onsubmit=e=>{e.preventDefault();authenticate(false);};
 document.getElementById("signupButton").onclick=()=>authenticate(true);
 document.getElementById("guestButton").onclick=()=>{try{localStorage.setItem("hemo_guest_preference","1");}catch{} password.value="";dialog.close();};
 dialog.addEventListener("cancel",e=>{e.preventDefault();if(!authBusy)dialog.close();});
+document.getElementById("logoutQuick").onclick=async()=>{if(syncBusy||!account)return;if(!switchAccount(null))return;await HemoCloud.logout();renderAll();};
 document.getElementById("accountButton").onclick=async()=>{
   if(syncBusy)return;
   if(account){document.getElementById("tabHistory").click();}
