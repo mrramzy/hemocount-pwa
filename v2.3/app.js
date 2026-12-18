@@ -1,7 +1,7 @@
 // Configurable Support & Community Links (edit here without touching HTML)
 const APP_CONFIG = {
-  supportUrl: "https://t.me/oligosoft",
-  feedbackUrl: "https://t.me/oligosoft",
+  supportUrl: "https://t.me/mrramzy",
+  feedbackUrl: "https://t.me/mrramzy",
   telegramChannelUrl: "https://t.me/oligosoft",
   telegramChannelLabel: "oligosoft"
 };
@@ -385,6 +385,12 @@ function renderCounter() {
   if (blastPct > 0) alerts.push(`Priority review: blasts ${blastPct.toFixed(1)}%; verify morphology and follow laboratory escalation SOP.`);
   if (tot > 0 && nrbc > 0) alerts.push(`Review: NRBC ${nrbc}; verify whether analyzer WBC already excludes NRBC.`);
   if (session.grades.schisto) alerts.push("Review: schistocytes present; quantify using validated ICSH method. Grade alone is not a percentage.");
+  const fa=db.lang!=="en", c=session.counts;
+  if ((c.promyelo||0)+(c.myelo||0)+(c.metamyelo||0)>0) alerts.push(fa?"شیفت به چپ: پیش‌سازهای گرانولوسیتی دیده شدند؛ مورفولوژی و CBC بررسی شود.":"Left shift: immature granulocytes present; review morphology and CBC.");
+  if(c.band>0) alerts.push(fa?"نوتروفیل باند مشاهده شد؛ افزایش آن را با محدوده مرجع آزمایشگاه بررسی کنید.":"Bands present; assess increase against local reference limits.");
+  if(c.atyp_lym>0) alerts.push(fa?"لنفوسیت آتیپیک: افتراق واکنشی از غیرطبیعی با بررسی مورفولوژی.":"Atypical lymphocytes: review reactive versus abnormal morphology.");
+  if(c.abn_lym>0||c.plasma>0) alerts.push(fa?"جمعیت لنفوئیدی غیرمعمول؛ بررسی تخصصی طبق دستورالعمل آزمایشگاه.":"Unusual lymphoid population; specialist review per laboratory SOP.");
+  if(tot>0&&tot<session.target) alerts.push(fa?"شمارش دیفرانسیل هنوز کامل نشده است.":"Differential count incomplete.");
   document.getElementById("clsiAlerts").innerHTML = alerts.map(a => `<span class="alert-chip">${a}</span>`).join("");
 
   const container = document.getElementById("cellContainer");
