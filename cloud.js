@@ -14,7 +14,13 @@ window.HemoCloud = (() => {
       ...(body === undefined ? {} : {body: JSON.stringify(body)}),
       signal: AbortSignal.timeout(15000)
     });
-    if (!response.ok) throw Error("Cloud request failed (" + response.status + ")");
+    if (!response.ok) {
+      const details = await response.json().catch(() => ({}));
+      const error = Error("Cloud request failed (" + response.status + ")");
+      error.status = response.status;
+      error.code = details.error_code || details.code || "";
+      throw error;
+    }
     const text = await response.text();
     return text ? JSON.parse(text) : null;
   }

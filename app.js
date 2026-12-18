@@ -755,7 +755,23 @@ async function authenticate(signup){
       if(!switchAccount(user)){await HemoCloud.logout();throw Error("Storage unavailable");}
       dialog.close();syncPending();
     }
-  }catch{authText(8);}
+  }catch(error){
+    authText(8);
+    const messages={
+      over_email_send_rate_limit:["Email sending limit reached. Try later.","محدودیت ارسال ایمیل؛ بعداً تلاش کنید."],
+      email_not_confirmed:["Confirm your email first.","ابتدا ایمیل خود را تأیید کنید."],
+      invalid_credentials:["Incorrect email or password.","ایمیل یا رمز عبور نادرست است."],
+      weak_password:["Choose a stronger password.","رمز عبور قوی‌تری انتخاب کنید."],
+      email_address_invalid:["Use a valid email address.","ایمیل معتبر وارد کنید."],
+      signup_disabled:["Registration is disabled on the server.","ثبت‌نام در سرور غیرفعال است."]
+    };
+    const code=String(error.code||"");
+    const safeCode=/^[a-z0-9_]{1,64}$/.test(code)?code:"";
+    const status=Number.isInteger(error.status)?error.status:0;
+    const detail=messages[safeCode] || (status===429?["Too many requests. Try later.","درخواست بیش از حد؛ بعداً تلاش کنید."]:null);
+    if(detail)authStatus.textContent=detail[+authFa];
+    if(status)authStatus.textContent+=" (HTTP "+status+(safeCode?", "+safeCode:"")+")";
+  }
   finally{password.value="";authBusy=false;form.querySelectorAll("button").forEach(el=>el.disabled=!HemoCloud.configured);document.getElementById("guestButton").disabled=false;}
 }
 form.onsubmit=e=>{e.preventDefault();authenticate(false);};
