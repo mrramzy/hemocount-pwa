@@ -170,9 +170,9 @@
   </style>
 </head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>V2.2 • Oligosoft</span></div>
+  <div id="splash" role="status"><div class="splash-brand"><img class="theme-logo logo-dark" src="./assets/oligosoft-stacked-dark.svg" alt="Oligosoft"><img class="theme-logo logo-light" src="./assets/oligosoft-stacked-light.svg" alt="Oligosoft"></div><strong>HemoCount</strong><span>V2.2 RC3 • Oligosoft</span></div>
   <dialog id="authDialog" aria-labelledby="authTitle">
-    <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
+    <div class="auth-logo"><img class="theme-logo logo-dark" src="./assets/oligosoft-stacked-dark.svg" alt="Oligosoft"><img class="theme-logo logo-light" src="./assets/oligosoft-stacked-light.svg" alt="Oligosoft"></div>
     <h1 id="authTitle">HemoCount</h1>
     <p class="sub">Sign in to your account or count offline as a guest. / ورود به حساب یا شمارش آفلاین به‌صورت مهمان</p>
     <form id="authForm">
@@ -192,11 +192,8 @@
   <header>
     <div class="brand">
       <span class="brand-logo" title="Oligosoft">
-        <img src="./assets/logo.png" alt="Oligosoft" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />
-        <svg style="display:none" width="20" height="20" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="HemoCount">
-          <circle cx="64" cy="64" r="42" stroke="#38bdf8" stroke-width="12"/>
-          <circle cx="64" cy="64" r="14" fill="#f87171"/>
-        </svg>
+        <img class="theme-logo logo-dark" src="./assets/oligosoft-icon-dark.svg" alt="Oligosoft">
+        <img class="theme-logo logo-light" src="./assets/oligosoft-icon-light.svg" alt="Oligosoft">
       </span>
       <span id="netDot" class="dot" title="Online"></span>
       <span>HemoCount • CLSI H20-A2</span>
@@ -241,7 +238,19 @@
           <div id="lastHitLabel" class="sub">Last: —</div>
           <button id="btnDecLast" style="padding:4px 10px;font-size:12px;">-1 Last</button>
         </div>
-        <div id="clsiAlerts" class="alerts"></div>
+        <div id="clsiAlerts" class="alerts" aria-live="polite"></div>
+        <details class="clinical-config">
+          <summary>Lab reference intervals / محدوده مرجع آزمایشگاه</summary>
+          <p class="sub">Enter validated relative (%) limits for this count only, matched to age and clinical context. CLSI H20 does not define diagnostic reference limits. Leave unconfigured if unknown.</p>
+          <div class="row-inputs">
+            <label class="sub">Neutrophils (seg + band)<input id="refNeut" placeholder="min–max %"></label>
+            <label class="sub">Lymphocytes<input id="refLymph" placeholder="min–max %"></label>
+            <label class="sub">Monocytes<input id="refMono" placeholder="min–max %"></label>
+            <label class="sub">Eosinophils<input id="refEos" placeholder="min–max %"></label>
+            <label class="sub">Basophils<input id="refBaso" placeholder="min–max %"></label>
+          </div>
+          <p class="sub">Review prompts are not diagnosis. Confirm absolute counts, smear, patient context and local SOP.</p>
+        </details>
       </div>
       <div id="cellContainer"></div>
     </section>
@@ -279,13 +288,19 @@
     <section id="history" class="panel">
       <div class="card">
         <div style="font-weight:700;margin-bottom:8px;" id="profileCardTitle">User Profile & Cloud Sync (Supabase / Offline-First)</div>
+        <div id="cloudProfile" class="cloud-profile" hidden>
+          <div id="accountEmail" class="sub"></div>
+          <label class="sub">Account display name / نام حساب<input id="accountName" maxlength="100" autocomplete="nickname"></label>
+          <button id="saveAccountName" type="button">Save account profile</button>
+          <span id="accountProfileStatus" role="status" class="sub"></span>
+        </div>
         <div class="row-inputs">
           <input id="profName" placeholder="Operator Name / نام کاربر" />
           <input id="profCode" placeholder="Lab ID / کد پرسنلی" />
           <label><input id="syncConsent" type="checkbox"> Enable cloud sync for non-identifying count snapshots only / همگام‌سازی فقط شمارش‌های بدون شناسه</label>
         </div>
         <div class="sub" style="margin-bottom:10px;" id="privacyNote">
-          Cloud sync is off by default. Names, sample IDs, profile data, morphology and raw WBC stay on this device.
+          Cloud count sync is opt-in. Patient names, sample IDs, local operator details, morphology and raw WBC remain on this device.
         </div>
         <div class="controls">
           <button class="primary" id="btnAddProfile">New Profile</button>
@@ -306,7 +321,7 @@
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount v2.2 RC2</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount v2.2 RC3</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -329,3 +344,4 @@
   <script src="./updates.js"></script>
 </body>
 </html>
+

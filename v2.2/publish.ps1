@@ -33,4 +33,5 @@ $build = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetByte
 $sha.Dispose()
 $worker = Join-Path $dest 'sw.js'
 [IO.File]::WriteAllText($worker, [IO.File]::ReadAllText($worker).Replace('HEMO_BUILD_ID',$build))
-Write-Host "Staged HemoCount V2.2 RC2 in $dest. Test before switching the server."
+Write-Host "Staged HemoCount V2.2 RC3 in $dest. Test before switching the server."
+
