@@ -1,12 +1,13 @@
 const {chromium}=require("playwright");
 const assert=require("node:assert/strict");
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||"/usr/bin/chromium",args:["--no-sandbox"]});
+ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:["--no-sandbox"]});
  const ctx=await browser.newContext();
  const page=await ctx.newPage(); const errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  await page.goto(process.env.HEMO_TEST_URL||"http://localhost:8765/");
  await page.locator("#guestButton").click();
+ await page.locator("#totalLabel").click();
  const label=()=>page.locator("#totalLabel").innerText();
  assert.equal(await label(),"0 / 100");
  await page.keyboard.press("1");await page.keyboard.press("1");await page.keyboard.press("3");

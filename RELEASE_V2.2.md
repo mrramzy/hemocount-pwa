@@ -22,3 +22,10 @@ Live V2.1 opened in browser. Local V2.2 full browser suite could not launch beca
 2. Use separate Supabase staging project; email confirmations enabled; site URL and redirect allowlist limited to the verified app origin. Apply schema; test two accounts and anon (no cross-owner reads or writes). Do not expose secret/service_role keys.
 3. Stage using publish.ps1; validate test origin over HTTPS on Chrome/Edge/mobile, offline cold/warm starts, PWA icons, update while a draft is active, sign-out and re-login. Test same-account concurrent tabs, local quota and storage denial. Run browser suite and validate clinical workflow with lab staff on synthetic samples.
 4. After all release gates pass, merge candidate and publish atomically. Roll back to retained V2.1 deployment if needed; V2.2 local data uses separate keys and is not automatically backwards migrated.
+
+
+## RC2 – local acceptance build
+- Added dependency-free Python staging and loopback-only HTTP server, Windows START_TEST.cmd, no execution-policy changes.
+- Cache identity is derived from staged public app/asset bytes, including public auth configuration, in both staging flows.
+- Sign-out switches to the guest context before network logout; imported backup drafts are restored under new local profile IDs.
+- RC1 baseline core suite also passed on the owner's Windows machine. RC2 core suite and Python staging passed locally. Supabase remains unconfigured; browser acceptance and clinical review are release gates. No production deployment.

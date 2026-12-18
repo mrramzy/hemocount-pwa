@@ -22,4 +22,15 @@ if ($SupabaseUrl) {
   $config = @{url=$SupabaseUrl;publishableKey=$PublishableKey} | ConvertTo-Json -Compress
   [IO.File]::WriteAllText((Join-Path $dest 'auth-config.js'),"window.HEMO_AUTH_CONFIG = $config;")
 }
-Write-Host "Staged HemoCount V2.2 RC1 in $dest. Test before switching the server."
+# Include staged public configuration and all asset bytes in the cache identity.
+$hashParts = @()
+foreach ($f in ($files + @($assets | ForEach-Object { "assets/$_" }) | Sort-Object)) {
+  $hashParts += "$f=$((Get-FileHash (Join-Path $dest $f) -Algorithm SHA256).Hash)"
+}
+$sha = [Security.Cryptography.SHA256]::Create()
+$build = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($hashParts -join "
+")))).Replace('-','').Substring(0,16).ToLowerInvariant()
+$sha.Dispose()
+$worker = Join-Path $dest 'sw.js'
+[IO.File]::WriteAllText($worker, [IO.File]::ReadAllText($worker).Replace('HEMO_BUILD_ID',$build))
+Write-Host "Staged HemoCount V2.2 RC2 in $dest. Test before switching the server."
