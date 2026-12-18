@@ -1,0 +1,14 @@
+#splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
+#splash img,.auth-logo {width:88px;height:88px;border-radius:20px}
+#splash strong {font-size:26px}
+#splash[hidden], [hidden] {display:none!important}
+#authDialog {width:min(420px,calc(100% - 32px));border:1px solid var(--border);border-radius:20px;padding:24px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px #0008}
+#authDialog::backdrop {background:#0f172ae8}
+#authDialog h1 {margin:12px 0 4px;font-size:26px}
+#authDialog form {display:grid;gap:12px}
+#authDialog label {display:grid;gap:5px;font-size:13px}
+#authDialog button {min-height:42px}
+#guestButton {width:100%}
+.notice {padding:10px 16px;background:var(--surface-2);border-bottom:1px solid var(--border);color:var(--text)}
+#syncConsent {width:auto;accent-color:var(--accent)}
+@media print {#authDialog,#splash,.notice {display:none!important}}
