@@ -447,18 +447,38 @@ function renderCounter() {
   }
 }
 
+const morphOpen = new Set();
+const morphSubOpen = new Set();
 function renderMorph() {
   const q = (document.getElementById("morphSearch").value || "").trim().toLowerCase();
   const wrap = document.getElementById("morphList");
+  const estimate=document.getElementById("pltEstimateControls");if(estimate)document.getElementById("morphEstimateParking").append(estimate);
   wrap.innerHTML = "";
   document.querySelectorAll(".plt-btn").forEach(b => b.classList.toggle("active", b.dataset.plt === session.plt));
 
+  const groups=[["RBC","Red blood cells","گلبول قرمز"],["WBC","White blood cells","گلبول سفید"],["PLT","Platelets","پلاکت"],["PAR","Hemoparasites","انگل‌های خونی"]];
+  const groupOf=name=>name.startsWith("RBC")?"RBC":name.startsWith("WBC")?"WBC":name==="Platelets"?"PLT":"PAR";
+  const bodies=new Map();
+  for(const [key,en,fa] of groups){
+    const cats=MORPH.filter(([name])=>groupOf(name)===key);
+    const matches=cats.flatMap(c=>c[3]).filter(([,en,fa])=>!q||en.toLowerCase().includes(q)||fa.includes(q));
+    if(!matches.length)continue;
+    const selected=cats.flatMap(c=>c[3]).filter(([id])=>session.grades[id]);
+    const group=document.createElement("details");group.className="morph-group";group.dataset.group=key;group.open=!!q||morphOpen.has(key);
+    const summary=document.createElement("summary");
+    summary.innerHTML='<span class="morph-code">'+key+'</span><span class="morph-heading"><strong>'+en+'</strong><small>'+(db.lang==="en"?"":fa)+'</small></span><span class="morph-count">'+selected.length+' / '+cats.flatMap(c=>c[3]).length+'</span>';
+    group.append(summary);
+    if(selected.length){const preview=document.createElement("div");preview.className="morph-selected";preview.textContent=selected.map(([id,en])=>en+" "+session.grades[id]).join(" · ");summary.append(preview);}
+    const body=document.createElement("div");body.className="morph-body";group.append(body);wrap.append(group);bodies.set(key,body);
+    summary.onclick=e=>{if(q)return;e.preventDefault();group.open=!group.open;if(group.open)morphOpen.add(key);else morphOpen.delete(key);};
+  }
   MORPH.forEach(([catEn, catFa, gradeable, items]) => {
     const filtered = items.filter(([, en, fa]) => !q || en.toLowerCase().includes(q) || fa.includes(q));
     if (!filtered.length) return;
-    const card = document.createElement("div");
-    card.className = "card";
-    card.innerHTML = `<div style="font-weight:700;color:var(--accent);margin-bottom:6px">${catEn} ${db.lang === "en" ? "" : `— <span class="rtl">${catFa}</span>`}</div>`;
+    const key=groupOf(catEn), nested=key==="RBC";
+    const card=document.createElement(nested?"details":"div");card.className="morph-category";
+    if(nested){card.open=!!q||morphSubOpen.has(catEn);const head=document.createElement("summary");head.textContent=catEn+(db.lang==="en"?"":" — "+catFa);card.append(head);head.onclick=e=>{if(q)return;e.preventDefault();card.open=!card.open;if(card.open)morphSubOpen.add(catEn);else morphSubOpen.delete(catEn);};}
+    if(key==="PLT"){const estimate=document.getElementById("pltEstimateControls");if(estimate)card.append(estimate);}
     filtered.forEach(([id, en, fa]) => {
       const cur = session.grades[id] || "-";
       const row = document.createElement("div");
@@ -478,8 +498,9 @@ function renderMorph() {
       });
       card.appendChild(row);
     });
-    wrap.appendChild(card);
+    bodies.get(key)?.append(card);
   });
+  if(!bodies.size){const empty=document.createElement("p");empty.className="sub";empty.textContent=db.lang==="en"?"No matching findings":"موردی یافت نشد";wrap.append(empty);}
 }
 
 function buildReportText(rec = session) {
