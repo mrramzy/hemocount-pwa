@@ -53,6 +53,16 @@ function analyze(cbc={},counts={},options={}){
    else if(percent>limit)emit("SCH_ABOVE_REFERENCE","ICSH-2021",sch.population==="preterm-neonate"?"Above preterm reference limit; expert review.":"Above reference limit; assess possible TMA in clinical and morphology context.",{percent,limit,population:sch.population});
   }
  }
+ // Candidate ISLH rules: analyzer inputs only; not manual differential results.
+ const analyzer=options.analyzer||{}, abs=analyzer.absolute||{};
+ const first=analyzer.firstTime||{};
+ for(const [key,id,condition] of [["neut",17,v=>v<1||v>20],["eos",20,v=>v>2],["baso",21,v=>v>0.5],["nrbc",22,v=>v>0]]){
+  const v=number(abs[key]);if(v!==null&&first[key]===true&&condition(v))emit("ISLH_"+id,"ISLH-2005","Candidate smear review criterion; validate locally.",{parameter:key,value:v,unit:"10^9/L",firstTime:true});
+ }
+ for(const [key,id] of [["plateletClumps",30],["rbcFragments",27],["wbcUnreliable",26],["leftShift",34],["nrbcFlag",40]]){
+  if(flags[key]===true)emit("ISLH_"+id,"ISLH-2005",({30:"Check specimen for clotting and assess smear for platelet aggregates.",27:"Review smear for red cell fragments.",26:"Check specimen integrity and repeat analyzer measurement; investigate persistent flags.",34:"Apply laboratory left-shift SOP.",40:"Review smear and enumerate NRBC if confirmed; assess WBC correction."})[id],{origin:"analyzer",flag:key});
+ }
+ if(analyzer.differentialIncomplete===true)emit("ISLH_16","ISLH-2005","Perform manual differential and smear review.",{origin:"analyzer"});
  const morphology=options.morphology||{};
  for(const [key,grade] of Object.entries(morphology)){
   if(["spherocytes","targetCells","giantPlatelets","hypogranularNeutrophils","elliptocytes","sickleCells"].includes(key)&&grade==="1+")emit("MORPH_GRADE_REVIEW","ICSH-2015","Review grading against the laboratory morphology SOP; ICSH uses moderate/many for this feature.",{key,grade});
