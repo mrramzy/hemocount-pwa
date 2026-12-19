@@ -262,7 +262,38 @@ header{min-height:52px;padding:6px 12px}
 @media(max-width:360px){.tabs{gap:2px;padding:4px}.tabs button{min-height:44px}.card{padding:9px}#settingsMenu{width:min(230px,calc(100vw - 16px))}}
 @media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none}}
 </style>
-</head>
+<style>
+#report .report-workspace{display:grid;gap:16px;padding:16px}
+#report .report-heading{display:grid;gap:4px}
+#report .report-heading strong{font-size:1.15rem}
+#report .report-heading small{opacity:.7}
+#report .report-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+#report .report-fields label{display:grid;gap:6px;font-size:.78rem;font-weight:600;min-width:0}
+#report .report-fields input{width:100%;min-width:0;box-sizing:border-box;min-height:44px}
+#report .report-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#report .report-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:9px 6px;border-radius:12px;font-size:.8rem;white-space:normal}
+#report .report-actions svg{flex:none}
+#report .report-preview{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface)}
+#report .report-preview-heading{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:.85rem}
+#report #reportOut{margin:0;border:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:1.65}
+@media(max-width:600px){#report .report-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#report .report-fields{grid-template-columns:1fr}#report .report-workspace{padding:12px;gap:12px}}
+@media print{#report .report-preview{border:0;background:white}#report #reportOut{padding:0;color:black}}
+#report #btnSaveCase::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h12l4%204v14H3V3h2m2%200v6h10V3M7%2021v-8h10v8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h12l4%204v14H3V3h2m2%200v6h10V3M7%2021v-8h10v8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report #btnCopy::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208h12v12H8zM16%208V4H4v12h4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208h12v12H8zM16%208V4H4v12h4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report #btnPrint::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%209V3h12v6M6%2017H3V9h18v8h-3M6%2014h12v7H6z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%209V3h12v6M6%2017H3V9h18v8h-3M6%2014h12v7H6z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report #btnJson::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2016v5h16v-5%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2016v5h16v-5%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report .report-workspace{padding:10px;gap:10px}
+#report .report-heading strong{font-size:.95rem}
+#report .report-heading small{font-size:.7rem}
+#report .report-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:7px 9px}
+#report .report-fields label{font-size:.68rem;gap:3px}
+#report .report-fields input{height:36px;min-height:36px;padding:6px 9px;font-size:16px;border-radius:8px}
+#report .report-fields label:last-child{grid-column:1/-1;max-width:240px}
+#report .report-actions{gap:6px}
+#report .report-actions button{min-height:40px;font-size:.75rem;padding:6px 8px;border-radius:9px}
+@media(min-width:720px){#report .report-fields{grid-template-columns:1fr 1.4fr 1fr}#report .report-fields label:last-child{grid-column:auto;max-width:none}}
+@media(max-width:340px){#report .report-fields{grid-template-columns:1fr}#report .report-fields label:last-child{max-width:none}}
+</style></head>
 <body>
   <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.4 • Oligosoft</span></div>
   <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
@@ -362,20 +393,20 @@ header{min-height:52px;padding:6px 12px}
 
     <section id="calculators" class="panel"><div class="card"><strong>Hematology Calculators</strong><p class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card"><strong>ESR</strong><p>No universal validated hematocrit correction is recommended here. Report measured ESR using the validated method and interpret in clinical context.</p></div></section>
     <section id="report" class="panel">
-      <div class="card no-print">
-        <div class="row-inputs">
-          <input id="sampleId" placeholder="Sample ID" />
-          <input id="patientName" placeholder="Patient Name (Local Only)" />
-          <input id="rawWbc" type="number" min="0" step="0.01" placeholder="Uncorrected WBC (x10³/µL)" />
+      <div class="card no-print report-workspace"><div class="report-heading"><strong>Report workspace</strong><small>Peripheral blood smear · Review before release</small></div>
+        <div class="report-fields">
+          <label>Sample ID<input id="sampleId" placeholder="Sample ID" /></label>
+          <label>Patient name · local only<input id="patientName" placeholder="Patient Name (Local Only)" /></label>
+          <label>Uncorrected WBC (×10³/µL)<input id="rawWbc" type="number" min="0" step="0.01" placeholder="Uncorrected WBC (x10³/µL)" /></label>
         </div>
-        <div class="controls">
+        <div class="report-actions">
           <button class="primary" id="btnSaveCase">Save to Profile</button>
           <button id="btnCopy">Copy Report</button>
           <button id="btnPrint">Print / Save PDF</button>
           <button id="btnJson">Export JSON</button>
         </div>
       </div>
-      <pre class="report num" id="reportOut"></pre>
+      <div class="report-preview"><div class="report-preview-heading no-print">Report preview</div><pre class="report num" id="reportOut"></pre></div>
     </section>
 
     <section id="history" class="panel">
