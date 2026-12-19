@@ -825,5 +825,74 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.clas
 window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
 
 
-// Detect the actual sticky threshold without observing the animated element itself.
-(()=>{const tabs=document.querySelector(".tabs"),header=document.querySelector("header");if(!tabs||!header)return;const marker=document.createElement("div");marker.setAttribute("aria-hidden","true");marker.style.cssText="height:0;pointer-events:none";tabs.before(marker);let queued=false;function update(){queued=false;const top=parseFloat(getComputedStyle(tabs).top)||0;tabs.classList.toggle("is-floating",marker.getBoundingClientRect().top<top-1);}function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});if(typeof ResizeObserver!=="undefined")new ResizeObserver(schedule).observe(header);schedule();})();
+// ODS Liquid Detachment v2 — isolated UI animation; no Smart Review dependencies.
+(()=> {
+  const tabs=document.querySelector(".tabs"),header=document.querySelector("header");
+  if(!tabs||!header)return;
+  const marker=document.createElement("span");
+  marker.setAttribute("aria-hidden","true");
+  marker.style.cssText="display:block;height:0;pointer-events:none";
+  tabs.before(marker);
+  const ns="http://www.w3.org/2000/svg";
+  const svg=document.createElementNS(ns,"svg");
+  svg.setAttribute("class","liquid-bridge");
+  svg.setAttribute("viewBox","0 0 360 47");
+  svg.setAttribute("preserveAspectRatio","none");
+  svg.setAttribute("aria-hidden","true");
+  svg.setAttribute("focusable","false");
+  const paths=[0,1].map(side=>{
+    const g=document.createElementNS(ns,"g");
+    if(side)g.setAttribute("transform","translate(360 0) scale(-1 1)");
+    const shape=document.createElementNS(ns,"path"),highlight=document.createElementNS(ns,"path");
+    highlight.setAttribute("class","liquid-highlight");
+    g.append(shape,highlight);svg.append(g);
+    return {shape,highlight};
+  });
+  tabs.prepend(svg);
+  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const mobile=window.matchMedia("(max-width: 600px)");
+  let queued=false,initialized=false,floating=false,animation=0;
+  const smooth=x=>1-Math.pow(1-x,3);
+  function paint(progress){
+    const neck=Math.pow(Math.max(0,1-progress),1.55);
+    const width=52*neck+1;
+    const bend=10+12*(1-neck);
+    const sidePull=10+17*progress;
+    svg.style.opacity=String(Math.min(1,neck*2.6));
+    for(const {shape,highlight} of paths){
+      shape.setAttribute("d",
+        "M 1 0 C "+(sidePull*1.1).toFixed(2)+" "+bend.toFixed(2)+
+        " "+(width*.18).toFixed(2)+" 24 "+width.toFixed(2)+" 46 L 1 46 Z");
+      highlight.setAttribute("d",
+        "M 2 2 C "+(sidePull*.8).toFixed(2)+" "+(bend*.8).toFixed(2)+
+        " "+(width*.14).toFixed(2)+" 26 "+(width*.77).toFixed(2)+" 40");
+    }
+  }
+  function detach(next){
+    cancelAnimationFrame(animation);
+    if(!mobile.matches||motion.matches){svg.style.opacity="0";return;}
+    const start=performance.now(),duration=660,from=next?0:1,to=next?1:0;
+    function frame(now){
+      const t=Math.min(1,(now-start)/duration);
+      const ease=smooth(t);
+      paint(from+(to-from)*ease);
+      if(t<1)animation=requestAnimationFrame(frame);
+      else svg.style.opacity="0";
+    }
+    animation=requestAnimationFrame(frame);
+  }
+  function update(){
+    queued=false;
+    const top=parseFloat(getComputedStyle(tabs).top)||0;
+    const next=marker.getBoundingClientRect().top<top-1;
+    if(!initialized){floating=next;initialized=true;tabs.classList.toggle("is-floating",next);return;}
+    if(next!==floating){floating=next;tabs.classList.toggle("is-floating",next);detach(next);}
+  }
+  function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}
+  window.addEventListener("scroll",schedule,{passive:true});
+  window.addEventListener("resize",schedule,{passive:true});
+  if(typeof ResizeObserver!=="undefined")new ResizeObserver(schedule).observe(header);
+  motion.addEventListener?.("change",()=>{cancelAnimationFrame(animation);svg.style.opacity="0";});
+  mobile.addEventListener?.("change",()=>{cancelAnimationFrame(animation);svg.style.opacity="0";schedule();});
+  schedule();
+})();
