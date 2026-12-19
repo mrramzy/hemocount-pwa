@@ -241,6 +241,7 @@ header{min-height:52px;padding:6px 12px}
 @media(max-width:360px){.brand{font-size:11px;gap:3px}.brand-logo{width:20px;height:20px}.tabs button{font-size:10px;padding:4px 7px}.grid-cells,.acc-body{gap:4px!important}.row-inputs{display:grid;grid-template-columns:minmax(0,1fr)}input,select{max-width:100%;min-width:0}}
 @media(prefers-reduced-motion:reduce){.tabs button,.tabs button:after{animation:none;transition:none}}
 @media print{header,.tabs{display:none!important}body,.card{background:white;backdrop-filter:none}}
+@media(max-width:600px){header.settings-open #settingsMenu{animation:settings-enter .18s ease-out;transform-origin:top right}#settingsMenu button{min-height:40px} @keyframes settings-enter{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}}@media(prefers-reduced-motion:reduce){header.settings-open #settingsMenu{animation:none}}
 </style>
 </head>
 <body>
