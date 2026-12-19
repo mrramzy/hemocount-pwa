@@ -223,10 +223,28 @@
    
 #settingsMenu{display:flex;gap:6px;align-items:center} .name-edit{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden}.name-edit input{width:130px;min-width:0;border:0;background:transparent}.name-edit button{border:0} #profileSelect{display:none!important} .tabs{position:sticky;top:60px;z-index:8;background:var(--bg);padding:6px 0;flex-wrap:nowrap;overflow-x:auto} .tabs button{flex-shrink:0}
 @media(max-width:600px){header{position:sticky!important;top:0;flex-wrap:nowrap}header .controls{display:flex!important;width:auto!important;flex-wrap:nowrap!important;position:static!important;padding:0!important}#settingsMenu{display:none;position:absolute;right:8px;top:100%;width:210px;padding:8px;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003}header.settings-open #settingsMenu{display:grid}header.settings-open .controls #settingsMenu :is(#quickRename,#btnLayout,#btnVibrate,#btnSound,#btnLang){position:static!important;width:auto;box-shadow:none}#settingsMenu .name-edit input{width:100%}#settingsMenu .name-edit button{flex:none}.tabs{display:flex;top:48px}.tabs button{flex:1 0 auto;padding:6px 9px}}
+
+/* Oligosoft Glass UI */
+:root{--glass:rgba(30,41,59,.88);--glow:rgba(56,189,248,.16)}
+[data-theme="light"]{--glass:rgba(255,255,255,.88);--glow:rgba(2,132,199,.10)}
+body{background:radial-gradient(ellipse at 5% 5%,var(--glow),transparent 55%),radial-gradient(ellipse at 95% 80%,rgba(124,58,237,.13),transparent 60%),var(--bg);background-attachment:fixed}
+header,.tabs,#settingsMenu{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header{min-height:52px;padding:6px 12px}
+.tabs{display:flex;position:sticky;top:52px;z-index:8;gap:3px;padding:5px;border:1px solid var(--border);border-radius:16px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;flex:1 0 auto;min-height:44px;border:1px solid transparent;border-radius:11px;background:transparent;transition:background .22s ease,color .22s ease,box-shadow .22s ease}
+.tabs button.active{background:linear-gradient(120deg,var(--glow),rgba(124,58,237,.16));border-color:var(--accent);box-shadow:0 2px 10px var(--glow);color:var(--text)}
+.tabs button.active:after{content:"";position:absolute;bottom:3px;left:30%;right:30%;height:2px;border-radius:4px;background:var(--accent);animation:tab-in .25s ease}
+@keyframes tab-in{from{transform:scaleX(.15);opacity:.2}to{transform:scaleX(1);opacity:1}}
+.card,.acc-group{background:var(--glass);border-radius:14px}
+@media(max-width:600px){header{padding:5px 7px;gap:4px;min-height:48px}.tabs{top:48px;margin-bottom:7px}.tabs button{font-size:11px;padding:5px 8px}.brand{min-width:0}.controls{gap:3px!important}#settingsMenu{max-width:calc(100vw - 16px);max-height:70dvh;overflow:auto}header.settings-open #btnInstall{position:static!important;width:auto!important;box-shadow:none!important}#logoutQuick{font-size:10px;padding:4px}#mobileTheme,#mobileSettings{min-width:34px;min-height:36px}}
+@media(max-width:360px){.brand{font-size:11px;gap:3px}.brand-logo{width:20px;height:20px}.tabs button{font-size:10px;padding:4px 7px}.grid-cells,.acc-body{gap:4px!important}.row-inputs{display:grid;grid-template-columns:minmax(0,1fr)}input,select{max-width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){.tabs button,.tabs button:after{animation:none;transition:none}}
+@media print{header,.tabs{display:none!important}body,.card{background:white;backdrop-filter:none}}
 </style>
 </head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.3 • Oligosoft</span></div>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.4 • Oligosoft</span></div>
   <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
     <button id="authLanguage" type="button" aria-label="Change language">فارسی</button>
     <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
