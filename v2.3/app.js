@@ -215,6 +215,7 @@ function replaceSession(value) {
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
   for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
+  document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
@@ -827,3 +828,4 @@ window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettings
 
 // Detect the actual sticky threshold without observing the animated element itself.
 (()=>{const tabs=document.querySelector(".tabs"),header=document.querySelector("header");if(!tabs||!header)return;const marker=document.createElement("div");marker.setAttribute("aria-hidden","true");marker.style.cssText="height:0;pointer-events:none";tabs.before(marker);let queued=false;function update(){queued=false;const top=parseFloat(getComputedStyle(tabs).top)||0;tabs.classList.toggle("is-floating",marker.getBoundingClientRect().top<top-1);}function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});if(typeof ResizeObserver!=="undefined")new ResizeObserver(schedule).observe(header);schedule();})();
+

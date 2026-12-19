@@ -1,0 +1,65 @@
+/* Smart Review — isolated, theme-aware workspace. */
+#tabSmartReview{--tab-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3h8l3 3v15H5V3h3m8 0v4h4M8 13l3 3 5-6'/%3E%3C/svg%3E")}
+#smartReview {--sre-ok:#16835b; --sre-radius:14px;font-variant-numeric:tabular-nums}
+[data-theme=dark] #smartReview{--sre-ok:#5ee5a6}
+#smartReview [hidden]{display:none!important}
+#smartReview .sre-shell{display:grid;gap:12px;max-width:1100px;margin:auto}
+#smartReview .sre-hero,#smartReview .sre-card{border:1px solid var(--border);border-radius:var(--sre-radius);background:var(--surface);padding:16px;min-width:0}
+#smartReview .sre-hero{background:linear-gradient(120deg,var(--surface),var(--surface-2));display:grid;gap:14px}
+#smartReview .sre-top,#smartReview .sre-heading,#smartReview .sre-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+#smartReview h1,#smartReview h2,#smartReview h3,#smartReview p{margin:0}
+#smartReview h1{font-size:1.25rem;letter-spacing:-.025em}
+#smartReview h2{font-size:1rem}
+#smartReview h3{font-size:.88rem}
+#smartReview .sre-muted{font-size:.79rem;color:var(--muted);line-height:1.6}
+#smartReview .sre-local{font-size:.7rem;color:var(--sre-ok);white-space:nowrap}
+#smartReview .sre-local::before{content:"";width:7px;height:7px;display:inline-block;margin-inline-end:5px;background:currentColor;border-radius:50%}
+#smartReview .sre-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#smartReview .sre-context button{display:grid;gap:5px;text-align:start;padding:10px;min-width:0;background:var(--bg);border-radius:10px}
+#smartReview .sre-context strong{font-size:1rem;overflow-wrap:anywhere}
+#smartReview .sre-context small{color:var(--muted);font-size:.7rem}
+#smartReview .sre-context span{font-size:.72rem;color:var(--accent)}
+#smartReview .sre-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:12px;align-items:start}
+#smartReview .sre-stack{display:grid;gap:12px;min-width:0}
+#smartReview .sre-card{display:grid;gap:12px}
+#smartReview .sre-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#smartReview .sre-field{display:grid;gap:4px;min-width:0}
+#smartReview .sre-field label,#smartReview .sre-field .sre-name{font-size:.76rem;font-weight:650}
+#smartReview .sre-field .sre-unit{font-size:.66rem;color:var(--muted);font-weight:400}
+#smartReview input:not([type=checkbox]),#smartReview select,#smartReview textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;width:100%;min-width:0;padding:9px}
+#smartReview input:not([type=checkbox]){font-size:16px;height:40px;direction:ltr}
+#smartReview input:focus,#smartReview textarea:focus,#smartReview select:focus{outline:2px solid var(--accent);outline-offset:1px}
+#smartReview button{min-height:36px;border-radius:9px;font-size:.78rem}
+#smartReview .sre-run{min-height:44px;font-size:.9rem;flex:1}
+#smartReview .sre-check{display:flex;align-items:flex-start;gap:8px;font-size:.8rem;line-height:1.55}
+#smartReview input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);flex:none;margin:2px 0 0}
+#smartReview details{border-top:1px solid var(--border);padding-top:10px}
+#smartReview summary{cursor:pointer;font-size:.82rem;font-weight:600;color:var(--text);padding:5px 0}
+#smartReview details[open]>summary{margin-bottom:10px}
+#smartReview .sre-ref-list{display:grid;gap:7px;margin:10px 0}
+#smartReview .sre-ref-row{display:grid;grid-template-columns: minmax(58px,.8fr) 1fr 1fr;align-items:center;gap:6px}
+#smartReview .sre-ref-row input{height:36px!important}
+#smartReview .sre-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);font-size:.8rem}
+#smartReview .sre-row:last-child{border-bottom:0}
+#smartReview .sre-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#smartReview .sre-fact{border:1px solid var(--border);border-radius:10px;padding:8px;display:grid;gap:3px;min-width:0}
+#smartReview .sre-fact strong{font-size:1rem}
+#smartReview .sre-fact small{font-size:.69rem;color:var(--muted)}
+#smartReview .sre-fact[data-state=low],#smartReview .sre-fact[data-state=high]{border-color:var(--warn)}
+#smartReview .sre-fact[data-state=low] small,#smartReview .sre-fact[data-state=high] small{color:var(--warn)}
+#smartReview .sre-items{display:grid;gap:7px}
+#smartReview .sre-prompt{display:grid;gap:5px;border:1px solid var(--border);padding:10px;border-radius:10px}
+#smartReview .sre-prompt[data-priority=priority]{border-inline-start:3px solid var(--danger)}
+#smartReview .sre-prompt p{font-size:.8rem;line-height:1.55}
+#smartReview .sre-error{color:var(--danger);font-size:.8rem}
+#smartReview .sre-index{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:9px 0;border-bottom:1px solid var(--border)}
+#smartReview .sre-index:last-child{border:0}
+#smartReview .sre-index small{grid-column:1/-1;color:var(--muted);font-size:.72rem;overflow-wrap:anywhere}
+#smartReview .sre-index strong{font-size:.82rem}
+#smartReview .sre-index .sre-value{font-weight:700;font-size:.9rem;direction:ltr}
+#smartReview .sre-placeholder{padding:22px 10px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.7;border:1px dashed var(--border);border-radius:10px}
+#smartReview textarea{resize:vertical;min-height:150px;line-height:1.6;font-size:.86rem}
+#smartReview a{color:var(--accent);overflow-wrap:anywhere}
+@media(max-width:760px){#smartReview .sre-layout{grid-template-columns:1fr}#smartReview .sre-hero,#smartReview .sre-card{padding:12px}#smartReview .sre-shell,#smartReview .sre-stack{gap:9px}}
+@media(max-width:360px){#smartReview .sre-grid{gap:5px}#smartReview .sre-context{gap:4px}#smartReview .sre-context button{padding:7px}#smartReview .sre-hero,#smartReview .sre-card{padding:9px}}
+@media print{#smartReview{display:none!important}}
