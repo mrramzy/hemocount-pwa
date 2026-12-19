@@ -49,6 +49,7 @@ const cellName=id=>WBC.find(c=>c.id===id)?.[fa()?"fa":"en"]||id;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
 const row=(parent,key,value)=>{const e=el("div","sre-row"),val=el("strong",null,value);if(/^[0-9 .+%/×⁹¹²−–-]+$/.test(value))val.dir="ltr";e.append(el("span",null,key),val);parent.append(e);};
 const rangeKey=()=>JSON.stringify(["hemocount_sre_reference_v1",storageKey,activeProfile().id]);
+let generatedDraft=null;
 let refs={},lastResult=null,lastSignature="",acknowledged=new Set(),identity="",draftEpoch=0,statusKey="ready",statusError=false,previousCBCCount=0;
 const sourceSignature=()=>JSON.stringify([session.target,session.counts,session.grades,session.plt,session.header.rawWbc]);
 const caseIdentity=()=>JSON.stringify([storageKey,activeProfile().id,session.header.sampleId,session.header.patientName]);
@@ -93,12 +94,14 @@ for(const [k,label] of Object.entries(flagNames)){
 }
 const setStatus=(key,error=false)=>{statusKey=key;statusError=error;$("sreStatus").textContent=tr(key);$("sreStatus").className=error?"sre-error":"sre-muted";};
 function localize(){
+ const langChanged=host.lang!==(fa()?"fa":"en");
+ const updateDraft=langChanged&&generatedDraft!==null&&$("sreDraft").value===generatedDraft;
  host.lang=fa()?"fa":"en";host.dir=fa()?"rtl":"ltr";
  $("tabSmartReview").textContent=tr("title");$("tabSmartReview").title=tr("title");$("tabSmartReview").setAttribute("aria-label",tr("title"));
  host.querySelectorAll("[data-sre]").forEach(e=>e.textContent=tr(e.dataset.sre));
  host.querySelectorAll("[data-bound]").forEach(e=>{e.placeholder=tr(e.dataset.bound);e.setAttribute("aria-label",e.dataset.param+" "+tr(e.dataset.bound));});
  refreshContext();renderIndices();setStatus(statusKey,statusError);
- if(lastResult){lastResult=buildAnalysis();renderResult();}else showEmpty();
+ if(lastResult){lastResult=buildAnalysis();renderResult();if(updateDraft)makeDraft();}else showEmpty();
  renderRefsCount();
 }
 function refreshContext(){
@@ -137,7 +140,7 @@ function calculate(){
 function evidenceText(e){
  switch(e.kind){
   case "cbc":return e.key+" "+fmt(e.value)+({low:" ↓",high:" ↑",within:""}[e.status]||"");
-  case "smear":return morphName(e.key)+" "+(e.value==="Present"||e.value==="+"?"":e.value);
+  case "smear":return morphName(e.key)+" "+(e.value==="Present"||e.value==="+"?"":"\u2066"+e.value+"\u2069");
   case "count":return cellName(e.key)+" "+e.value;
   case "flag":return tr("flagPrefix")+" · "+tr(flagNames[e.key]);
   case "iron":return tr(e.key);
@@ -148,7 +151,7 @@ function showComments(r){
  const box=$("sreComments"),panel=$("sreInterpretation");
  const comments=validate(false)?r.comments:[];
  const needRefs=!comments.length&&["Hb","MCV"].some(k=>r.facts[k].status==="unknown");
- const nextKey=JSON.stringify([db.lang,comments,needRefs]);
+ const nextKey=JSON.stringify([host.lang,db.lang,comments,needRefs]);
  if(box.dataset.state===nextKey)return;
  box.dataset.state=nextKey;
  box.replaceChildren();
@@ -186,7 +189,7 @@ function renderIndices(){
 function showEmpty(){
  $("sreResultsStack").hidden=true; $("sreOutput").replaceChildren(el("p","sre-placeholder",tr("waiting")));$("sreReviewList").replaceChildren(el("p","sre-muted",tr("waiting")));$("sreGate").textContent="";
 }
-function clearDraft(){draftEpoch++;$("sreDraft").value="";$("sreDraftWrap").hidden=true;$("sreCopy").disabled=true;$("sreCopyStatus").textContent="";}
+function clearDraft(){generatedDraft=null;draftEpoch++;$("sreDraft").value="";$("sreDraftWrap").hidden=true;$("sreCopy").disabled=true;$("sreCopyStatus").textContent="";}
 function invalidate(key="changed"){
  const had=lastResult!==null||$("sreDraft").value!=="";lastResult=null;acknowledged.clear();lastSignature="";clearDraft();$("sreMake").disabled=true;showEmpty();if(had)setStatus(key);
 }
@@ -291,7 +294,7 @@ function makeDraft(){
  }
  const remaining=items.filter(p=>!p.id.startsWith("pattern-"));
  if(remaining.length)lines.push("",tr("draftReviewed"),...remaining.map(p=>"- "+tr(p.key)+(p.evidence?" ("+p.evidence+")":"")));
- lines.push("",tr("draftFooter"));$("sreDraft").value=lines.join("\n");$("sreDraftWrap").hidden=false;$("sreCopy").disabled=false;
+ lines.push("",tr("draftFooter"));generatedDraft=lines.join("\n");$("sreDraft").value=generatedDraft;$("sreDraftWrap").hidden=false;$("sreCopy").disabled=false;
 }
 $("sreSaveRefs").onclick=()=>{
  const next={};for(const [k] of spec){const a=$("sre-"+k+"-low"),b=$("sre-"+k+"-high");if(a.value===""&&b.value===""&&a.validity.valid&&b.validity.valid)continue;

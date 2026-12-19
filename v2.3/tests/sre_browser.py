@@ -61,6 +61,7 @@ with sync_playwright() as p:
  assert page.locator("#smartReview").get_attribute("dir")=="ltr"
  assert page.locator("#sre-Hb").input_value()=="10"
  assert "Blasts" in page.locator("#sreReviewList").inner_text()
+ assert "Suggested interpretation" in page.locator("#sreDraft").input_value()
  page.locator("#mobileSettings").click() if page.locator("#settingsMenu").is_visible() else None
  page.locator("#mobileTheme").click()
  assert page.locator("html").get_attribute("data-theme")=="light"
@@ -116,7 +117,9 @@ with sync_playwright() as p:
  card.locator("summary").click()
  assert "RDWI" in card.inner_text() and "Mentzer" in card.inner_text()
  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
- if args.screenshots:card.screenshot(path=str(args.screenshots/"overlap-fa.png"))
+ if args.screenshots:
+  card.evaluate("node => node.scrollIntoView({block: 'center'})")
+  card.screenshot(path=str(args.screenshots/"overlap-fa.png"))
  page.locator("#sreRun").click()
  assert page.locator("#sreMake").is_disabled()
  for item in page.locator("#sreReviewList input").all():item.check()
@@ -125,6 +128,12 @@ with sync_playwright() as p:
  assert "فقر آهن همراه" in text and "HbA₂" in text and "هیپوکرومی" not in text
  assert text.count("فقر آهن همراه")==1
  print("SRE-001",text)
+ page.locator("#sreDraft").fill("Expert edit")
+ for _ in range(2):
+  page.locator("#mobileSettings").click()
+  page.locator("#btnLang").click()
+  if page.locator("#settingsMenu").is_visible():page.locator("#mobileSettings").click()
+  assert page.locator("#sreDraft").input_value()=="Expert edit"
  page.locator("#sre-RDW").fill("")
  assert not card.is_visible() and page.locator("#sreDraftWrap").is_hidden()
  assert page.locator('[data-pattern="trait"]').is_visible()
