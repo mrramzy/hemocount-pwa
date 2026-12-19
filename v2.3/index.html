@@ -268,31 +268,15 @@ header{min-height:52px;padding:6px 12px}
 #tabCalculators{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%204H6l7%208-7%208h13%22%2F%3E%3C%2Fsvg%3E")}
 #tabReport{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h9l4%204v14H6zM14%203v5h5M9%2017v-4m3%204v-7m3%207v-3%22%2F%3E%3C%2Fsvg%3E")}
 #tabHistory{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%203-7M3%204v6h6m3-3v5l4%202%22%2F%3E%3C%2Fsvg%3E")}
-/* ODS Liquid Detachment v2: visible tension necks above the frosted capsule.
-   The SVG is decorative only; clinical counting controls remain unchanged. */
-.tabs{position:sticky;overflow:visible;z-index:8}
-.tabs .liquid-bridge{position:absolute;left:0;bottom:calc(100% - 5px);width:100%;height:47px;overflow:visible;pointer-events:none;opacity:0;z-index:1;filter:drop-shadow(0 2px 3px rgba(5,15,30,.16))}
-.tabs .liquid-bridge path{fill:var(--floating-glass);stroke:rgba(140,180,205,.20);stroke-width:.45}
-.tabs.is-floating{background:var(--floating-glass);-webkit-backdrop-filter:blur(38px) saturate(125%);backdrop-filter:blur(38px) saturate(125%);box-shadow:0 13px 34px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.21)}
-.tabs .liquid-bridge .liquid-highlight{fill:none;stroke:rgba(185,225,244,.40);stroke-width:1.05;stroke-linecap:round}
-@media(min-width:601px){.tabs{overflow-x:auto}.tabs .liquid-bridge{display:none}}
-@media(prefers-reduced-motion:reduce){.tabs .liquid-bridge{display:none!important}}
-/* Wet meniscus polish — stronger edge light makes detachment legible on phones. */
-:root{--liquid-neck:rgba(46,76,105,.91)}
-[data-theme="light"]{--liquid-neck:rgba(211,231,244,.94)}
-.tabs .liquid-bridge{filter:drop-shadow(0 2px 7px rgba(56,189,248,.21))}
-.tabs .liquid-bridge path:not(.liquid-highlight){fill:var(--liquid-neck);stroke:rgba(125,211,252,.46);stroke-width:.9}
-.tabs .liquid-bridge .liquid-highlight{stroke:rgba(191,232,250,.78);stroke-width:1.4}
-/* Motion test refinement: the header is z-index:10, so the liquid bridge must
-   draw over it during detachment rather than disappearing behind it. */
+/* ODS unified glass: one surface, no decorative tethers. */
 @media(max-width:600px){
-  .tabs.is-floating{z-index:12;margin-inline:12px;transform:translateY(16px);
-    transition:margin .62s cubic-bezier(.16,1,.3,1),transform .62s cubic-bezier(.16,1,.3,1),
-    border-radius .62s cubic-bezier(.16,1,.3,1),background .62s ease,box-shadow .62s ease}
-  header.settings-open{z-index:22}
+.tabs{overflow:visible;z-index:8;margin-inline:0;transform:none;border-radius:0 0 16px 16px;background:var(--surface);border-color:transparent;box-shadow:none;transition:none}
+.tabs.is-floating{margin-inline:0;transform:none;border-radius:0 0 16px 16px;box-shadow:none;background:var(--surface)}
+.tabs.ods-glass{margin-inline:calc(var(--detach,0)*10px);transform:translateY(calc(var(--detach,0)*12px));border-radius:calc(var(--detach,0)*22px) calc(var(--detach,0)*22px) 22px 22px;background:color-mix(in srgb,var(--surface) calc(100% - var(--detach,0)*30%),transparent);border:1px solid color-mix(in srgb,var(--border) calc(var(--detach,0)*100%),transparent);backdrop-filter:blur(28px) saturate(125%);-webkit-backdrop-filter:blur(28px) saturate(125%);box-shadow:0 calc(var(--detach,0)*8px) calc(var(--detach,0)*24px) rgba(0,0,0,.19);transition:none}
+.tabs.ods-glass button{transition:background .2s ease}
+header.settings-open{z-index:22}
 }
-@media(max-width:360px){.tabs.is-floating{margin-inline:8px;transform:translateY(13px)}}
-@media(prefers-reduced-motion:reduce){.tabs.is-floating{transform:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.tabs.ods-glass{transform:none}}
 </style>
 <style>
 #report .report-workspace{display:grid;gap:16px;padding:16px}
