@@ -25,7 +25,21 @@ function analyze(cbc={},counts={},options={}){
  for(const d of Object.values(differential)){d.percent=!invalid&&total>0?100*d.count/total:null;d.absolute=complete&&options.wbcCorrected===true&&wbc!==null?wbc*d.count/total:null;}
  if(nrbc!==null&&nrbc>0)warnings.push("NRBC recorded; verify analyzer correction status.");
  if(number(counts.blast)>0||number(counts.abn_lym)>0)warnings.push("Recorded abnormal cells require expert review according to local SOP.");
- return {facts,patterns,warnings,total,complete,differential,nrbcPer100:!invalid&&total>0&&Number.isSafeInteger(nrbc)?100*nrbc/total:null};
+ const derived={};
+ const ratio=(a,b,f=1)=>a!==null&&b!==null&&b>0?f*a/b:null;
+ const val=k=>facts[k].value;
+ derived.mentzer=ratio(val("MCV"),val("RBC"));
+ derived.calculatedMCV=ratio(val("Hct"),val("RBC"),10);
+ derived.calculatedMCH=ratio(val("Hb"),val("RBC"),10);
+ derived.calculatedMCHC=ratio(val("Hb"),val("Hct"),100);
+ derived.calculatedHct=val("RBC")!==null&&val("MCV")!==null?val("RBC")*val("MCV")/10:null;
+ const consistency=[];
+ for(const [key,expected] of [["MCV",derived.calculatedMCV],["MCH",derived.calculatedMCH],["MCHC",derived.calculatedMCHC],["Hct",derived.calculatedHct]]){
+  const observed=val(key);if(observed!==null&&expected!==null)consistency.push({parameter:key,observed,expected,difference:observed-expected});
+ }
+ const flags=options.flags||{};
+ for(const [key,message] of [["plateletClumps","Verify platelet clumping and count reliability."],["rbcFragments","Review recorded RBC fragment flag on smear."],["leftShift","Review immature granulocytes and differential."],["abnormalLymphocytes","Review abnormal lymphocyte flag with expert verification."]])if(flags[key]===true)warnings.push(message);
+ return {derived,consistency,facts,patterns,warnings,total,complete,differential,nrbcPer100:!invalid&&total>0&&Number.isSafeInteger(nrbc)?100*nrbc/total:null};
 }
 const api=Object.freeze({analyze});if(typeof module==="object"&&module.exports)module.exports=api;else root.HemoSRE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
