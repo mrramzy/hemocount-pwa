@@ -824,3 +824,6 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
 window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
 
+
+// Detect the actual sticky threshold without observing the animated element itself.
+(()=>{const tabs=document.querySelector(".tabs"),header=document.querySelector("header");if(!tabs||!header)return;const marker=document.createElement("div");marker.setAttribute("aria-hidden","true");marker.style.cssText="height:0;pointer-events:none";tabs.before(marker);let queued=false;function update(){queued=false;const top=parseFloat(getComputedStyle(tabs).top)||0;tabs.classList.toggle("is-floating",marker.getBoundingClientRect().top<top-1);}function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}window.addEventListener("scroll",schedule,{passive:true});window.addEventListener("resize",schedule,{passive:true});if(typeof ResizeObserver!=="undefined")new ResizeObserver(schedule).observe(header);schedule();})();
