@@ -14,12 +14,13 @@ function analyze(cbc={},counts={},options={}){
  if(status("Hb")==="low")patterns.push({id:"hb-low",mcv:status("MCV"),rdw:status("RDW"),message:"Low Hb relative to supplied interval; review red cell indices and morphology."});
  const low=["Hb","WBC","PLT"].filter(k=>status(k)==="low");
  if(low.length>=2)patterns.push({id:"multiple-low",parameters:low,message:"Multiple CBC parameters below supplied intervals; verify results and review smear."});
- const differential={};let total=0,invalid=false;
+ const differential=Object.create(null);let total=0,invalid=false;
  for(const [k,v] of Object.entries(counts)){if(k==="nrbc")continue;const n=number(v);if(n===null||!Number.isSafeInteger(n)){invalid=true;continue;}total+=n;differential[k]={count:n};}
  if(invalid)warnings.push("Invalid differential count; derived values withheld.");
  const nrbc=number(counts.nrbc??0);
+ if(!Number.isSafeInteger(nrbc))warnings.push("Invalid NRBC count.");
  const target=number(options.target);
- const complete=!invalid&&total>0&&target!==null&&target>0&&total>=target;
+ const complete=!invalid&&total>0&&Number.isSafeInteger(target)&&target>0&&Number.isSafeInteger(total)&&total>=target;
  if(!complete)warnings.push("Differential incomplete or target unavailable.");
  const wbc=facts.WBC.value;
  for(const d of Object.values(differential)){d.percent=!invalid&&total>0?100*d.count/total:null;d.absolute=complete&&options.wbcCorrected===true&&wbc!==null?wbc*d.count/total:null;}
@@ -43,7 +44,7 @@ function analyze(cbc={},counts={},options={}){
  const emit=(id,source,message,evidence)=>reviewFlags.push({id,source,message,evidence,requiresReview:true});
  if(flags.rbcFragments===true)emit("FRC_SCREEN","ICSH-2021","Analyzer fragment flag is a screening finding; verify by microscopy.",{origin:"analyzer"});
  const sch=options.schistocytes||{}, examined=number(sch.examined), found=number(sch.found);
- if(examined!==null||found!==null){
+ if(sch.examined!=null||sch.found!=null){
   if(!Number.isSafeInteger(examined)||!Number.isSafeInteger(found)||examined<1000||found>examined)emit("SCH_COUNT_QC","ICSH-2021","Verify quantitative count: at least 1000 RBCs and valid numerator.",{examined,found});
   else {
    const percent=100*found/examined;
