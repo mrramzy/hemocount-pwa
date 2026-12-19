@@ -277,6 +277,12 @@ header{min-height:52px;padding:6px 12px}
 .tabs .liquid-bridge .liquid-highlight{fill:none;stroke:rgba(185,225,244,.40);stroke-width:1.05;stroke-linecap:round}
 @media(min-width:601px){.tabs{overflow-x:auto}.tabs .liquid-bridge{display:none}}
 @media(prefers-reduced-motion:reduce){.tabs .liquid-bridge{display:none!important}}
+/* Wet meniscus polish — stronger edge light makes detachment legible on phones. */
+:root{--liquid-neck:rgba(46,76,105,.91)}
+[data-theme="light"]{--liquid-neck:rgba(211,231,244,.94)}
+.tabs .liquid-bridge{filter:drop-shadow(0 2px 7px rgba(56,189,248,.21))}
+.tabs .liquid-bridge path:not(.liquid-highlight){fill:var(--liquid-neck);stroke:rgba(125,211,252,.46);stroke-width:.9}
+.tabs .liquid-bridge .liquid-highlight{stroke:rgba(191,232,250,.78);stroke-width:1.4}
 /* Motion test refinement: the header is z-index:10, so the liquid bridge must
    draw over it during detachment rather than disappearing behind it. */
 @media(max-width:600px){
