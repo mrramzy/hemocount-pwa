@@ -147,7 +147,13 @@ with sync_playwright() as p:
  page.locator("#mobileSettings").click()
  page.locator("#btnLang").click()
  assert "coexisting iron deficiency" in card.inner_text()
+ # Header intentionally consumes the first outside click when the settings menu is open.
+ if page.locator("#settingsMenu").is_visible():page.locator("#mobileSettings").click()
+ page.locator("#sreIron").select_option("deficient")
+ assert page.locator('[data-pattern="knownOverlap"]').is_visible()
  page.locator("#sreClear").click()
+ assert page.locator("#sre-Hb").input_value()==""
+ assert page.locator('[data-pattern="smear"]').is_visible()
  assert not card.is_visible() and page.locator("#sreIron").input_value()=="unknown"
  print("PASS SRE-001 offline UI, dynamic evidence, FA/EN, verified iron status and missing inputs")
  assert not errors, errors
