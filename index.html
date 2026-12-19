@@ -308,7 +308,7 @@ header.settings-open{z-index:22}
 #morphList .morph-row .grades button.active{color:var(--accent);font-weight:700}
 #morphList .morph-row .grades button:focus-visible:before{box-shadow:inset 0 0 0 2px var(--accent)}
 #morphList .morph-row .grades button[data-val="Present"]{min-width:76px}
-</style>
+[hidden]{display:none!important}.counter-mode{display:flex;align-items:center;gap:8px}.counter-mode select{flex:1;min-width:0}.count-target{position:relative}.count-target summary{cursor:pointer;font-size:12px}.count-target[open]{padding:6px;border:1px solid var(--border);border-radius:8px}.count-target label{display:block;font-size:12px}.manual-tally{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.manual-tally button{min-height:44px;flex:1}.manual-tally output{font-size:22px}</style>
 <style>
 #report .report-workspace{display:grid;gap:16px;padding:16px}
 #report .report-heading{display:grid;gap:4px}
@@ -399,6 +399,8 @@ header.settings-open{z-index:22}
     </div>
 
     <section id="counter" class="panel active">
+<div class="card counter-mode"><label for="counterMode">Counting mode / نوع شمارش</label><select id="counterMode"><option value="diff">WBC Differential</option><option value="plt">Platelet smear / پلاکت اسمیر</option><option value="neub">Neubauer / نئوبار</option><option value="retic">Reticulocytes / رتیکولوسیت</option></select></div>
+<div id="counterDifferential">
       <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart" style="float:right;position:relative;z-index:1;margin:4px">▥</button>
       <dialog id="visualDialog" style="width:min(420px,90vw);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px"><button id="closeVisual" style="float:right" aria-label="Close">×</button><strong>Differential overview</strong><div id="visualBars"></div></dialog>
       <div class="card">
@@ -408,9 +410,9 @@ header.settings-open{z-index:22}
             <div class="sub num" id="nrbcLabel">NRBC: 0 / 100 WBC</div>
           </div>
           <div class="controls">
-            <button class="target-btn active" data-target="100">100</button>
+            <details class="count-target"><summary>⚙ Target</summary><button class="target-btn active" data-target="100">100</button>
             <button class="target-btn" data-target="200">200</button>
-            <button class="target-btn" data-target="500">500</button>
+            <button class="target-btn" data-target="500">500</button><label>Voice interval<select id="countVoice"><option value="0">Off</option><option>10</option><option>25</option><option>50</option></select></label></details>
             <button id="btnUndo">Undo</button>
             <button id="btnReset">Reset</button>
           </div>
@@ -422,7 +424,7 @@ header.settings-open{z-index:22}
         </div>
         <div id="clsiAlerts" class="alerts"></div>
       </div>
-      <div id="cellContainer"></div>
+      <div id="cellContainer"></div></div><div id="counterManual" hidden></div>
     </section>
 
     <section id="morphology" class="panel">
