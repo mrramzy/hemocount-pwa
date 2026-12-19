@@ -297,7 +297,7 @@ header{min-height:52px;padding:6px 12px}
       <button class="active" data-tab="counter" id="tabCounter">Counter</button>
       <button data-tab="morphology" id="tabMorph">Morphology</button>
       <button data-tab="calculators" id="tabCalculators">Calculators</button>
-      <button data-tab="report" id="tabReport">Report</button>
+      <button data-tab="smartReview" id="tabSmartReview">Smart Review</button><button data-tab="report" id="tabReport">Report</button>
       <button data-tab="history" id="tabHistory">History & Profile</button>
     </div>
 
@@ -342,7 +342,7 @@ header{min-height:52px;padding:6px 12px}
     </section>
 
     <section id="calculators" class="panel"><div class="card"><strong>Hematology Calculators</strong><p class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card"><strong>ESR</strong><p>No universal validated hematocrit correction is recommended here. Report measured ESR using the validated method and interpret in clinical context.</p></div></section>
-    <section id="report" class="panel">
+    <section id="smartReview" class="panel"><div class="card"><strong>Smart Review · Offline</strong><p>Optional CBC values. Enter laboratory-specific reference intervals. Draft only; verify before reporting.</p><div id="sreCBC" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px"></div><button id="sreRun">Review current findings</button></div><div class="card"><div id="sreQuestions"></div><label for="sreDraft">Editable review draft</label><textarea id="sreDraft" rows="10" style="width:100%;box-sizing:border-box"></textarea><button id="sreCopy">Copy draft</button><p id="sreStatus" role="status"></p></div></section><section id="report" class="panel">
       <div class="card no-print">
         <div class="row-inputs">
           <input id="sampleId" placeholder="Sample ID" />

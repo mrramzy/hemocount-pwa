@@ -824,3 +824,44 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
 window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
 
+/* Offline SRE prototype. No clinical thresholds without local reference intervals. */
+(()=>{
+const fields=[["WBC","10^9/L"],["RBC","10^12/L"],["Hb","g/dL"],["Hct","%"],["MCV","fL"],["MCH","pg"],["MCHC","g/dL"],["RDW","%"],["PLT","10^9/L"]];
+const host=document.getElementById("sreCBC");
+if(!host)return;
+const inputs=fields.map(([name,unit])=>{
+ const group=document.createElement("fieldset");group.style.minWidth="0";
+ const legend=document.createElement("legend");legend.textContent=name+" ("+unit+")";group.append(legend);
+ const nodes=["Value","Lower limit","Upper limit"].map(label=>{
+ const input=document.createElement("input");input.type="number";input.min="0";input.step="any";input.placeholder=label;input.setAttribute("aria-label",name+" "+label);input.style.width="100%";input.style.boxSizing="border-box";group.append(input);return input;});
+ host.append(group);return {name,unit,nodes};
+});
+const draft=document.getElementById("sreDraft"),questions=document.getElementById("sreQuestions"),status=document.getElementById("sreStatus");
+let active=null;
+document.getElementById("sreRun").onclick=()=>{
+ if(active!==session.id){active=session.id;draft.value="";}
+ const lines=["DRAFT — Peripheral blood review; expert verification required."], prompts=[];
+ for(const {name,unit,nodes} of inputs){
+ const [v,l,h]=nodes.map(n=>n.value===""?null:Number(n.value));
+ if(v===null)continue;
+ if(!Number.isFinite(v)||v<0){lines.push(name+": invalid value");continue;}
+ const valid=l!==null&&h!==null&&Number.isFinite(l)&&Number.isFinite(h)&&l>=0&&h>l;
+ lines.push(name+": "+v+" "+unit+(valid?(v<l?" (below supplied interval)":v>h?" (above supplied interval)":" (within supplied interval)"):" (reference interval unavailable or invalid)"));
+ }
+ const n=totalWbc();
+ lines.push("Differential: "+n+" WBC counted.");
+ if(n<session.target)lines.push("Incomplete differential — review before reporting.");
+ for(const c of WBC){const count=session.counts[c.id]||0;if(count)lines.push(c.en+": "+count+(c.nrbc||!n?"":" ("+(100*count/n).toFixed(1)+"%)"));}
+ for(const [, , , items] of MORPH)for(const [id,en] of items)if(session.grades[id])lines.push(en+": "+session.grades[id]);
+ if(["myelo","metamyelo","promyelo"].some(k=>session.counts[k]>0))prompts.push("Review immature granulocyte identification and reactive changes.");
+ if(session.counts.blast>0||session.counts.abn_lym>0)prompts.push("Prompt expert review of recorded abnormal cells; follow laboratory escalation SOP.");
+ if(session.counts.nrbc>0)prompts.push("Verify NRBC reporting and whether analyzer WBC correction is required.");
+ prompts.push("Verify platelet estimate and possible clumping; correlate with CBC.");
+ questions.replaceChildren();
+ for(const prompt of prompts){const p=document.createElement("p");p.textContent=prompt;questions.append(p);}
+ draft.value=lines.join("\n")+"\nReview prompts (not confirmed findings):\n"+prompts.join("\n");
+ status.textContent="Draft generated from current session. No diagnosis inferred.";
+};
+document.getElementById("sreCopy").onclick=async()=>{try{if(active!==session.id)throw Error();await navigator.clipboard.writeText(draft.value);status.textContent="Draft copied.";}catch{status.textContent="Copy unavailable or session changed. Generate a fresh draft or select text manually."; }};
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{if(active!==session.id){draft.value="";questions.replaceChildren();inputs.forEach(f=>f.nodes.forEach(n=>n.value=""));active=session.id;}}));
+})();
