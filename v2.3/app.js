@@ -810,5 +810,17 @@ document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;qui
 quickName.onchange=()=>{if(quickName.value.trim()){activeProfile().name=quickName.value.trim().slice(0,100);saveDb();renderProfileAndHistory();}quickName.readOnly=true;};
 quickName.onkeydown=e=>{if(e.key==="Enter")quickName.blur();};
 const settingsButton=document.getElementById("mobileSettings");
-settingsButton.onclick=()=>{const open=document.querySelector("header").classList.toggle("settings-open");settingsButton.setAttribute("aria-expanded",String(open));};
+const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu");
+function setSettingsOpen(open){settingsHeader.classList.toggle("settings-open",open);settingsButton.setAttribute("aria-expanded",String(open));}
+settingsButton.setAttribute("aria-controls","settingsMenu");
+settingsButton.onclick=()=>setSettingsOpen(!settingsHeader.classList.contains("settings-open"));
+document.addEventListener("click",e=>{
+  if(!settingsHeader.classList.contains("settings-open"))return;
+  if(settingsMenu.contains(e.target)||settingsButton.contains(e.target))return;
+  const tab=e.target.closest?.(".tabs button");
+  setSettingsOpen(false);
+  if(!tab){e.preventDefault();e.stopImmediatePropagation();}
+},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
+window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
 
