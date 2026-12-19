@@ -4,3 +4,14 @@ const q=id=>d.querySelector("#"+id),fields=[];
 function render(){const sum=fields.reduce((a,b)=>a+b,0),factor=Number(q("fieldFactor").value),fn=Number(q("fieldFN").value),obj=Number(q("fieldObj").value);q("fieldResult").textContent=fields.length+" fields: ["+fields.join(", ")+"] | Total "+sum+(fields.length?" | Mean "+(sum/fields.length).toFixed(2):"")+(fn>0&&obj>0?" | Nominal field diameter "+(fn/obj).toFixed(3)+" mm (1× intermediate optics assumed)":"")+(q("fieldClumps").checked?" | Clumps: estimate withheld; review smear/SOP.":fields.length&&factor>0?" | Estimate "+Math.round(sum/fields.length*factor).toLocaleString("en-US")+" /µL":"");}
 q("fieldPlus").onclick=()=>{q("fieldN").value=Number(q("fieldN").value||0)+1;};q("fieldAdd").onclick=()=>{const n=Number(q("fieldN").value);if(q("fieldN").value!==""&&Number.isSafeInteger(n)&&n>=0){fields.push(n);q("fieldN").value=0;render();}};q("fieldUndo").onclick=()=>{fields.pop();render();};d.oninput=render;render();
 })();
+(function(){
+const mode=document.getElementById("counterMode"),diff=document.getElementById("counterDifferential"),manual=document.getElementById("counterManual");
+if(!mode||!diff||!manual)return;
+const ret=document.createElement("div");ret.className="card";ret.dataset.counterMode="retic";
+ret.innerHTML='<strong>Reticulocytes / رتیکولوسیت</strong><p class="sub">Supravital stain; count reticulocytes within total RBC, including reticulocytes. / شمارش با رنگ حیاتی، رتیکولوسیت جزو کل RBC است.</p><div class="manual-tally"><button type="button" data-hit="m">Mature RBC +1</button><button type="button" data-hit="r">Retic +1</button><button type="button" data-hit="u">Undo</button></div><label>RBC CBC (10⁶/µL), optional<input type="number" min="0" step="any"></label><output aria-live="polite"></output>';
+const hits=[];let mature=0,retics=0;function render(){const total=mature+retics,raw=ret.querySelector("input").value,rbc=Number(raw);ret.querySelector("output").textContent="RBC: "+total+" | Retic: "+retics+(total?" | "+(100*retics/total).toFixed(2)+"%":"")+(total&&raw!==""&&Number.isFinite(rbc)&&rbc>0?" | Absolute: "+(rbc*1000*retics/total).toFixed(2)+" ×10³/µL":"");}
+ret.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.hit;if(k==="u"){const h=hits.pop();if(h==="m")mature--;if(h==="r")retics--;}else{hits.push(k);if(k==="m")mature++;else retics++;}render();});ret.oninput=render;render();
+const modules=[...document.querySelectorAll("#calculatorList [data-counter-mode]"),ret];modules.forEach(d=>manual.append(d));
+function change(){diff.hidden=mode.value!=="diff";manual.hidden=mode.value==="diff";modules.forEach(d=>{d.hidden=d.dataset.counterMode!==mode.value;});const first=modules.find(d=>!d.hidden);if(first?.tagName==="DETAILS")first.open=true;}
+mode.addEventListener("change",change);change();
+})();
