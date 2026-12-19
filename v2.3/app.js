@@ -852,7 +852,7 @@ window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettings
   const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
   const mobile=window.matchMedia("(max-width: 600px)");
   let queued=false,initialized=false,floating=false,animation=0;
-  const smooth=x=>1-Math.pow(1-x,3);
+  const smooth=x=>x*x*(3-2*x); // viscous hold, then smooth release
   function paint(progress){
     const neck=Math.pow(Math.max(0,1-progress),1.55);
     const width=52*neck+1;
@@ -871,7 +871,7 @@ window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettings
   function detach(next){
     cancelAnimationFrame(animation);
     if(!mobile.matches||motion.matches){svg.style.opacity="0";return;}
-    const start=performance.now(),duration=660,from=next?0:1,to=next?1:0;
+    const start=performance.now(),duration=840,from=next?0:1,to=next?1:0;
     function frame(now){
       const t=Math.min(1,(now-start)/duration);
       const ease=smooth(t);
