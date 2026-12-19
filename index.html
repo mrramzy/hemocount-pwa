@@ -268,6 +268,15 @@ header{min-height:52px;padding:6px 12px}
 #tabCalculators{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%204H6l7%208-7%208h13%22%2F%3E%3C%2Fsvg%3E")}
 #tabReport{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h9l4%204v14H6zM14%203v5h5M9%2017v-4m3%204v-7m3%207v-3%22%2F%3E%3C%2Fsvg%3E")}
 #tabHistory{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%203-7M3%204v6h6m3-3v5l4%202%22%2F%3E%3C%2Fsvg%3E")}
+/* Liquid adhesion: corner necks stretch briefly as the bar detaches. */
+.tabs{position:sticky;overflow:visible}
+.tabs::before,.tabs::after{content:"";position:absolute;top:-1px;width:26px;height:0;background:var(--floating-glass);pointer-events:none;opacity:0;transform-origin:bottom center;z-index:-1}
+.tabs::before{left:0;border-radius:0 0 95% 0}
+.tabs::after{right:0;border-radius:0 0 0 95%}
+.tabs.is-floating::before,.tabs.is-floating::after{animation:liquid-neck .58s cubic-bezier(.22,1,.36,1) both}
+@keyframes liquid-neck{0%{height:0;opacity:.9;transform:translateY(0) scaleX(1)}25%{height:12px;opacity:.9;transform:translateY(-11px) scaleX(.85)}55%{height:15px;opacity:.75;transform:translateY(-14px) scaleX(.35)}85%,100%{height:0;opacity:0;transform:translateY(0) scaleX(.08)}}
+@media(min-width:601px){.tabs{overflow-x:auto}.tabs::before,.tabs::after{display:none}}
+@media(prefers-reduced-motion:reduce){.tabs.is-floating::before,.tabs.is-floating::after{animation:none}}
 </style>
 <style>
 #report .report-workspace{display:grid;gap:16px;padding:16px}
