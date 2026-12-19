@@ -246,6 +246,13 @@ header{min-height:52px;padding:6px 12px}
 .tabs{transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,background .24s ease,border-radius .24s ease;will-change:transform}
 .tabs.is-floating{transform:translateY(5px);box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:18px}
 @media(prefers-reduced-motion:reduce){.tabs{transition:none}.tabs.is-floating{transform:none}}
+/* Docked-to-floating glass transition */
+.tabs{margin-inline:0;border-radius:0 0 12px 12px;border-color:transparent;border-top-color:var(--border);background:var(--surface);box-shadow:none;transform:translateY(0);transition:margin .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),border-radius .32s ease,background .32s ease,box-shadow .32s ease,border-color .32s ease}
+.tabs.is-floating{margin-inline:8px;transform:translateY(9px);border-radius:20px;border-color:var(--border);background:var(--glass);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);box-shadow:0 10px 30px #0003,inset 0 1px 0 #ffffff12}
+.tabs button{transition:padding .32s cubic-bezier(.22,1,.36,1),background .22s ease,box-shadow .22s ease}
+.tabs.is-floating button{padding-inline:8px}
+@media(max-width:360px){.tabs.is-floating{margin-inline:4px;transform:translateY(6px)}.tabs.is-floating button{padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none}.tabs.is-floating{transform:none}}
 </style>
 </head>
 <body>
