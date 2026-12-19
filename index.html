@@ -272,7 +272,7 @@ header{min-height:52px;padding:6px 12px}
 @media(max-width:600px){
 .tabs{overflow:visible;z-index:8;margin-inline:0;transform:none;border-radius:0 0 16px 16px;background:var(--surface);border-color:transparent;box-shadow:none;transition:none}
 .tabs.is-floating{margin-inline:0;transform:none;border-radius:0 0 16px 16px;box-shadow:none;background:var(--surface)}
-.tabs.ods-glass{margin-inline:calc(var(--detach,0)*10px);transform:translateY(calc(var(--detach,0)*12px));border-radius:calc(var(--detach,0)*22px) calc(var(--detach,0)*22px) 22px 22px;background:color-mix(in srgb,var(--surface) calc(100% - var(--detach,0)*30%),transparent);border:1px solid color-mix(in srgb,var(--border) calc(var(--detach,0)*100%),transparent);backdrop-filter:blur(28px) saturate(125%);-webkit-backdrop-filter:blur(28px) saturate(125%);box-shadow:0 calc(var(--detach,0)*8px) calc(var(--detach,0)*24px) rgba(0,0,0,.19);transition:none}
+.tabs.ods-glass{margin-inline:calc(var(--detach,0)*10px);transform:translateY(calc(var(--detach,0)*12px));border-radius:calc(var(--detach,0)*22px + var(--recoil,0px)) calc(var(--detach,0)*22px - var(--recoil,0px)) calc(22px + var(--recoil,0px)*.45) calc(22px - var(--recoil,0px)*.45);background:color-mix(in srgb,var(--surface) calc(100% - var(--detach,0)*30%),transparent);border:1px solid color-mix(in srgb,var(--border) calc(var(--detach,0)*100%),transparent);backdrop-filter:blur(28px) saturate(125%);-webkit-backdrop-filter:blur(28px) saturate(125%);box-shadow:0 calc(var(--detach,0)*8px) calc(var(--detach,0)*24px) rgba(0,0,0,.19);transition:none}
 .tabs.ods-glass button{transition:background .2s ease}
 header.settings-open{z-index:22}
 }
