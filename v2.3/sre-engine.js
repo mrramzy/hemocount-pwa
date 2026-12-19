@@ -39,7 +39,24 @@ function analyze(cbc={},counts={},options={}){
  }
  const flags=options.flags||{};
  for(const [key,message] of [["plateletClumps","Verify platelet clumping and count reliability."],["rbcFragments","Review recorded RBC fragment flag on smear."],["leftShift","Review immature granulocytes and differential."],["abnormalLymphocytes","Review abnormal lymphocyte flag with expert verification."]])if(flags[key]===true)warnings.push(message);
- return {derived,consistency,facts,patterns,warnings,total,complete,differential,nrbcPer100:!invalid&&total>0&&Number.isSafeInteger(nrbc)?100*nrbc/total:null};
+ const reviewFlags=[];
+ const emit=(id,source,message,evidence)=>reviewFlags.push({id,source,message,evidence,requiresReview:true});
+ if(flags.rbcFragments===true)emit("FRC_SCREEN","ICSH-2021","Analyzer fragment flag is a screening finding; verify by microscopy.",{origin:"analyzer"});
+ const sch=options.schistocytes||{}, examined=number(sch.examined), found=number(sch.found);
+ if(examined!==null||found!==null){
+  if(!Number.isSafeInteger(examined)||!Number.isSafeInteger(found)||examined<1000||found>examined)emit("SCH_COUNT_QC","ICSH-2021","Verify quantitative count: at least 1000 RBCs and valid numerator.",{examined,found});
+  else {
+   const percent=100*found/examined;
+   const limit=sch.population==="adult"||sch.population==="term-neonate"?1:sch.population==="preterm-neonate"?5:null;
+   if(limit===null)emit("SCH_POPULATION","ICSH-2021","Specify population before applying reference limit.",{percent});
+   else if(percent>limit)emit("SCH_ABOVE_REFERENCE","ICSH-2021",sch.population==="preterm-neonate"?"Above preterm reference limit; expert review.":"Above reference limit; assess possible TMA in clinical and morphology context.",{percent,limit,population:sch.population});
+  }
+ }
+ const morphology=options.morphology||{};
+ for(const [key,grade] of Object.entries(morphology)){
+  if(["spherocytes","targetCells","giantPlatelets","hypogranularNeutrophils","elliptocytes","sickleCells"].includes(key)&&grade==="1+")emit("MORPH_GRADE_REVIEW","ICSH-2015","Review grading against the laboratory morphology SOP; ICSH uses moderate/many for this feature.",{key,grade});
+ }
+ return {reviewFlags,derived,consistency,facts,patterns,warnings,total,complete,differential,nrbcPer100:!invalid&&total>0&&Number.isSafeInteger(nrbc)?100*nrbc/total:null};
 }
 const api=Object.freeze({analyze});if(typeof module==="object"&&module.exports)module.exports=api;else root.HemoSRE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);
