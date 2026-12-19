@@ -13,4 +13,8 @@ test("preterm boundary",()=>{for(const [found,expected] of [[50,false],[51,true]
 test("invalid schistocyte count",()=>assert.equal(analyze({}, {},{schistocytes:{examined:-1,found:-1}}).reviewFlags[0].id,"SCH_COUNT_QC"));
 test("missing population",()=>assert.equal(analyze({}, {},{schistocytes:{examined:1000,found:20}}).reviewFlags[0].id,"SCH_POPULATION"));
 test("analyzer flag",()=>assert.equal(analyze({}, {},{flags:{rbcFragments:true}}).reviewFlags[0].id,"FRC_SCREEN"));
+test("ISLH neut boundary",()=>{for(const [v,expected] of [[1,false],[0.9,true],[20,false],[20.1,true]])assert.equal(analyze({}, {},{analyzer:{absolute:{neut:v},firstTime:{neut:true}}}).reviewFlags.some(x=>x.id==="ISLH_17"),expected);});
+test("ISLH first-time unknown",()=>assert.equal(analyze({}, {},{analyzer:{absolute:{neut:0.5}}}).reviewFlags.some(x=>x.id==="ISLH_17"),false));
+test("ISLH platelet clumps",()=>assert.ok(analyze({}, {},{flags:{plateletClumps:true}}).reviewFlags.some(x=>x.id==="ISLH_30")));
+test("ISLH incomplete analyzer diff",()=>assert.ok(analyze({}, {},{analyzer:{differentialIncomplete:true}}).reviewFlags.some(x=>x.id==="ISLH_16")));
 console.log(n+" tests passed");
