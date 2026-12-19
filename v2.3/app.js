@@ -215,6 +215,7 @@ function replaceSession(value) {
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
   for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
+  document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
@@ -896,3 +897,4 @@ window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettings
   mobile.addEventListener?.("change",()=>{cancelAnimationFrame(animation);svg.style.opacity="0";schedule();});
   schedule();
 })();
+

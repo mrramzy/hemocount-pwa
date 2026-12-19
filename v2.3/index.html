@@ -11,6 +11,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <link rel="stylesheet" href="./auth.css" />
+  <link rel="stylesheet" href="./sre.css" />
   <style>
     :root {
       --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
@@ -363,6 +364,7 @@ header{min-height:52px;padding:6px 12px}
       <button class="active" data-tab="counter" id="tabCounter">Counter</button>
       <button data-tab="morphology" id="tabMorph">Morphology</button>
       <button data-tab="calculators" id="tabCalculators">Calculators</button>
+      <button data-tab="smartReview" id="tabSmartReview">Smart Review</button>
       <button data-tab="report" id="tabReport">Report</button>
       <button data-tab="history" id="tabHistory">History & Profile</button>
     </div>
@@ -408,6 +410,7 @@ header{min-height:52px;padding:6px 12px}
     </section>
 
     <section id="calculators" class="panel"><div class="card"><strong>Hematology Calculators</strong><p class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card"><strong>ESR</strong><p>No universal validated hematocrit correction is recommended here. Report measured ESR using the validated method and interpret in clinical context.</p></div></section>
+    <section id="smartReview" class="panel no-print"></section>
     <section id="report" class="panel">
       <div class="card no-print report-workspace"><div class="report-heading"><strong>Report workspace</strong><small>Peripheral blood smear · Review before release</small></div>
         <div class="report-fields">
@@ -480,5 +483,8 @@ header{min-height:52px;padding:6px 12px}
   <script src="./field-counter.js"></script>
   <script src="./visual-report.js"></script>
   <script src="./updates.js"></script>
+  <script src="./sre-engine.js"></script>
+  <script src="./sre-ui.js"></script>
 </body>
 </html>
+
