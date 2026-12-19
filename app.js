@@ -833,19 +833,25 @@ window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettings
  marker.style.cssText="display:block;height:0;pointer-events:none";
  marker.setAttribute("aria-hidden","true");tabs.before(marker);
  const mobile=matchMedia("(max-width:600px)"),reduce=matchMedia("(prefers-reduced-motion:reduce)");
- let value=0,target=0,raf=0,last=0;
+ let value=0,target=0,raf=0,last=0,release=0;
  function frame(now){
    const dt=last?Math.min(40,now-last):16;last=now;
    value=reduce.matches?target:value+(target-value)*(1-Math.exp(-dt/85));
    if(Math.abs(target-value)<.002)value=target;
+   const age=release?now-release:9999;
+   const ripple=reduce.matches||age>520?0:Math.sin(age/48)*Math.exp(-age/145)*2.8;
+   tabs.style.setProperty("--recoil",ripple.toFixed(3)+"px");
    tabs.style.setProperty("--detach",value.toFixed(4));
-   if(value!==target)raf=requestAnimationFrame(frame);else{raf=0;last=0;}
+   if(value!==target||age<520)raf=requestAnimationFrame(frame);else{raf=0;last=0;}
  }
  function update(){
    const top=header.getBoundingClientRect().bottom;
    const distance=top-marker.getBoundingClientRect().top;
-   const p=Math.max(0,Math.min(1,distance/52));
-   target=p*p*(3-2*p);
+   const p=Math.max(0,Math.min(1,distance/72));
+   const next=p*p*p*(p*(6*p-15)+10);
+   if(next>=.94&&target<.94&&mobile.matches&&!reduce.matches)release=performance.now();
+   if(next<.65)release=0;
+   target=next;
    tabs.classList.toggle("ods-glass",mobile.matches);
    tabs.classList.toggle("is-floating",distance>1);
    if(!raf)raf=requestAnimationFrame(frame);
