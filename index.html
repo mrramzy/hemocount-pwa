@@ -242,6 +242,10 @@ header{min-height:52px;padding:6px 12px}
 @media(prefers-reduced-motion:reduce){.tabs button,.tabs button:after{animation:none;transition:none}}
 @media print{header,.tabs{display:none!important}body,.card{background:white;backdrop-filter:none}}
 @media(max-width:600px){header.settings-open #settingsMenu{animation:settings-enter .18s ease-out;transform-origin:top right}#settingsMenu button{min-height:40px} @keyframes settings-enter{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}}@media(prefers-reduced-motion:reduce){header.settings-open #settingsMenu{animation:none}}
+/* Floating sticky navigation */
+.tabs{transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,background .24s ease,border-radius .24s ease;will-change:transform}
+.tabs.is-floating{transform:translateY(5px);box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:18px}
+@media(prefers-reduced-motion:reduce){.tabs{transition:none}.tabs.is-floating{transform:none}}
 </style>
 </head>
 <body>
