@@ -825,74 +825,39 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.clas
 window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
 
 
-// ODS Liquid Detachment v2 — isolated UI animation; no Smart Review dependencies.
+// ODS unified glass — scroll-linked shape, continuous in both directions.
 (()=> {
-  const tabs=document.querySelector(".tabs"),header=document.querySelector("header");
-  if(!tabs||!header)return;
-  const marker=document.createElement("span");
-  marker.setAttribute("aria-hidden","true");
-  marker.style.cssText="display:block;height:0;pointer-events:none";
-  tabs.before(marker);
-  const ns="http://www.w3.org/2000/svg";
-  const svg=document.createElementNS(ns,"svg");
-  svg.setAttribute("class","liquid-bridge");
-  svg.setAttribute("viewBox","0 0 360 47");
-  svg.setAttribute("preserveAspectRatio","none");
-  svg.setAttribute("aria-hidden","true");
-  svg.setAttribute("focusable","false");
-  const paths=[0,1].map(side=>{
-    const g=document.createElementNS(ns,"g");
-    if(side)g.setAttribute("transform","translate(360 0) scale(-1 1)");
-    const shape=document.createElementNS(ns,"path"),highlight=document.createElementNS(ns,"path");
-    highlight.setAttribute("class","liquid-highlight");
-    g.append(shape,highlight);svg.append(g);
-    return {shape,highlight};
-  });
-  tabs.prepend(svg);
-  const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const mobile=window.matchMedia("(max-width: 600px)");
-  let queued=false,initialized=false,floating=false,animation=0;
-  const smooth=x=>1-Math.pow(1-x,3);
-  function paint(progress){
-    const neck=Math.pow(Math.max(0,1-progress),1.55);
-    const width=52*neck+1;
-    const bend=10+12*(1-neck);
-    const sidePull=10+17*progress;
-    svg.style.opacity=String(Math.min(1,neck*2.6));
-    for(const {shape,highlight} of paths){
-      shape.setAttribute("d",
-        "M 1 0 C "+(sidePull*1.1).toFixed(2)+" "+bend.toFixed(2)+
-        " "+(width*.18).toFixed(2)+" 24 "+width.toFixed(2)+" 46 L 1 46 Z");
-      highlight.setAttribute("d",
-        "M 2 2 C "+(sidePull*.8).toFixed(2)+" "+(bend*.8).toFixed(2)+
-        " "+(width*.14).toFixed(2)+" 26 "+(width*.77).toFixed(2)+" 40");
-    }
-  }
-  function detach(next){
-    cancelAnimationFrame(animation);
-    if(!mobile.matches||motion.matches){svg.style.opacity="0";return;}
-    const start=performance.now(),duration=660,from=next?0:1,to=next?1:0;
-    function frame(now){
-      const t=Math.min(1,(now-start)/duration);
-      const ease=smooth(t);
-      paint(from+(to-from)*ease);
-      if(t<1)animation=requestAnimationFrame(frame);
-      else svg.style.opacity="0";
-    }
-    animation=requestAnimationFrame(frame);
-  }
-  function update(){
-    queued=false;
-    const top=parseFloat(getComputedStyle(tabs).top)||0;
-    const next=marker.getBoundingClientRect().top<top-1;
-    if(!initialized){floating=next;initialized=true;tabs.classList.toggle("is-floating",next);return;}
-    if(next!==floating){floating=next;tabs.classList.toggle("is-floating",next);detach(next);}
-  }
-  function schedule(){if(!queued){queued=true;requestAnimationFrame(update);}}
-  window.addEventListener("scroll",schedule,{passive:true});
-  window.addEventListener("resize",schedule,{passive:true});
-  if(typeof ResizeObserver!=="undefined")new ResizeObserver(schedule).observe(header);
-  motion.addEventListener?.("change",()=>{cancelAnimationFrame(animation);svg.style.opacity="0";});
-  mobile.addEventListener?.("change",()=>{cancelAnimationFrame(animation);svg.style.opacity="0";schedule();});
-  schedule();
+ const tabs=document.querySelector(".tabs"),header=document.querySelector("header");
+ if(!tabs||!header)return;
+ const marker=document.createElement("span");
+ marker.style.cssText="display:block;height:0;pointer-events:none";
+ marker.setAttribute("aria-hidden","true");tabs.before(marker);
+ const mobile=matchMedia("(max-width:600px)"),reduce=matchMedia("(prefers-reduced-motion:reduce)");
+ let value=0,target=0,raf=0,last=0,release=0;
+ function frame(now){
+   const dt=last?Math.min(40,now-last):16;last=now;
+   value=reduce.matches?target:value+(target-value)*(1-Math.exp(-dt/85));
+   if(Math.abs(target-value)<.002)value=target;
+   const age=release?now-release:9999;
+   const ripple=reduce.matches||age>520?0:Math.sin(age/48)*Math.exp(-age/145)*2.8;
+   tabs.style.setProperty("--recoil",ripple.toFixed(3)+"px");
+   tabs.style.setProperty("--detach",value.toFixed(4));
+   if(value!==target||age<520)raf=requestAnimationFrame(frame);else{raf=0;last=0;}
+ }
+ function update(){
+   const top=header.getBoundingClientRect().bottom;
+   const distance=top-marker.getBoundingClientRect().top;
+   const p=Math.max(0,Math.min(1,distance/72));
+   const next=p*p*p*(p*(6*p-15)+10);
+   if(next>=.94&&target<.94&&mobile.matches&&!reduce.matches)release=performance.now();
+   if(next<.65)release=0;
+   target=next;
+   tabs.classList.toggle("ods-glass",mobile.matches);
+   tabs.classList.toggle("is-floating",distance>1);
+   if(!raf)raf=requestAnimationFrame(frame);
+ }
+ addEventListener("scroll",update,{passive:true});addEventListener("resize",update,{passive:true});
+ mobile.addEventListener("change",update);reduce.addEventListener("change",update);
+ if(typeof ResizeObserver!=="undefined")new ResizeObserver(update).observe(header);
+ update();
 })();

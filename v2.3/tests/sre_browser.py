@@ -85,6 +85,62 @@ with sync_playwright() as p:
  assert page.locator("#sreCBC input").count()==9
  assert page.locator("#sre-Hb").input_value()==""
  assert "Saved interval pairs: 4" in page.locator("#sreRefCount").inner_text()
+ # Reproduce the prior SRE-001 case offline in a clean guest session.
+ page.locator("#tabCounter").click()
+ page.locator("#btnReset").click()
+ page.locator("#tabSmartReview").click()
+ assert page.locator("#sreInterpretation").is_hidden()
+ if page.locator("#smartReview").get_attribute("dir")!="rtl":
+  page.locator("#mobileSettings").click()
+  page.locator("#btnLang").click()
+  if page.locator("#settingsMenu").is_visible():page.locator("#mobileSettings").click()
+ page.locator("#tabMorph").click()
+ for term,grade in [("Target Cell","1+"),("Microcytosis","2+")]:
+  page.locator("#morphSearch").fill(term)
+  page.locator(".morph-row").filter(has_text=term).get_by_role("button",name=grade,exact=True).click()
+ page.locator("#tabSmartReview").click()
+ assert page.locator('[data-pattern="smear"]').is_visible()
+ for k,v in {"RBC":5.5,"Hb":9.8,"MCV":65,"MCH":17.8,"MCHC":27.4,"RDW":19,"WBC":7,"PLT":420,"Hct":35.75}.items():
+  page.locator("#sre-"+k).fill(str(v))
+ page.locator("#sreRefDetails summary").click()
+ for k,lo,hi in [("RBC",3.8,5.2),("MCH",27,33),("RDW",11.5,14.5),("WBC","",""),("PLT","","")]:
+  page.locator("#sre-"+k+"-low").fill(str(lo))
+  page.locator("#sre-"+k+"-high").fill(str(hi))
+ page.locator("#sreSaveRefs").click()
+ page.locator("#sreRefDetails summary").click()
+ page.locator("#sreUseRefs").check()
+ assert page.locator('[data-pattern="micro"]').is_visible()
+ page.locator("#sreContext").check()
+ card=page.locator('[data-pattern="overlap"]')
+ assert card.is_visible() and "فقر آهن همراه" in card.inner_text()
+ card.locator("summary").click()
+ assert "RDWI" in card.inner_text() and "Mentzer" in card.inner_text()
+ assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+ if args.screenshots:card.screenshot(path=str(args.screenshots/"overlap-fa.png"))
+ page.locator("#sreRun").click()
+ assert page.locator("#sreMake").is_disabled()
+ for item in page.locator("#sreReviewList input").all():item.check()
+ page.locator("#sreMake").click()
+ text=page.locator("#sreDraft").input_value()
+ assert "فقر آهن همراه" in text and "HbA₂" in text and "هیپوکرومی" not in text
+ assert text.count("فقر آهن همراه")==1
+ print("SRE-001",text)
+ page.locator("#sre-RDW").fill("")
+ assert not card.is_visible() and page.locator("#sreDraftWrap").is_hidden()
+ assert page.locator('[data-pattern="trait"]').is_visible()
+ page.locator("#sre-RDW").fill("19")
+ page.locator("#sreAdvanced summary").click()
+ page.locator("#sreIron").select_option("deficient")
+ assert page.locator('[data-pattern="knownOverlap"]').is_visible()
+ page.locator("#sreIron").select_option("adequate")
+ assert page.locator('[data-pattern="trait"]').is_visible() and not card.is_visible()
+ page.locator("#sreIron").select_option("unknown")
+ page.locator("#mobileSettings").click()
+ page.locator("#btnLang").click()
+ assert "coexisting iron deficiency" in card.inner_text()
+ page.locator("#sreClear").click()
+ assert not card.is_visible() and page.locator("#sreIron").input_value()=="unknown"
+ print("PASS SRE-001 offline UI, dynamic evidence, FA/EN, verified iron status and missing inputs")
  assert not errors, errors
  print("PASS Chromium: 390px responsive, FA/EN, dark/light, CBC limits, indices, live count integration, checklist/draft, case reset, morphology-only, offline reload; no page errors")
  b.close()

@@ -1,6 +1,7 @@
 /* Pure offline CBC facts. No diagnosis or default clinical cutoffs. */
 (function(root){
 "use strict";
+const clinical=typeof module==="object"&&module.exports?require("./sre-patterns.js"):root.HemoPatterns;
 function number(v){return (typeof v==="number" || (typeof v==="string" && v.trim()!=="")) && Number.isFinite(Number(v)) && Number(v)>=0 ? Number(v):null;}
 // Published research cutoffs, not diagnostic or auto-verification thresholds.
 const INDEX_SOURCE="https://www.mdpi.com/2075-4418/14/21/2353";
@@ -53,7 +54,13 @@ function analyze(cbc={},counts={},options={}){
  const ratio=(a,b,f=1)=>a!==null&&b!==null&&b>0?f*a/b:null;
  const val=k=>facts[k].value;
  derived.mentzer=ratio(val("MCV"),val("RBC"));
- const indices=discrimination(facts,options.microcyticContextConfirmed===true&&status("Hb")==="low"&&status("MCV")==="low");
+ const validRedCells=["RBC","Hb","Hct","MCV","MCH","MCHC","RDW"].every(k=>{
+  const input=cbc[k]?.value;
+  return input==null||input===""||val(k)>0;
+ });
+ const indices=discrimination(facts,validRedCells&&options.microcyticContextConfirmed===true&&status("Hb")==="low"&&status("MCV")==="low");
+ const comments=clinical.evaluate(facts,indices,options,invalid?{}:differential).filter(c=>validRedCells||["platelet","granulocytes"].includes(c.id));
+ if(comments.some(c=>["artifact","conflict"].includes(c.id)))for(const i of indices)i.direction="uninterpreted";
  derived.calculatedMCV=ratio(val("Hct"),val("RBC"),10);
  derived.calculatedMCH=ratio(val("Hb"),val("RBC"),10);
  derived.calculatedMCHC=ratio(val("Hb"),val("Hct"),100);
@@ -94,7 +101,7 @@ function analyze(cbc={},counts={},options={}){
  for(const [key,grade] of Object.entries(morphology)){
   if(icshGraded.includes(key)&&["1+","4+"].includes(grade))emit("MORPH_GRADE_REVIEW","ICSH-2015","Review grading against the laboratory morphology SOP; ICSH 2015 specifies moderate/many for this feature.",{key,grade});
  }
- return {reviewFlags,indices,derived,consistency,facts,patterns,warnings,total,complete,differential,nrbcPer100:!invalid&&total>0&&Number.isSafeInteger(nrbc)?100*nrbc/total:null};
+ return {comments,reviewFlags,indices,derived,consistency,facts,patterns,warnings,total,complete,differential,nrbcPer100:!invalid&&total>0&&Number.isSafeInteger(nrbc)?100*nrbc/total:null};
 }
 const api=Object.freeze({analyze});if(typeof module==="object"&&module.exports)module.exports=api;else root.HemoSRE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

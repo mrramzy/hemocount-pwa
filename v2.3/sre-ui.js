@@ -27,6 +27,18 @@ const strings={
  priority:"بازبینی در اولویت",check:"بررسی",pBlast:"بلاست یا آوئر راد ثبت شده است؛ مورفولوژی را تأیید و طبق دستورالعمل آزمایشگاه ارجاع دهید.",pLymph:"سلول لنفوئیدی غیرمعمول ثبت شده است؛ مورفولوژی و معیارهای ارجاع تخصصی بررسی شود.",pLeft:"پیش‌سازهای گرانولوسیتی ثبت شده‌اند؛ الگوی بلوغ و CBC بررسی شود.",pBands:"نوتروفیل باند ثبت شده؛ با محدوده مرجع دیفرانسیل مقایسه شود.",pAtyp:"لنفوسیت آتیپیک ثبت شده؛ مورفولوژی واکنشی در برابر غیرطبیعی بررسی شود.",pNrbc:"NRBC ثبت شده؛ پیش از محاسبه مقادیر مطلق، وضعیت اصلاح WBC بررسی شود.",pSmudge:"اسمادج سل ثبت شده؛ طبقه‌بندی و مخرج شمارش طبق SOP بررسی شود.",pClump:"تجمع یا ستلایتیسم پلاکتی ثبت شده؛ اعتبار شمارش و کیفیت نمونه بررسی شود.",pPlt:"جهت تخمین پلاکت و شمارش CBC متفاوت است؛ نتیجه دستگاه و اسمیر بازبینی شود.",pSch:"شیستوسیت ثبت شده؛ با روش معتبر شمارش کمی انجام دهید. گرید به‌تنهایی درصد را تعیین نمی‌کند.",pSchQC:"شمارش شیستوسیت ناقص یا نامعتبر است؛ صورت معتبر و حداقل ۱۰۰۰ RBC لازم است.",pSchPop:"پیش از تفسیر درصد شیستوسیت، گروه جمعیتی را تعیین کنید.",pSchHigh:"شیستوسیت بالاتر از حد مرجع جمعیت است؛ در زمینه بالینی و مورفولوژی ارزیابی شود.",pSchPreterm:"شیستوسیت از مرجع نوزاد نارس بیشتر است؛ بازبینی تخصصی لازم است.",pGrade:"گرید ثبت‌شده با گریدبندی دو سطحی ICSH 2015 برای این یافته متفاوت است؛ مطابق SOP بررسی شود، تبدیل خودکار ندارد.",pHb:"Hb کمتر از بازه تأییدشده است؛ MCV، RDW و مورفولوژی RBC بررسی شود.",pMultiple:"چند پارامتر سلولی CBC کمتر از بازه تأییدشده‌اند؛ صحت نتایج و اسمیر بررسی شود.",pMicro:"الگوی کم‌خونی میکروسیتیک نسبت به محدوده تأییدشده؛ بررسی وضعیت آهن و هموگلوبینوپاتی بر حسب مورد. شاخص‌ها به‌تنهایی علل ترکیبی را افتراق نمی‌دهند.",pToxic:"تغییرات توکسیک نوتروفیل ثبت شده؛ با دیفرانسیل و اطلاعات بالینی بررسی شود.",pParasite:"یافته مشکوک به انگل خونی ثبت شده؛ میکروسکوپی تأیید و طبق دستورالعمل گزارش فوری اقدام شود.",pAgglut:"آگلوتیناسیون RBC ثبت شده؛ اعتبار اندکس‌های CBC و نحوه آماده‌سازی نمونه طبق SOP بررسی شود.",pWbc:"وضعیت اصلاح WBC تأیید نشده؛ مقادیر مطلق دیفرانسیل نمایش داده نمی‌شوند.",pIncomplete:"دیفرانسیل ناقص است؛ درصد نهایی و مقادیر مطلق تا رسیدن به هدف ارائه نمی‌شوند.",pAnalyzerClump:"فلگ تجمع پلاکتی دستگاه: کیفیت نمونه و اسمیر بررسی شود.",pAnalyzerFrc:"فلگ قطعات RBC دستگاه: با میکروسکوپی بررسی شود.",pAnalyzerWbc:"فلگ اعتبار WBC دستگاه: نمونه بررسی و اندازه‌گیری طبق SOP تکرار شود.",pAnalyzerLeft:"فلگ شیفت به چپ دستگاه: SOP بازبینی اسمیر اعمال شود.",pAnalyzerNrbc:"فلگ NRBC دستگاه: NRBC و اصلاح WBC بررسی شوند.",pReferences:"بازه‌های CBC تأیید نشده یا ناقص‌اند؛ طبقه‌بندی برای آن مقادیر انجام نمی‌شود.",pSchCount:"درصد شمارش‌شده شیستوسیت",draftHeading:"پیش‌نویس بازبینی هوشمند — نیازمند تأیید کارشناس",draftReviewed:"نکات بررسی‌شده (بدون تأیید نهایی)",draftFooter:"تهیه‌شده آفلاین؛ بازبینی و تأیید مطابق SOP آزمایشگاه. بدون تشخیص یا صدور خودکار."
  }
 };
+Object.assign(strings.fa,{
+ comments:"تفسیر پیشنهادی",why:"شواهد و منابع",ironStatus:"وضعیت آهن طبق بررسی آزمایشگاهی",deficient:"فقر آهن تأیید شده",adequate:"ذخایر آهن کافی گزارش شده",ironInfo:"فقط بر اساس نتایج بررسی آهن انتخاب کنید. در صورت تردید، گزینه نامشخص بماند.",
+ reviewInterpretation:"تفسیر پیشنهادی را با یافته‌ها و زمینه بالینی تطبیق دهید.",draftHelp:"یافته‌ها و تفسیر پیشنهادی را پیش از صدور بازبینی و ویرایش کنید.",
+ checkIntervals:"برای تفسیر مقادیر CBC، محدوده‌های مرجع متناسب با نمونه را ثبت و تأیید کنید.",
+ flagPrefix:"فلگ دستگاه",experiment:"آزمایشی · نیازمند بازبینی کارشناس",reviewed:"نتایج بازبینی به‌روز شدند."
+});
+Object.assign(strings.en,{
+ comments:"Suggested interpretation",why:"Evidence and sources",ironStatus:"Iron status from laboratory assessment",deficient:"Confirmed iron deficiency",adequate:"Iron stores reported adequate",ironInfo:"Use only documented iron studies. Leave unknown when uncertain.",
+ reviewInterpretation:"Check the suggested interpretation against the findings and clinical context.",draftHelp:"Review and edit the findings and proposed interpretation before release.",
+ checkIntervals:"Set and confirm applicable laboratory intervals to interpret CBC values.",
+ flagPrefix:"Analyzer flag",experiment:"Experimental · Expert review required",reviewed:"Review updated."
+});
 const tr=k=>strings[db.lang==="en"?"en":"fa"][k]??k;
 const fa=()=>db.lang!=="en";
 const fmt=n=>Number.isFinite(n)?Number(n.toFixed(3)).toString():"—";
@@ -40,7 +52,7 @@ const rangeKey=()=>JSON.stringify(["hemocount_sre_reference_v1",storageKey,activ
 let refs={},lastResult=null,lastSignature="",acknowledged=new Set(),identity="",draftEpoch=0,statusKey="ready",statusError=false,previousCBCCount=0;
 const sourceSignature=()=>JSON.stringify([session.target,session.counts,session.grades,session.plt,session.header.rawWbc]);
 const caseIdentity=()=>JSON.stringify([storageKey,activeProfile().id,session.header.sampleId,session.header.patientName]);
-const currentInput=()=>JSON.stringify([sourceSignature(),spec.map(([k])=>$("sre-"+k).value),$("sreUseRefs").checked,$("sreCorrection").value,$("sreContext").checked,$("sreSchN").value,$("sreSchFound").value,$("srePopulation").value,Object.keys(flagNames).map(k=>$("sreFlag-"+k).checked),refs]);
+const currentInput=()=>JSON.stringify([sourceSignature(),$("sreIron").value,spec.map(([k])=>$("sre-"+k).value),$("sreUseRefs").checked,$("sreCorrection").value,$("sreContext").checked,$("sreSchN").value,$("sreSchFound").value,$("srePopulation").value,Object.keys(flagNames).map(k=>$("sreFlag-"+k).checked),refs]);
 const flagNames={plateletClumps:"clumps",rbcFragments:"fragments",wbcUnreliable:"unreliable",leftShift:"leftShift",nrbcFlag:"nrbcFlag"};
 host.innerHTML=`<div class="sre-shell">
  <div class="sre-hero"><div class="sre-top"><h1 data-sre="title"></h1><span class="sre-local" data-sre="local"></span></div><p class="sre-muted" data-sre="intro"></p>
@@ -51,8 +63,14 @@ host.innerHTML=`<div class="sre-shell">
  <div class="sre-stack" id="sreCorrectionWrap" hidden><label class="sre-field"><span class="sre-name" data-sre="correction"></span><select id="sreCorrection"><option value="unknown" data-sre="unknown"></option><option value="corrected" data-sre="corrected"></option></select></label><p class="sre-muted" data-sre="correctionHint"></p></div>
  <details id="sreRefDetails"><summary data-sre="refs"></summary><p class="sre-muted" data-sre="refsHelp"></p><div id="sreRefFields" class="sre-ref-list"></div><button type="button" id="sreSaveRefs" data-sre="saveRefs"></button><p class="sre-muted" id="sreRefMessage" role="status"></p></details>
  <p class="sre-muted" id="sreRefCount"></p><label class="sre-check" id="sreUseRefsWrap" hidden><input type="checkbox" id="sreUseRefs"><span data-sre="applyRefs"></span></label>
- <details id="sreAdvanced"><summary data-sre="advanced"></summary><div class="sre-stack"><h3 data-sre="sch"></h3><div class="sre-grid"><label class="sre-field"><span data-sre="examined"></span><input type="number" min="0" step="1" inputmode="numeric" id="sreSchN"></label><label class="sre-field"><span data-sre="found"></span><input type="number" min="0" step="1" inputmode="numeric" id="sreSchFound"></label><label class="sre-field"><span data-sre="population"></span><select id="srePopulation"><option value="" data-sre="selectPop"></option><option value="adult" data-sre="adult"></option><option value="term-neonate" data-sre="term"></option><option value="preterm-neonate" data-sre="preterm"></option></select></label></div><h3 data-sre="analyzer"></h3><div class="sre-items" id="sreFlags"></div></div></details>
+ <details id="sreAdvanced"><summary data-sre="advanced"></summary><div class="sre-stack">
+ <label class="sre-field"><span class="sre-name" data-sre="ironStatus"></span><select id="sreIron"><option value="unknown" data-sre="unknown"></option><option value="deficient" data-sre="deficient"></option><option value="adequate" data-sre="adequate"></option></select></label>
+ <p class="sre-muted" data-sre="ironInfo"></p><h3 data-sre="sch"></h3><div class="sre-grid"><label class="sre-field"><span data-sre="examined"></span><input type="number" min="0" step="1" inputmode="numeric" id="sreSchN"></label><label class="sre-field"><span data-sre="found"></span><input type="number" min="0" step="1" inputmode="numeric" id="sreSchFound"></label><label class="sre-field"><span data-sre="population"></span><select id="srePopulation"><option value="" data-sre="selectPop"></option><option value="adult" data-sre="adult"></option><option value="term-neonate" data-sre="term"></option><option value="preterm-neonate" data-sre="preterm"></option></select></label></div><h3 data-sre="analyzer"></h3><div class="sre-items" id="sreFlags"></div></div></details>
  <div class="sre-actions"><button type="button" id="sreRun" class="primary sre-run" data-sre="run"></button><button type="button" id="sreClear" data-sre="clear"></button></div><p id="sreStatus" class="sre-muted" role="status"></p></section>
+ <section class="sre-card" id="sreInterpretation" hidden>
+  <div class="sre-heading"><h2 data-sre="comments"></h2><small class="sre-muted" data-sre="experiment"></small></div>
+  <div id="sreComments" class="sre-items" aria-live="polite" aria-atomic="true"></div>
+ </section>
  <section class="sre-card" id="sreIndexCard"><details id="sreIndexDetails"><summary data-sre="indices"></summary><div class="sre-stack"><p class="sre-muted" data-sre="indexHelp"></p><label class="sre-check"><input type="checkbox" id="sreContext"><span data-sre="context"></span></label><p class="sre-muted" data-sre="noContext"></p><div id="sreIndexList"></div><details><summary data-sre="seeAll"></summary><div id="sreIndexMore"></div></details></div></details></section>
  </div><div class="sre-stack" id="sreResultsStack" hidden>
  <section class="sre-card"><h2 data-sre="result"></h2><div id="sreOutput" aria-live="polite"></div></section>
@@ -107,7 +125,7 @@ function readCBC(){
 function getOptions(){
  const sch={};if($("sreSchN").value!==""||$("sreSchFound").value!==""){sch.examined=$("sreSchN").value;sch.found=$("sreSchFound").value;sch.population=$("srePopulation").value;}
  const flags=Object.fromEntries(Object.keys(flagNames).map(k=>[k,$("sreFlag-"+k).checked]));
- return {target:session.target,wbcCorrected:$("sreCorrection").value==="corrected"&&Number($("sre-WBC").value)>0&&!session.counts.smudge&&!flags.wbcUnreliable,morphology:{...session.grades},microcyticContextConfirmed:$("sreContext").checked,schistocytes:sch,flags};
+ return {target:session.target,ironStatus:$("sreIron").value,wbcCorrected:$("sreCorrection").value==="corrected"&&Number($("sre-WBC").value)>0&&!session.counts.smudge&&!flags.wbcUnreliable,morphology:{...session.grades},microcyticContextConfirmed:$("sreContext").checked,schistocytes:sch,flags};
 }
 const getCounts=()=>Object.fromEntries(WBC.filter(c=>c.id!=="smudge").map(c=>[c.id,session.counts[c.id]||0]));
 function calculate(){
@@ -116,8 +134,50 @@ function calculate(){
  if((session.counts.nrbc>0&&$("sreCorrection").value!=="corrected")||opts.flags.wbcUnreliable){delete cbc.WBC.low;delete cbc.WBC.high;}
  return HemoSRE.analyze(cbc,getCounts(),opts);
 }
+function evidenceText(e){
+ switch(e.kind){
+  case "cbc":return e.key+" "+fmt(e.value)+({low:" ↓",high:" ↑",within:""}[e.status]||"");
+  case "smear":return morphName(e.key)+" "+(e.value==="Present"||e.value==="+"?"":e.value);
+  case "count":return cellName(e.key)+" "+e.value;
+  case "flag":return tr("flagPrefix")+" · "+tr(flagNames[e.key]);
+  case "iron":return tr(e.key);
+  case "index":return e.key+" "+fmt(e.value)+(e.direction==="btt"?" < ":" > ")+e.cutoff;
+ }
+}
+function showComments(r){
+ const box=$("sreComments"),panel=$("sreInterpretation");
+ const comments=validate(false)?r.comments:[];
+ const needRefs=!comments.length&&["Hb","MCV"].some(k=>r.facts[k].status==="unknown");
+ const nextKey=JSON.stringify([db.lang,comments,needRefs]);
+ if(box.dataset.state===nextKey)return;
+ box.dataset.state=nextKey;
+ box.replaceChildren();
+ panel.hidden=!comments.length&&!needRefs;
+ if(needRefs)box.append(el("p","sre-muted",tr("checkIntervals")));
+ for(const c of comments){
+  const {title,text,hints}=HemoPatterns.describe(c,host.lang);
+  const card=el("article","sre-comment");
+  card.dataset.pattern=c.id;
+  if(c.priority)card.classList.add("sre-priority");
+  card.append(el("h3",null,title),el("p",null,text));
+  for(const hint of hints)card.append(el("p","sre-muted",hint));
+  const details=el("details"),facts=el("div","sre-evidence");
+  for(const e of c.evidence){
+   const chip=el("bdi",null,evidenceText(e));
+   if(e.kind==="cbc"||e.kind==="index")chip.dir="ltr";
+   facts.append(chip);
+  }
+  details.append(el("summary",null,tr("why")),facts);
+  for(const key of c.sources){
+   const [title,url]=HemoPatterns.references[key];
+   const link=el("a",null,title);link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.dir="ltr";
+   details.append(link);
+  }
+  card.append(details);box.append(card);
+ }
+}
 function renderIndices(){
- const r=calculate();const list=$("sreIndexList"),more=$("sreIndexMore");list.replaceChildren();more.replaceChildren();
+ const r=calculate();showComments(r);const list=$("sreIndexList"),more=$("sreIndexMore");list.replaceChildren();more.replaceChildren();
  for(const [i,x] of r.indices.entries()){
   const item=el("div","sre-index"),label=el("strong",null,x.name),value=el("span","sre-value",fmt(x.value)),formula=el("small",null,x.formula+" · "+tr("cutoff")+" "+x.cutoff),hint=el("small",null,x.value===null?tr("requires")+" "+x.missing.join(", "):tr(x.direction));
   formula.dir="ltr";item.append(label,value,formula,hint);(i<3?list:more).append(item);
@@ -133,7 +193,7 @@ function invalidate(key="changed"){
 function resetCase(){
  for(const [k] of spec)$("sre-"+k).value="";
  for(const k of Object.keys(flagNames))$("sreFlag-"+k).checked=false;
- $("sreCorrection").value="unknown";$("sreContext").checked=false;$("sreSchN").value="";$("sreSchFound").value="";$("srePopulation").value="";
+ $("sreIron").value="unknown";$("sreCorrection").value="unknown";$("sreContext").checked=false;$("sreSchN").value="";$("sreSchFound").value="";$("srePopulation").value="";
  invalidate("caseChanged");loadRefs();identity=caseIdentity();refreshContext();renderIndices();setStatus("caseChanged");
 }
 function checkSource(){
@@ -146,27 +206,30 @@ function prompts(r,opts){
  const add=(id,key,evidence="",priority=false)=>a.push({id,key,evidence,priority});
  if(c.blast||g.auer)add("blast","pBlast",[c.blast?"BLAST: "+c.blast:"",g.auer?morphName("auer"):""].filter(Boolean).join(" · "),true);
  if(c.abn_lym||c.plasma)add("lymph","pLymph",["abn_lym","plasma"].filter(k=>c[k]).map(k=>cellName(k)+": "+c[k]).join(" · "),true);
- if(c.promyelo||c.myelo||c.metamyelo)add("left","pLeft",["promyelo","myelo","metamyelo"].filter(k=>c[k]).map(k=>cellName(k)+": "+c[k]).join(" · "));
+ if(!r.comments.some(x=>x.id==="granulocytes")&&(c.promyelo||c.myelo||c.metamyelo))add("left","pLeft",["promyelo","myelo","metamyelo"].filter(k=>c[k]).map(k=>cellName(k)+": "+c[k]).join(" · "));
  if(c.band)add("band","pBands",cellName("band")+": "+c.band);
  if(c.atyp_lym)add("atyp","pAtyp",cellName("atyp_lym")+": "+c.atyp_lym);
  if(c.nrbc)add("nrbc","pNrbc","NRBC: "+c.nrbc);
  if(c.smudge)add("smudge","pSmudge",cellName("smudge")+": "+c.smudge);
- if(g.plt_clump||g.plt_sat)add("clump","pClump",["plt_clump","plt_sat"].filter(k=>g[k]).map(morphName).join(" · "));
+ if(!r.comments.some(x=>x.id==="platelet")&&(g.plt_clump||g.plt_sat))add("clump","pClump",["plt_clump","plt_sat"].filter(k=>g[k]).map(morphName).join(" · "));
  if((session.plt==="Increased"&&r.facts.PLT.status==="low")||(session.plt==="Decreased"&&r.facts.PLT.status==="high"))add("plt","pPlt","PLT: "+fmt(r.facts.PLT.value));
  if(g.schisto&&(!opts.schistocytes.examined||r.reviewFlags.some(x=>x.id==="SCH_COUNT_QC"||x.id==="SCH_POPULATION")))add("sch","pSch",morphName("schisto")+": "+g.schisto);
- if(g.toxic_gran||g.toxic_vac||g.dohle)add("toxic","pToxic",["toxic_gran","toxic_vac","dohle"].filter(k=>g[k]).map(morphName).join(" · "));
+ if(!r.comments.some(x=>x.id==="granulocytes")&&(g.toxic_gran||g.toxic_vac||g.dohle))add("toxic","pToxic",["toxic_gran","toxic_vac","dohle"].filter(k=>g[k]).map(morphName).join(" · "));
  if(["plasmo_ring","plasmo_gam","plasmo_schiz","babesia","trypano","microfilaria"].some(k=>g[k]))add("parasite","pParasite",Object.keys(g).filter(k=>["plasmo_ring","plasmo_gam","plasmo_schiz","babesia","trypano","microfilaria"].includes(k)).map(morphName).join(" · "),true);
- if(g.agglut)add("agglut","pAgglut",morphName("agglut"));
- if(r.facts.Hb.status==="low")add("hb","pHb","Hb: "+fmt(r.facts.Hb.value));
+ for(const comment of r.comments){
+  const summary=HemoPatterns.describe(comment,host.lang);
+  add("pattern-"+comment.id,"reviewInterpretation",summary.title,comment.priority);
+ }
+ if(r.facts.Hb.status==="low"&&!r.comments.some(x=>!["platelet","granulocytes"].includes(x.id)))add("hb","pHb","Hb: "+fmt(r.facts.Hb.value));
  if(r.patterns.some(p=>p.id==="multiple-low"))add("multiple","pMultiple",["Hb","WBC","PLT"].filter(k=>r.facts[k].status==="low").join(", "));
- if(r.facts.Hb.status==="low"&&r.facts.MCV.status==="low")add("micro","pMicro","Hb · MCV");
+
  if(r.total>0&&!r.complete)add("incomplete","pIncomplete",r.total+" / "+session.target);
  if(r.total>0&&r.facts.WBC.value!==null&&!opts.wbcCorrected&&!c.smudge&&!opts.flags.wbcUnreliable)add("wbc","pWbc");
  const unknown=spec.filter(([k])=>r.facts[k].value!==null&&r.facts[k].status==="unknown").map(([k])=>k);
  if(unknown.length)add("references","pReferences",unknown.join(", "));
  const flags={SCH_COUNT_QC:"pSchQC",SCH_POPULATION:"pSchPop",SCH_ABOVE_REFERENCE:"pSchHigh",MORPH_GRADE_REVIEW:"pGrade",ISLH_30:"pAnalyzerClump",FRC_SCREEN:"pAnalyzerFrc",ISLH_26:"pAnalyzerWbc",ISLH_34:"pAnalyzerLeft",ISLH_40:"pAnalyzerNrbc"};
  for(const f of r.reviewFlags){
-  if(!flags[f.id])continue;
+  if(!flags[f.id]||(f.id==="ISLH_30"&&r.comments.some(x=>x.id==="platelet")))continue;
   const e=f.evidence||{};
   const schEvidence=e.percent!=null?fmt(e.percent)+"%"+(e.limit!=null?" / "+e.limit+"%":""):"";
   add(f.id+(e.key||""),f.id==="SCH_ABOVE_REFERENCE"&&e.population==="preterm-neonate"?"pSchPreterm":flags[f.id],e.key?morphName(e.key)+": "+e.grade:schEvidence,f.id==="SCH_ABOVE_REFERENCE");
@@ -193,16 +256,19 @@ function renderResult(){
  updateGate();
 }
 function updateGate(){const ok=!!lastResult&&lastResult.items.every(x=>acknowledged.has(x.id));$("sreMake").disabled=!ok;$("sreGate").textContent=lastResult&&!ok?tr("draftGate"):"";}
-function validate(){
- for(const [k] of spec){const i=$("sre-"+k);if(!i.validity.valid||i.value!==""&&(!Number.isFinite(Number(i.value))||(["RBC","Hb","Hct","MCV","MCH","MCHC","RDW"].includes(k)&&Number(i.value)<=0))){i.focus();return false;}}
+function validate(focus=true){
+ for(const [k] of spec){const i=$("sre-"+k);if(!i.validity.valid||i.value!==""&&(!Number.isFinite(Number(i.value))||(["RBC","Hb","Hct","MCV","MCH","MCHC","RDW"].includes(k)&&Number(i.value)<=0))){if(focus)i.focus();return false;}}
  return true;
 }
 function run(){
  checkSource();if(!validate()){invalidate();setStatus("invalid",true);return;}
- const r=buildAnalysis();
- if(!spec.some(([k])=>$("sre-"+k).value!=="")&&!Object.values(session.counts).some(x=>x>0)&&!Object.keys(session.grades).length&&session.plt==="Adequate"&&!Object.values(r.opts.flags).some(Boolean)&&r.opts.schistocytes.examined===undefined){invalidate();setStatus("noInput");return;}
- clearDraft();acknowledged.clear();lastResult=r;lastSignature=currentInput();setStatus("reviewed");renderResult();
- if(matchMedia("(max-width:760px)").matches)$("sreOutput").scrollIntoView({block:"nearest",behavior:"instant"});
+ const analysis=buildAnalysis();
+ if(!spec.some(([k])=>$("sre-"+k).value!=="")&&!Object.values(session.counts).some(x=>x>0)&&!Object.keys(session.grades).length&&session.plt==="Adequate"&&!Object.values(analysis.opts.flags).some(Boolean)&&analysis.opts.schistocytes.examined===undefined){invalidate();setStatus("noInput");return;}
+ clearDraft();acknowledged.clear();lastResult=analysis;lastSignature=currentInput();setStatus("reviewed");renderResult();
+ if(matchMedia("(max-width:760px)").matches){
+  const target=analysis.r.comments.length?"sreInterpretation":"sreOutput";
+  $(target).scrollIntoView({block:"start",behavior:"instant"});
+ }
 }
 function makeDraft(){
  checkSource();if(!lastResult||$("sreMake").disabled)return;
@@ -216,7 +282,15 @@ function makeDraft(){
  const sch=lastResult.opts.schistocytes,n=Number(sch.examined),f=Number(sch.found);
  if(sch.examined!==undefined&&sch.found!==""&&Number.isSafeInteger(n)&&n>=1000&&Number.isSafeInteger(f)&&f>=0&&f<=n)lines.push(tr("pSchCount")+": "+fmt(100*f/n)+"% ("+f+"/"+n+")");
  if(session.plt!=="Adequate")lines.push(tr("pltEstimate")+": "+tr(session.plt==="Decreased"?"plateletDecreased":"plateletIncreased"));
- if(items.length)lines.push("",tr("draftReviewed"),...items.map(p=>"- "+tr(p.key)+(p.evidence?" ("+p.evidence+")":"")));
+ if(r.comments.length){
+  lines.push("",tr("comments"));
+  for(const c of r.comments){
+   const {title,text}=HemoPatterns.describe(c,host.lang);
+   lines.push(title,text);
+  }
+ }
+ const remaining=items.filter(p=>!p.id.startsWith("pattern-"));
+ if(remaining.length)lines.push("",tr("draftReviewed"),...remaining.map(p=>"- "+tr(p.key)+(p.evidence?" ("+p.evidence+")":"")));
  lines.push("",tr("draftFooter"));$("sreDraft").value=lines.join("\n");$("sreDraftWrap").hidden=false;$("sreCopy").disabled=false;
 }
 $("sreSaveRefs").onclick=()=>{
@@ -226,10 +300,20 @@ $("sreSaveRefs").onclick=()=>{
 };
 $("sreRun").onclick=run;$("sreClear").onclick=()=>{resetCase();setStatus("ready");};$("sreMake").onclick=makeDraft;
 $("sreCopy").onclick=async()=>{checkSource();const epoch=draftEpoch;if($("sreCopy").disabled||!$("sreDraft").value)return;try{await navigator.clipboard.writeText($("sreDraft").value);if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copied");}catch{if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copyFail");}};
-host.addEventListener("input",e=>{if(e.target.closest("#sreRefDetails,#sreReviewList,#sreDraftWrap"))return;if(e.target.id==="sre-WBC")$("sreCorrection").value="unknown";invalidate();refreshContext();renderIndices();});
+host.addEventListener("input",e=>{
+ if(e.target.closest("#sreReviewList,#sreDraftWrap"))return;
+ if(e.target.closest("#sreRefDetails")){
+  $("sreUseRefs").checked=false;
+  $("sreRefMessage").textContent="";
+ }
+ if(e.target.id==="sre-WBC")$("sreCorrection").value="unknown";
+ invalidate();refreshContext();renderIndices();
+});
 host.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>document.querySelector('[data-tab="'+b.dataset.jump+'"]').click());
 document.addEventListener("hemo-session-replaced",resetCase);
-document.addEventListener("hemo-language",()=>{checkSource();localize();});
+document.addEventListener("hemo-language",()=>{
+ if(host.classList.contains("active")||host.lang!==(fa()?"fa":"en")){checkSource();localize();}
+});
 for(const k of ["sampleId","patientName","rawWbc"])$(k).addEventListener("input",()=>{checkSource();});
 $("tabSmartReview").addEventListener("click",()=>{checkSource();localize();});
 resetCase();localize();setStatus("ready");
