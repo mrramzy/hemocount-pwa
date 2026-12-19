@@ -271,6 +271,7 @@ function incrementCell(c) {
   session.history.push(c.id);
   session.lastId = c.id;
   const newTot = totalWbc();
+  if(!c.nrbc){const interval=Number(document.getElementById("countVoice")?.value||0);if(interval&&newTot%interval===0&&window.speechSynthesis){try{if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(String(newTot));u.lang="en-US";speechSynthesis.speak(u);}}catch{}}}
   if (!c.nrbc && newTot === session.target) {
     playClick("done");
     triggerVibrate([40, 40, 80]);
