@@ -483,16 +483,16 @@ function renderMorph() {
       const cur = session.grades[id] || "-";
       const row = document.createElement("div");
       row.className = "morph-row";
-      const opts = gradeable ? ["-", "1+", "2+", "3+", "4+"] : ["-", "Present"];
+      const opts = gradeable ? ["1+", "2+", "3+", "4+"] : ["Present"];
       row.innerHTML = `
         <div>
           <div style="font-size:13px;font-weight:600">${en}</div>
           <div class="sub rtl">${db.lang === "en" ? "" : fa}</div>
         </div>
-        <div class="grades">${opts.map(o => `<button class="${cur === o ? "active" : ""}" data-val="${o}">${o}</button>`).join("")}</div>`;
+        <div class="grades">${opts.map(o => `<button type="button" class="${cur === o || (o==="Present" && cur==="+") ? "active" : ""}" aria-pressed="${cur === o || (o==="Present" && cur==="+")}" data-val="${o}">${o==="Present" && db.lang!=="en"?"وجود دارد":o}</button>`).join("")}</div>`;
       row.querySelectorAll("button").forEach(b => {
         b.onclick = () => {
-          if (b.dataset.val === "-") delete session.grades[id]; else session.grades[id] = b.dataset.val;
+          if (b.classList.contains("active")) delete session.grades[id]; else session.grades[id] = b.dataset.val;
           renderMorph(); renderReport(); renderCounter();
         };
       });
