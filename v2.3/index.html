@@ -253,6 +253,14 @@ header{min-height:52px;padding:6px 12px}
 .tabs.is-floating button{padding-inline:8px}
 @media(max-width:360px){.tabs.is-floating{margin-inline:4px;transform:translateY(6px)}.tabs.is-floating button{padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none}.tabs.is-floating{transform:none}}
+/* Final floating glass polish */
+:root{--floating-glass:rgba(30,41,59,.68)}
+[data-theme="light"]{--floating-glass:rgba(248,250,252,.72)}
+.tabs{transition:margin .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),border-radius .48s cubic-bezier(.22,1,.36,1),background .48s ease,box-shadow .48s ease,border-color .48s ease}
+.tabs.is-floating{background:var(--floating-glass);backdrop-filter:blur(32px) saturate(135%);-webkit-backdrop-filter:blur(32px) saturate(135%);box-shadow:0 12px 32px #0003,inset 0 1px 0 #ffffff24}
+.tabs button{transition:padding .48s cubic-bezier(.22,1,.36,1),background .28s ease,box-shadow .28s ease}
+@media(max-width:360px){.tabs{gap:2px;padding:4px}.tabs button{min-height:44px}.card{padding:9px}#settingsMenu{width:min(230px,calc(100vw - 16px))}}
+@media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none}}
 </style>
 </head>
 <body>
