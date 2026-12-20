@@ -104,13 +104,24 @@ function renderTally(key){
 function expand(panel,toggle,open){panel.classList.toggle("open",open);toggle.setAttribute("aria-expanded",String(open));panel.inert=!open;}
 const menu=$("counterModeMenu"),toggle=$("counterModeToggle"),prefs=$("counterPrefs"),prefBtn=$("counterPrefsToggle");
 function render(){const k=session.manual.mode;mode.value=k;diff.hidden=k!=="diff";host.hidden=k==="diff";advanced.hidden=k!=="plt";$("counterModeLabel").textContent=tr(...titles[k]);$("counterModeOptions").innerHTML=Object.entries(titles).map(([v,l])=>'<button type="button" role="option" aria-selected="'+(v===k)+'" data-mode="'+v+'">'+tr(...l)+'<span>'+(v===k?"✓":"")+'</span></button>').join("");$("counterModeOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{session.manual.mode=b.dataset.mode;arrangingCells=false;$("counterLayoutEdit").hidden=true;expand(menu,toggle,false);selecting=false;side=0;square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;changed();renderCounter();});
- const p=activeProfile().counterPrefs;$("countTarget").value=session.target;$("countVoice").value=String(p.voice);$("countVibration").value=p.vibration;$("countColumns").value=p.columns;$("targetSetting").hidden=k!=="diff";$("countLayoutEdit").disabled=k!=="diff";$("countLayoutReset").disabled=k!=="diff";
- for(const [id,a,b] of [["targetSettingLabel","Differential target","هدف افتراق"],["voiceSettingLabel","Spoken count","اعلام صوتی تعداد"],["vibSettingLabel","Vibration","لرزش"],["columnsSettingLabel","Cell columns","تعداد ستون"],["countLayoutEdit","Arrange cells","چیدمان سلول‌ها"],["countLayoutReset","Reset layout","چیدمان پیش‌فرض"],["layoutEditInfo","Move cells; counting is paused.","سلول‌ها را جابه‌جا کنید؛ شمارش موقتاً متوقف است."],["layoutEditDone","Done","تمام"],["newSample","New sample · clear all","نمونه جدید · پاک کردن همه"]])$(id).textContent=tr(a,b);
+ const p=activeProfile().counterPrefs;$("countDensity").value=String(validDensity(p.density));$("densityValue").textContent=validDensity(p.density)+"%";$("densitySetting").hidden=k!=="diff";$("columnsSetting").hidden=k!=="diff";$("counterFocusToggle").hidden=k!=="diff";if(k!=="diff")setCounterFocus(false);else updateFocusButton();$("countTarget").value=session.target;$("countVoice").value=String(p.voice);$("countVibration").value=p.vibration;$("countColumns").value=p.columns;$("targetSetting").hidden=k!=="diff";$("countLayoutEdit").disabled=k!=="diff";$("countLayoutReset").disabled=k!=="diff";
+ for(const [id,a,b] of [["targetSettingLabel","Differential target","هدف افتراق"],["voiceSettingLabel","Spoken count","اعلام صوتی تعداد"],["vibSettingLabel","Vibration","لرزش"],["columnsSettingLabel","Cell columns","تعداد ستون"],["densitySettingLabel","Cell size","اندازه کارت"],["countLayoutEdit","Arrange cells","چیدمان سلول‌ها"],["countLayoutReset","Reset layout","چیدمان پیش‌فرض"],["layoutEditInfo","Move cells; counting is paused.","سلول‌ها را جابه‌جا کنید؛ شمارش موقتاً متوقف است."],["layoutEditDone","Done","تمام"],["newSample","New sample · clear all","نمونه جدید · پاک کردن همه"]])$(id).textContent=tr(a,b);
  const options={countVoice:[["Off","خاموش"],["Every 10","هر ۱۰"],["Every 25","هر ۲۵"],["Every 50","هر ۵۰"]],countVibration:[["Normal","عادی"],["Strong","قوی"],["Off","خاموش"]]};for(const [id,labels] of Object.entries(options))[...$(id).options].forEach((o,i)=>o.textContent=tr(...labels[i]));
  advanced.querySelector("summary").textContent=tr("Other platelet calculations","روش‌های دیگر برآورد پلاکت");if(k!==lastMode||session.manual!==lastManual){card.replaceChildren();advanced.open=false;lastMode=k;lastManual=session.manual;}
  if(k==="plt")renderPlate();else if(k==="neub")renderNeub();else if(k!=="diff")renderTally(k);
  lastLang=db.lang;
 }
+function updateFocusButton(){
+ const b=$("counterFocusToggle"),on=document.body.classList.contains("counter-focus");b.setAttribute("aria-pressed",String(on));b.title=on?tr("Exit counting focus","خروج از حالت تمرکز"):tr("Counting focus","حالت تمرکز شمارش");b.setAttribute("aria-label",b.title);
+ b.querySelector("path").setAttribute("d",on?"M17 3l-6 6M11 4v5h5M3 17l6-6M4 11h5v5":"M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6");
+}
+function setCounterFocus(on){
+ document.body.classList.toggle("counter-focus",!!on);updateFocusButton();
+ if(on){expand(prefs,prefBtn,false);expand(menu,toggle,false);window.scrollTo(0,0);}
+}
+btn("counterFocusToggle",()=>setCounterFocus(!document.body.classList.contains("counter-focus")));
+$("countDensity").oninput=()=>{const n=validDensity(Number($("countDensity").value));activeProfile().counterPrefs.density=n;$("densityValue").textContent=n+"%";applyCounterDensity();};
+on("countDensity",()=>{activeProfile().counterPrefs.density=validDensity(Number($("countDensity").value));saveDb();applyCounterDensity();});
 btn("counterModeToggle",()=>{expand(prefs,prefBtn,false);expand(menu,toggle,!menu.classList.contains("open"));});
 btn("counterPrefsToggle",()=>{expand(menu,toggle,false);expand(prefs,prefBtn,!prefs.classList.contains("open"));});
 document.addEventListener("click",e=>{if(!e.target.closest(".counter-dropdown"))expand(menu,toggle,false);});
@@ -122,7 +133,7 @@ on("countColumns",()=>{activeProfile().counterPrefs.columns=$("countColumns").va
 btn("countLayoutEdit",()=>{arrangingCells=true;$("counterLayoutEdit").hidden=false;expand(prefs,prefBtn,false);renderCounter();});
 btn("layoutEditDone",()=>{arrangingCells=false;$("counterLayoutEdit").hidden=true;renderCounter();});
 btn("newSample",()=>{if(confirm(tr("Start a new sample? All current unsaved counts, morphology and sample details will be cleared. Saved records stay intact.","نمونه جدید؟ تمام شمارش‌های ذخیره‌نشده، مورفولوژی و مشخصات نمونه پاک می‌شوند. سوابق ذخیره‌شده باقی می‌مانند."))){replaceSession(blankSession());expand(prefs,prefBtn,false);renderAll();}});
-btn("countLayoutReset",()=>{activeProfile().counterPrefs.order=WBC.map(c=>c.id);activeProfile().counterPrefs.columns="auto";saveDb();renderCounter();render();});
+btn("countLayoutReset",()=>{activeProfile().counterPrefs.order=WBC.map(c=>c.id);activeProfile().counterPrefs.columns="auto";activeProfile().counterPrefs.density=90;saveDb();renderCounter();render();});
 document.addEventListener("hemo-language",()=>{if(lastManual!==session.manual){arrangingCells=false;$("counterLayoutEdit").hidden=true;side=0;selecting=false;square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;}if(lastManual!==session.manual||db.lang!==lastLang)render();});
 expand(menu,toggle,false);expand(prefs,prefBtn,false);square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;render();
 })();

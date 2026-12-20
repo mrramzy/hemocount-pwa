@@ -147,11 +147,12 @@ let account = null;
 let storageKey = "hemocount_v22_guest";
 let lastStored = null;
 let syncBusy = false, syncMessage = "";
-const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",columns:"auto",order:WBC.map(c=>c.id),customLabels:["Cell A","Cell B","Cell C"]}});
+const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",columns:"auto",density:90,order:WBC.map(c=>c.id),customLabels:["Cell A","Cell B","Cell C"]}});
 const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
 const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
 const uuid = () => crypto.randomUUID();
 const validUuid = id => typeof id==="string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+function validDensity(v){return Number.isInteger(v)&&v>=75&&v<=140&&v%5===0?v:90;}
 const safeText = v => typeof v === "string" ? v.slice(0,500) : "";
 function cleanCounts(value) {
   return Object.fromEntries(WBC.flatMap(c=>Number.isInteger(value?.[c.id]) && value[c.id]>0 && value[c.id]<=99999 ? [[c.id,value[c.id]]] : []));
@@ -192,7 +193,7 @@ function normalizeDb(value, trusted=false) {
       ...cleanSession(r),id:validUuid(r.id)?r.id:uuid(),updatedAt:Number.isFinite(r.updatedAt)?r.updatedAt:Date.now(),
       ...(trusted && validUuid(r.cloudId)?{cloudId:r.cloudId,dirty:r.dirty===true}: {})
     })):[];
-    const q=p.counterPrefs||{};const order=Array.isArray(q.order)?[...new Set(q.order.filter(id=>WBC.some(c=>c.id===id)))]:[];return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records,counterPrefs:{voice:[10,25,50].includes(q.voice)?q.voice:0,vibration:["normal","strong","off"].includes(q.vibration)?q.vibration:"normal",columns:["2","3","4"].includes(q.columns)?q.columns:"auto",order:[...order,...WBC.map(c=>c.id).filter(id=>!order.includes(id))],customLabels:CounterCore.clean({custom:{labels:q.customLabels}}).custom.labels}};
+    const q=p.counterPrefs||{};const order=Array.isArray(q.order)?[...new Set(q.order.filter(id=>WBC.some(c=>c.id===id)))]:[];return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records,counterPrefs:{voice:[10,25,50].includes(q.voice)?q.voice:0,vibration:["normal","strong","off"].includes(q.vibration)?q.vibration:"normal",columns:["2","3","4"].includes(q.columns)?q.columns:"auto",density:validDensity(q.density),order:[...order,...WBC.map(c=>c.id).filter(id=>!order.includes(id))],customLabels:CounterCore.clean({custom:{labels:q.customLabels}}).custom.labels}};
   });
   if(!result.profiles.length)result.profiles=[defaultProfile()];
   result.activeProfileId=result.profiles.some(p=>p.id===value.activeProfileId)?value.activeProfileId:result.profiles[0].id;
@@ -312,9 +313,10 @@ function applyUiLanguage() {
   document.getElementById("tabReport").textContent = tx.report;
   document.getElementById("tabHistory").textContent = tx.history;
   document.getElementById("tabCalculators").textContent=db.lang==="en"?"Calculators":"محاسبات";
-  document.getElementById("btnUndo").textContent = tx.undo;
-  document.getElementById("btnReset").textContent = tx.reset;
-  document.getElementById("btnDecLast").textContent = tx.decLast;
+  for(const [id,label] of [["btnUndo",tx.undo],["btnReset",tx.reset],["btnDecLast",tx.decLast]]){
+    const el=document.getElementById(id);el.querySelector(".counter-action-text").textContent=label;el.title=label;el.setAttribute("aria-label",label);
+  }
+  const redo=document.getElementById("btnRedo");redo.title=db.lang==="en"?"Redo":"تکرار";redo.setAttribute("aria-label",redo.title);
   document.getElementById("btnLayout").textContent = db.layout === "grouped" ? tx.layoutGrouped : tx.layoutGrid;
   document.getElementById("btnSound").textContent = db.sound ? tx.soundOn : tx.soundOff;
   document.getElementById("btnVibrate").textContent = db.vibrate ? tx.vibOn : tx.vibOff;
@@ -362,8 +364,8 @@ function renderCellCardGrid(c, idx, tot) {
       <span class="code ${c.imm ? "imm" : ""}">${c.code}${idx < 9 ? ` [${idx + 1}]` : ""}</span>
       <span class="cnt num">${cnt}</span>
     </div>
-    <div style="margin-top:6px;">
-      <div style="font-size:12px;font-weight:600">${c.en}</div>
+    <div class="cell-name">
+      <div class="cell-name-en">${c.en}</div>
       <div class="sub">${db.lang === "en" ? "" : `<span class="rtl">${c.fa}</span>`}</div>
     </div>
     <div class="cell-actions">
@@ -385,7 +387,13 @@ function setCounterAlertsOpen(open){
   document.getElementById("alertToggle").setAttribute("aria-expanded",String(open));
   document.getElementById("clsiAlerts").hidden=!open;
 }
+function applyCounterDensity(){
+  const c=document.getElementById("cellContainer"),v=validDensity(activeProfile().counterPrefs.density),k=v/100;
+  const values={"--cell-height":Math.round(94*k),"--cell-pad":Math.max(4,Math.round(7*k)),"--cell-gap":Math.max(3,Math.round(6*k)),"--cell-font":Math.max(10.5,12*k),"--cell-sub-font":Math.max(10,11*k),"--cell-code-font":Math.max(11,13*k),"--cell-count-font":Math.max(17,23*k),"--cell-minus-size":Math.max(30,Math.round(34*k))};
+  for(const [key,n] of Object.entries(values))c.style.setProperty(key,n+"px");
+}
 function renderCounter() {
+  applyCounterDensity();
   persistDraft();
   const tot = totalWbc();
   const nrbc = session.counts.nrbc || 0;
@@ -401,9 +409,11 @@ function renderCounter() {
   });
 
   const lastCell = WBC.find(c => c.id === session.lastId);
-  document.getElementById("lastHitLabel").textContent = lastCell
-    ? `${tx.last}: ${lastCell.code} (${session.counts[lastCell.id] || 0}) — ${lastCell.en}`
-    : `${tx.last}: —`;
+  const lastShort=lastCell?`${tx.last}: ${lastCell.code} (${session.counts[lastCell.id] || 0})`:`${tx.last}: —`;
+  const lastDetail=lastCell?` — ${lastCell.en}`:"";
+  document.getElementById("lastHitShort").textContent=lastShort;
+  document.getElementById("lastHitDetail").textContent=lastDetail;
+  document.getElementById("lastHitLabel").title=lastShort+lastDetail;
 
   const alerts = [];
   const blastPct = tot > 0 ? ((session.counts.blast || 0) * 100) / tot : 0;
@@ -448,6 +458,7 @@ function renderCounter() {
 
       const body = document.createElement("div");
       body.className = `acc-body ${isOpen ? "" : "collapsed"}`;
+      const columns=activeProfile().counterPrefs.columns;if(columns!=="auto"){body.dataset.columns=columns;body.style.setProperty("--counter-cols",columns);}
       cells.forEach(c => {
         const cnt = session.counts[c.id] || 0;
         const pct = !c.nrbc && tot > 0 ? `${((cnt * 100) / tot).toFixed(1)}%` : "";
@@ -457,7 +468,7 @@ function renderCounter() {
           <div class="grouped-badge num">${cnt}</div>
           <div class="grouped-mid">
             <div class="code ${c.imm ? "imm" : ""}">${c.code}</div>
-            <div style="font-size:12px;font-weight:600">${c.en}</div>
+            <div class="cell-name-en">${c.en}</div>
             ${db.lang === "en" ? "" : `<div class="sub rtl">${c.fa}</div>`}
           </div>
           <div class="grouped-foot">
@@ -671,6 +682,7 @@ document.querySelectorAll(".tabs button").forEach(b => {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     b.classList.add("active");
+    if(b.dataset.tab!=="counter")document.body.classList.remove("counter-focus");
     document.getElementById(b.dataset.tab).classList.add("active");
     renderAll();
   };
@@ -864,7 +876,7 @@ document.getElementById("splash").hidden=true;
 let guestPreferred=false;try{guestPreferred=localStorage.getItem("hemo_guest_preference")==="1";}catch{}
 if(!guestPreferred)showAuth();
 const mobileTheme=document.getElementById("mobileTheme");
-function themeIcon(){const dark=document.documentElement.dataset.theme==="dark";mobileTheme.textContent=dark?"☾":"☀";document.getElementById("btnTheme").textContent=mobileTheme.textContent;}
+function themeIcon(){const dark=document.documentElement.dataset.theme==="dark";document.querySelector('meta[name="theme-color"]').content=dark?"#0f172a":"#f8fafc";mobileTheme.textContent=dark?"☾":"☀";document.getElementById("btnTheme").textContent=mobileTheme.textContent;}
 mobileTheme.onclick=()=>{document.getElementById("btnTheme").click();themeIcon();};try{const saved=localStorage.getItem("hemo_theme");if(saved==="light"||saved==="dark")document.documentElement.dataset.theme=saved;}catch{}themeIcon();
 const quickName=document.getElementById("quickName");quickName.readOnly=true;
 document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;quickName.focus();quickName.select();};
@@ -906,7 +918,8 @@ window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettings
    if(value!==target||age<520)raf=requestAnimationFrame(frame);else{raf=0;last=0;}
  }
  function update(){
-   const top=header.getBoundingClientRect().bottom;
+   const headerRect=header.getBoundingClientRect();if(headerRect.height>0)document.documentElement.style.setProperty("--hemo-header-height",headerRect.height+"px");
+   const top=headerRect.bottom;
    const distance=top-marker.getBoundingClientRect().top;
    const p=Math.max(0,Math.min(1,distance/72));
    const next=p*p*p*(p*(6*p-15)+10);
