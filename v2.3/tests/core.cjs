@@ -1,9 +1,14 @@
 const vm=require("node:vm"), fs=require("node:fs"), assert=require("node:assert/strict"), crypto=require("node:crypto");
 const memory=new Map();
-function node(){return {style:{},dataset:{},classList:{toggle(){},add(){},remove(){}},appendChild(){},querySelector(){return node()},querySelectorAll(){return []},addEventListener(){},showModal(){this.open=true},close(){this.open=false},reportValidity(){return true},value:"",hidden:false};}
+function node(){return {style:{setProperty(){}},append(){},setAttribute(){},getAttribute(){},replaceChildren(){},before(){},getBoundingClientRect(){return {top:0,height:0,bottom:0}},dataset:{},classList:{toggle(){},contains(){return false},add(){},remove(){}},appendChild(){},querySelector(){return node()},querySelectorAll(){return []},addEventListener(){},showModal(){this.open=true},close(){this.open=false},reportValidity(){return true},value:"",hidden:false};}
 const nodes=new Map();
-const doc={getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},querySelectorAll(){return []},createElement:node,addEventListener(){},documentElement:node()};
+const doc={querySelector:node,dispatchEvent(){},body:node(),getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},querySelectorAll(){return []},createElement:node,addEventListener(){},documentElement:node()};
 const ctx=vm.createContext({console,document:doc,window:{addEventListener(){}},navigator:{onLine:true},localStorage:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},crypto,location:{hash:""},history:{},confirm:()=>true,alert(){},HemoCloud:{configured:true,login:async()=>({id:"user-a"}),logout:async()=>{},push:async(owner,rows)=>{ctx.pushed.push(...rows)},events:async()=>ctx.remote},pushed:[],remote:[]});
+ctx.CounterCore=require("../counter-core.js");
+ctx.Event=Event;
+ctx.addEventListener=()=>{};
+ctx.requestAnimationFrame=()=>1;
+ctx.matchMedia=ctx.window.matchMedia=()=>({matches:false,addEventListener(){}});
 const run=s=>vm.runInContext(s,ctx);
 run(fs.readFileSync("app.js","utf8"));
 run('db.sound=false;db.vibrate=false;incrementCell(WBC[0]);incrementCell(WBC[2]);incrementCell(WBC[0]);decrementCell("neut");decrementCell(session.history.at(-1))');
@@ -33,7 +38,8 @@ run('db.cloudConsent=true;replaceSession({counts:{neut:60,lymph:40},header:{pati
   await run("syncPending()");assert.equal(run("activeProfile().records.length"),0);
   run("switchAccount(null)");assert.equal(run("totalWbc()"),100);assert.equal(run("activeProfile().records.length"),1);
   run('switchAccount({id:"user-b"})');assert.equal(run("activeProfile().records.length"),0);
-  run("switchAccount(null)");run('document.getElementById("btnReset").onclick()');assert.equal(run("totalWbc()"),0);assert.equal(run("session.header.patientName"),"");
+  run("switchAccount(null)");run('document.getElementById("btnReset").onclick()');assert.equal(run("totalWbc()"),0);assert.equal(run("session.header.patientName"),"SYNTHETIC");
+  run("replaceSession(blankSession())");assert.equal(run("session.header.patientName"),"");
   assert.equal(run('normalizeDb({profiles:[{id:"default",records:[]}],syncToken:"fake-secret"}).syncToken'),undefined);
   console.log("PASS: clinical arithmetic, NRBC denominator, invalid raw WBC, undo, grade, draft, save, account isolation, mock sync/tombstone, reset and legacy token stripping");
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -11,7 +11,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ("index.html", "app.js", "cloud.js", "auth-config.js", "auth.css",
-          "updates.js", "manifest.json", "sw.js")
+          "updates.js", "manifest.json", "sw.js", "calculators.js", "manual-count.js",
+          "counter-core.js", "counter-workspace.css", "atlas-reference.js",
+          "field-counter.js", "visual-report.js", "sre-patterns.js", "sre-engine.js", "sre-ui.js", "sre.css")
 ASSETS = ("logo.png", "icon-192.png", "icon-512.png", "maskable-512.png",
           "apple-touch-icon.png", "favicon.png", "oligosoft-icon-dark.svg",
           "oligosoft-icon-light.svg", "oligosoft-stacked-dark.svg",

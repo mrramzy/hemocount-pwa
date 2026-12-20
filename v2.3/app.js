@@ -247,6 +247,7 @@ function replaceSession(value) {
   Object.assign(session,cleanSession(value));
   if(!value?.manual?.custom||!CounterCore.sum(value.manual.custom.counts||[])){const labels=activeProfile().counterPrefs.customLabels||["Cell A","Cell B","Cell C"];session.manual.custom={...session.manual.custom,labels:labels.slice(),counts:labels.map(()=>0),hits:[],redo:[]};}
   for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
+  document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 let arrangingCells=false;
 function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
