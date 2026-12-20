@@ -214,6 +214,7 @@ function readDb(key) {
 let db=readDb(storageKey);
 const session=blankSession();
 function replaceSession(value) {
+  setCounterAlertsOpen(false);
   if(typeof arrangingCells!=="undefined")arrangingCells=false;
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
@@ -380,6 +381,10 @@ function renderCellCardGrid(c, idx, tot) {
   return el;
 }
 
+function setCounterAlertsOpen(open){
+  document.getElementById("alertToggle").setAttribute("aria-expanded",String(open));
+  document.getElementById("clsiAlerts").hidden=!open;
+}
 function renderCounter() {
   persistDraft();
   const tot = totalWbc();
@@ -411,7 +416,16 @@ function renderCounter() {
   if(c.atyp_lym>0) alerts.push(fa?"لنفوسیت آتیپیک: افتراق واکنشی از غیرطبیعی با بررسی مورفولوژی.":"Atypical lymphocytes: review reactive versus abnormal morphology.");
   if(c.abn_lym>0||c.plasma>0) alerts.push(fa?"جمعیت لنفوئیدی غیرمعمول؛ بررسی تخصصی طبق دستورالعمل آزمایشگاه.":"Unusual lymphoid population; specialist review per laboratory SOP.");
   if(tot>0&&tot<session.target) alerts.push(fa?"شمارش دیفرانسیل هنوز کامل نشده است.":"Differential count incomplete.");
-  document.getElementById("clsiAlerts").innerHTML = alerts.map(a => `<span class="alert-chip">${a}</span>`).join("");
+  const alertToggle=document.getElementById("alertToggle"), alertList=document.getElementById("clsiAlerts");
+  const priority=blastPct>0;
+  alertToggle.hidden=alerts.length===0;
+  alertToggle.dataset.priority=priority?"high":"standard";
+  document.getElementById("alertCount").textContent=String(alerts.length);
+  const alertLabel=(fa?(priority?"هشدار نیازمند بررسی فوری":"هشدارهای بررسی"):(priority?"Priority review alerts":"Review alerts"))+" ("+alerts.length+")";
+  alertToggle.title=alertLabel;alertToggle.setAttribute("aria-label",alertLabel);
+  alertList.replaceChildren(...alerts.map((a,i)=>{const line=document.createElement("span");line.className="alert-chip"+(priority&&i===0?" alert-priority":"");line.textContent=a;return line;}));
+  if(!alerts.length) setCounterAlertsOpen(false);
+  alertList.hidden=!alerts.length||alertToggle.getAttribute("aria-expanded")!=="true";
 
   const container = document.getElementById("cellContainer");
   container.innerHTML = "";
@@ -674,11 +688,12 @@ document.getElementById("btnTheme").onclick = () => {
 document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { session.target = Number(b.dataset.target); renderCounter(); });
 document.querySelectorAll(".plt-btn").forEach(b => b.onclick = () => { session.plt = b.dataset.plt; renderMorph(); renderReport(); });
 
+document.getElementById("alertToggle").onclick=()=>{const b=document.getElementById("alertToggle");setCounterAlertsOpen(!b.hidden&&b.getAttribute("aria-expanded")!=="true");};
 document.getElementById("btnDecLast").onclick = () => decrementCell(session.lastId);
 document.getElementById("btnUndo").onclick = () => { undoDiff(); };
 function undoDiff(){if(arrangingCells)return;const id=session.history.at(-1);if(!id)return;const redo=session.redo.slice();decrementCell(id);session.redo=[...redo,id];renderCounter();}
 document.getElementById("btnRedo").onclick=()=>{const id=session.redo.pop();if(!id||arrangingCells)return;const redo=session.redo.slice();incrementCell(WBC.find(c=>c.id===id));session.redo=redo;renderCounter();};
-document.getElementById("btnReset").onclick = () => { if(!confirm(db.lang==="en"?"Clear WBC differential only? Other counters and morphology are kept.":"فقط افتراق WBC پاک شود؟ سایر شمارنده‌ها و مورفولوژی حفظ می‌شوند."))return; session.counts={};session.history=[];session.redo=[];session.lastId=null;renderAll(); };
+document.getElementById("btnReset").onclick = () => { if(!confirm(db.lang==="en"?"Clear WBC differential only? Other counters and morphology are kept.":"فقط افتراق WBC پاک شود؟ سایر شمارنده‌ها و مورفولوژی حفظ می‌شوند."))return; session.counts={};session.history=[];session.redo=[];session.lastId=null;setCounterAlertsOpen(false);renderAll(); };
 document.getElementById("morphSearch").oninput = renderMorph;
 
 ["sampleId", "patientName", "rawWbc"].forEach(id => {

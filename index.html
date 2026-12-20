@@ -406,7 +406,7 @@ header.settings-open{z-index:22}
 </div>
 <div class="card" id="counterLayoutEdit" hidden><span id="layoutEditInfo" class="sub">Move cells using the arrows; counting is paused.</span> <button id="layoutEditDone" type="button">Done</button></div>
 <div id="counterDifferential">
-      <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart" style="float:right;position:relative;z-index:1;margin:4px">▥</button>
+      
       <dialog id="visualDialog" style="width:min(420px,90vw);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px"><button id="closeVisual" style="float:right" aria-label="Close">×</button><strong>Differential overview</strong><div id="visualBars"></div></dialog>
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -414,18 +414,21 @@ header.settings-open{z-index:22}
             <div class="num" style="font-size:26px;font-weight:700" id="totalLabel">0 / 100</div>
             <div class="sub num" id="nrbcLabel">NRBC: 0 / 100 WBC</div>
           </div>
-          <div class="controls">
-            
+          <div class="controls counter-status-controls">
             <button id="btnUndo">Undo</button><button id="btnRedo" type="button" aria-label="Redo">↻</button>
             <button id="btnReset">Reset</button>
+            <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M3 16.5h14M5.5 13.5V9M10 13.5V5.5M14.5 13.5V3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
           </div>
         </div>
         <div class="bar"><i id="progressBar"></i></div>
         <div class="last-bar">
           <div id="lastHitLabel" class="sub">Last: —</div>
-          <button id="btnDecLast" style="padding:4px 10px;font-size:12px;">-1 Last</button>
+          <div class="counter-last-actions">
+            <button id="alertToggle" class="counter-alert-toggle" type="button" aria-expanded="false" aria-controls="clsiAlerts" aria-label="Review alerts" title="Review alerts" hidden><svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true"><path d="M10 2.7 18 16H2L10 2.7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7v4m0 2.3v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="alertCount">0</span><span class="counter-alert-chevron" aria-hidden="true">⌄</span></button>
+            <button id="btnDecLast" style="padding:4px 10px;font-size:12px;">-1 Last</button>
+          </div>
         </div>
-        <div id="clsiAlerts" class="alerts"></div>
+        <div id="clsiAlerts" class="alerts counter-alert-list" hidden></div>
       </div>
       <div id="cellContainer"></div></div><div id="counterManual" hidden></div>
     </section>
