@@ -147,9 +147,9 @@ let account = null;
 let storageKey = "hemocount_v22_guest";
 let lastStored = null;
 let syncBusy = false, syncMessage = "";
-const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[]});
+const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",columns:"auto",order:WBC.map(c=>c.id)}});
 const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
-const blankSession = () => ({target:100,counts:{},history:[],grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
+const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
 const uuid = () => crypto.randomUUID();
 const validUuid = id => typeof id==="string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 const safeText = v => typeof v === "string" ? v.slice(0,500) : "";
@@ -159,7 +159,9 @@ function cleanCounts(value) {
 function cleanSession(value={}) {
   if(!value || typeof value!=="object")value={};
   const result=blankSession();
-  result.target=[100,200,500].includes(value.target)?value.target:100;
+  result.target=Number.isInteger(value.target)&&value.target>=1&&value.target<=99999?value.target:100;
+  result.manual=CounterCore.clean(value.manual);
+  result.redo=Array.isArray(value.redo)?value.redo.filter(id=>WBC.some(c=>c.id===id)).slice(0,100000):[];
   result.counts=cleanCounts(value.counts);
   const remaining={...result.counts};
   result.history=Array.isArray(value.history)?value.history.filter(id=>remaining[id]>0 && remaining[id]-- > 0):[];
@@ -190,7 +192,7 @@ function normalizeDb(value, trusted=false) {
       ...cleanSession(r),id:validUuid(r.id)?r.id:uuid(),updatedAt:Number.isFinite(r.updatedAt)?r.updatedAt:Date.now(),
       ...(trusted && validUuid(r.cloudId)?{cloudId:r.cloudId,dirty:r.dirty===true}: {})
     })):[];
-    return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records};
+    const q=p.counterPrefs||{};const order=Array.isArray(q.order)?[...new Set(q.order.filter(id=>WBC.some(c=>c.id===id)))]:[];return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records,counterPrefs:{voice:[10,25,50].includes(q.voice)?q.voice:0,vibration:["normal","strong","off"].includes(q.vibration)?q.vibration:"normal",columns:["2","3","4"].includes(q.columns)?q.columns:"auto",order:[...order,...WBC.map(c=>c.id).filter(id=>!order.includes(id))]}};
   });
   if(!result.profiles.length)result.profiles=[defaultProfile()];
   result.activeProfileId=result.profiles.some(p=>p.id===value.activeProfileId)?value.activeProfileId:result.profiles[0].id;
@@ -212,10 +214,13 @@ function readDb(key) {
 let db=readDb(storageKey);
 const session=blankSession();
 function replaceSession(value) {
+  if(typeof arrangingCells!=="undefined")arrangingCells=false;
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
   for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
 }
+let arrangingCells=false;
+function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(Boolean);}
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
 function activeProfile(){return db.profiles.find(p=>p.id===db.activeProfileId)||db.profiles[0];}
@@ -257,7 +262,8 @@ function playClick(kind = "normal") {
 }
 
 function triggerVibrate(ms = 18) {
-  if (!db.vibrate || !navigator.vibrate) return;
+  if (!db.vibrate || !navigator.vibrate || activeProfile().counterPrefs.vibration==="off") return;
+  if(activeProfile().counterPrefs.vibration==="strong" && typeof ms==="number")ms=Math.max(60,ms);
   try { navigator.vibrate(ms); } catch {}
 }
 
@@ -265,13 +271,16 @@ function totalWbc() {
   return WBC.filter(c => !c.nrbc).reduce((s, c) => s + (session.counts[c.id] || 0), 0);
 }
 
+function announceCount(total,goal){const interval=activeProfile().counterPrefs.voice;if(interval&&total>0&&(total%interval===0||total===goal)&&window.speechSynthesis){try{if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(String(total));u.lang="en-US";speechSynthesis.speak(u);}}catch{}}}
 function incrementCell(c) {
+  if(arrangingCells)return;
+  session.redo=[];
   if ((session.counts[c.id]||0)>=99999) return;
   session.counts[c.id] = (session.counts[c.id] || 0) + 1;
   session.history.push(c.id);
   session.lastId = c.id;
   const newTot = totalWbc();
-  if(!c.nrbc){const interval=Number(document.getElementById("countVoice")?.value||0);if(interval&&newTot%interval===0&&window.speechSynthesis){try{if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(String(newTot));u.lang="en-US";speechSynthesis.speak(u);}}catch{}}}
+  if(!c.nrbc)announceCount(newTot,session.target);
   if (!c.nrbc && newTot === session.target) {
     playClick("done");
     triggerVibrate([40, 40, 80]);
@@ -283,7 +292,8 @@ function incrementCell(c) {
 }
 
 function decrementCell(id) {
-  if (!id || !session.counts[id]) return;
+  if (arrangingCells || !id || !session.counts[id]) return;
+  session.redo=[];
   const historyIndex=session.history.lastIndexOf(id);
   if(historyIndex>=0)session.history.splice(historyIndex,1);
   session.lastId=session.history.at(-1)||null;
@@ -352,12 +362,18 @@ function renderCellCardGrid(c, idx, tot) {
     </div>
     <div style="margin-top:6px;">
       <div style="font-size:12px;font-weight:600">${c.en}</div>
-      <div class="sub">${db.lang === "en" ? pct : `<span class="rtl">${c.fa}</span>${pct ? ` • <span class="num">${pct}</span>` : ""}`}</div>
+      <div class="sub">${db.lang === "en" ? "" : `<span class="rtl">${c.fa}</span>`}</div>
     </div>
     <div class="cell-actions">
       <span class="sub num">${pct || (c.nrbc ? "/100 WBC" : "0.0%")}</span>
       <button type="button" class="btn-minus" title="-1">−</button>
     </div>`;
+  if(arrangingCells){
+    el.querySelector(".btn-minus").hidden=true;
+    const row=document.createElement("div");row.className="layout-arrange";
+    for(const [step,label] of [[-1,"←"],[1,"→"]]){const btn=document.createElement("button");btn.textContent=label;btn.disabled=idx+step<0||idx+step>=WBC.length;btn.onclick=()=>{const o=activeProfile().counterPrefs.order;[o[idx],o[idx+step]]=[o[idx+step],o[idx]];saveDb();renderCounter();};row.append(btn);}el.append(row);
+    return el;
+  }
   el.onclick = () => incrementCell(c);
   el.querySelector(".btn-minus").onclick = (e) => { e.stopPropagation(); decrementCell(c.id); };
   return el;
@@ -368,6 +384,8 @@ function renderCounter() {
   const tot = totalWbc();
   const nrbc = session.counts.nrbc || 0;
   const tx = t();
+  document.getElementById("btnRedo").disabled=!session.redo.length;
+  document.getElementById("btnUndo").disabled=!session.history.length;
   document.getElementById("totalLabel").textContent = `${tot} / ${session.target}`;
   document.getElementById("nrbcLabel").textContent = `NRBC: ${nrbc} (${tot ? (nrbc*100/tot).toFixed(1)+" / 100 WBC" : "ratio unavailable"})`;
   document.getElementById("progressBar").style.width = `${Math.min(100, (tot / session.target) * 100)}%`;
@@ -397,9 +415,9 @@ function renderCounter() {
   const container = document.getElementById("cellContainer");
   container.innerHTML = "";
 
-  if (db.layout === "grouped") {
+  if (db.layout === "grouped" && !arrangingCells) {
     ["white", "abnormal", "red"].forEach(groupKey => {
-      const cells = WBC.filter(c => c.group === groupKey);
+      const cells = orderedWbc().filter(c => c.group === groupKey);
       const wrap = document.createElement("div");
       wrap.className = "acc-group";
       const isOpen = openGroups[groupKey];
@@ -443,7 +461,8 @@ function renderCounter() {
   } else {
     const grid = document.createElement("div");
     grid.className = "grid-cells";
-    WBC.forEach((c, idx) => grid.appendChild(renderCellCardGrid(c, idx, tot)));
+    const columns=activeProfile().counterPrefs.columns;if(columns!=="auto"){grid.dataset.columns=columns;grid.style.setProperty("--counter-cols",columns);}
+    orderedWbc().forEach((c, idx) => grid.appendChild(renderCellCardGrid(c, idx, tot)));
     container.appendChild(grid);
   }
 }
@@ -509,6 +528,8 @@ function buildReportText(rec = session) {
   const nrbc = rec.counts.nrbc || 0;
   const raw = rec.header.rawWbc.trim() === "" ? NaN : Number(rec.header.rawWbc);
   const p = activeProfile();
+  const manualLines=CounterCore.report(rec.manual||CounterCore.clean());
+  if(manualLines.length && !tot && !nrbc && !Object.keys(rec.grades).length && rec.plt==="Adequate")return ["MANUAL HEMATOLOGY COUNT WORKSHEET — review before release", "Operator: "+p.name,rec.header.sampleId?"Sample ID: "+rec.header.sampleId:"",rec.header.patientName?"Patient: "+rec.header.patientName:"",...manualLines,"Generated by HemoCount Version 2.3.0-beta.5 • Oligosoft"].filter(Boolean).join("\n");
   const lines = [
     "PERIPHERAL BLOOD SMEAR REPORT (CLSI H20-A2)",
     "-----------------------------------------",
@@ -535,7 +556,7 @@ function buildReportText(rec = session) {
       active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`));
     }
   });
-  lines.push("", "Generated by HemoCount Version 2.3.0-beta.4 • Oligosoft");
+  lines.push(...CounterCore.report(rec.manual||CounterCore.clean()),"", "Generated by HemoCount Version 2.3.0-beta.5 • Oligosoft");
   return lines.join("\n");
 }
 
@@ -653,8 +674,10 @@ document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { sessio
 document.querySelectorAll(".plt-btn").forEach(b => b.onclick = () => { session.plt = b.dataset.plt; renderMorph(); renderReport(); });
 
 document.getElementById("btnDecLast").onclick = () => decrementCell(session.lastId);
-document.getElementById("btnUndo").onclick = () => { decrementCell(session.history.at(-1)); };
-document.getElementById("btnReset").onclick = () => { if(!confirm("Start a new count? Current unsaved draft will be cleared."))return; replaceSession(blankSession()); renderAll(); };
+document.getElementById("btnUndo").onclick = () => { undoDiff(); };
+function undoDiff(){if(arrangingCells)return;const id=session.history.at(-1);if(!id)return;const redo=session.redo.slice();decrementCell(id);session.redo=[...redo,id];renderCounter();}
+document.getElementById("btnRedo").onclick=()=>{const id=session.redo.pop();if(!id||arrangingCells)return;const redo=session.redo.slice();incrementCell(WBC.find(c=>c.id===id));session.redo=redo;renderCounter();};
+document.getElementById("btnReset").onclick = () => { if(!confirm(db.lang==="en"?"Clear WBC differential only? Other counters and morphology are kept.":"فقط افتراق WBC پاک شود؟ سایر شمارنده‌ها و مورفولوژی حفظ می‌شوند."))return; session.counts={};session.history=[];session.redo=[];session.lastId=null;renderAll(); };
 document.getElementById("morphSearch").oninput = renderMorph;
 
 ["sampleId", "patientName", "rawWbc"].forEach(id => {
@@ -667,7 +690,7 @@ document.getElementById("btnSaveCase").onclick = () => {
   const p = activeProfile();
   const id = uuid();
   const rec = {
-    id, updatedAt: Date.now(), ...(account && db.cloudConsent ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history],
+    id, updatedAt: Date.now(), ...(account && db.cloudConsent && !CounterCore.hasData(session.manual) && [100,200,500].includes(session.target) ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history], manual:CounterCore.clean(session.manual),redo:[...session.redo],
     counts: { ...session.counts }, grades: { ...session.grades },
     plt: session.plt, header: { ...session.header }
   };
@@ -728,12 +751,12 @@ document.getElementById("btnJson").onclick = () => {
 };
 
 window.addEventListener("keydown", e => {
-  if (document.getElementById("authDialog").open || ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (arrangingCells || !document.getElementById("counter").classList.contains("active") || session.manual.mode!=="diff" || document.querySelector("dialog[open]") || document.getElementById("authDialog").open || ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key >= "1" && e.key <= "9") {
-    const cell = WBC[Number(e.key) - 1];
+    const cell = orderedWbc()[Number(e.key) - 1];
     if (cell) incrementCell(cell);
   } else if (e.key === "Backspace") {
-    e.preventDefault(); decrementCell(session.history.at(-1));
+    e.preventDefault(); undoDiff();
   }
 });
 

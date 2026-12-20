@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <link rel="stylesheet" href="./auth.css" />
+  <link rel="stylesheet" href="./auth.css" /><link rel="stylesheet" href="./counter-workspace.css" />
   <style>
     :root {
       --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
@@ -342,7 +342,7 @@ header.settings-open{z-index:22}
 @media(max-width:340px){#report .report-fields{grid-template-columns:1fr}#report .report-fields label:last-child{max-width:none}}
 </style></head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.4 • Oligosoft</span></div>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.5 • Oligosoft</span></div>
   <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
     <button id="authLanguage" type="button" aria-label="Change language">فارسی</button>
     <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
@@ -399,7 +399,12 @@ header.settings-open{z-index:22}
     </div>
 
     <section id="counter" class="panel active">
-<div class="card counter-mode"><label for="counterMode">Counting mode / نوع شمارش</label><select id="counterMode"><option value="diff">WBC Differential</option><option value="plt">Platelet smear / پلاکت اسمیر</option><option value="neub">Neubauer / نئوبار</option><option value="retic">Reticulocytes / رتیکولوسیت</option></select></div>
+<div class="counter-toolbar">
+<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Differential</span><span class="chevron">⌄</span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
+<button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas">▤</button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs">⚙</button>
+<div id="counterPrefs" class="counter-expand"><div><div class="card counter-settings-grid"><label id="targetSetting"><span id="targetSettingLabel">Differential target</span><input type="number" id="countTarget" min="1" max="99999" step="1" value="100"></label><label><span id="voiceSettingLabel">Spoken count</span><select id="countVoice"><option value="0">Off</option><option value="10">Every 10</option><option value="25">Every 25</option><option value="50">Every 50</option></select></label><label><span id="vibSettingLabel">Vibration</span><select id="countVibration"><option value="normal">Normal</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label><span id="columnsSettingLabel">Cell columns</span><select id="countColumns"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option></select></label><button id="countLayoutEdit" type="button">Arrange cells</button><button id="countLayoutReset" type="button">Reset layout</button><button id="newSample" type="button" style="grid-column:1/-1">New sample</button></div></div></div>
+</div>
+<div class="card" id="counterLayoutEdit" hidden><span id="layoutEditInfo" class="sub">Move cells using the arrows; counting is paused.</span> <button id="layoutEditDone" type="button">Done</button></div>
 <div id="counterDifferential">
       <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart" style="float:right;position:relative;z-index:1;margin:4px">▥</button>
       <dialog id="visualDialog" style="width:min(420px,90vw);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px"><button id="closeVisual" style="float:right" aria-label="Close">×</button><strong>Differential overview</strong><div id="visualBars"></div></dialog>
@@ -410,10 +415,8 @@ header.settings-open{z-index:22}
             <div class="sub num" id="nrbcLabel">NRBC: 0 / 100 WBC</div>
           </div>
           <div class="controls">
-            <details class="count-target"><summary>⚙ Target</summary><button class="target-btn active" data-target="100">100</button>
-            <button class="target-btn" data-target="200">200</button>
-            <button class="target-btn" data-target="500">500</button><label>Voice interval<select id="countVoice"><option value="0">Off</option><option>10</option><option>25</option><option>50</option></select></label></details>
-            <button id="btnUndo">Undo</button>
+            
+            <button id="btnUndo">Undo</button><button id="btnRedo" type="button" aria-label="Redo">↻</button>
             <button id="btnReset">Reset</button>
           </div>
         </div>
@@ -429,7 +432,7 @@ header.settings-open{z-index:22}
 
     <section id="morphology" class="panel">
       <div class="card">
-        <input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" />
+        <div style="display:flex;gap:6px;align-items:center"><input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" /><button type="button" id="atlasMorph">Atlas</button></div>
         <div id="morphEstimateParking" hidden><div id="pltEstimateControls" class="morph-estimate"><span class="sub" id="pltEstLabel">Platelet Estimate:</span>
           <button class="plt-btn active" data-plt="Adequate">Adequate</button>
           <button class="plt-btn" data-plt="Decreased">Decreased</button>
@@ -487,7 +490,7 @@ header.settings-open{z-index:22}
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount Version 2.3.0-beta.1</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 2.3.0-beta.5</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -506,10 +509,12 @@ header.settings-open{z-index:22}
 
   <script src="./auth-config.js"></script>
   <script src="./cloud.js"></script>
+  <script src="./counter-core.js"></script>
   <script src="./app.js"></script>
   <script src="./calculators.js"></script>
   <script src="./manual-count.js"></script>
   <script src="./field-counter.js"></script>
+  <script src="./atlas-reference.js"></script>
   <script src="./visual-report.js"></script>
   <script src="./updates.js"></script>
 </body>
