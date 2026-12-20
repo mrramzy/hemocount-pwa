@@ -147,7 +147,7 @@ let account = null;
 let storageKey = "hemocount_v22_guest";
 let lastStored = null;
 let syncBusy = false, syncMessage = "";
-const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",columns:"auto",order:WBC.map(c=>c.id)}});
+const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",columns:"auto",order:WBC.map(c=>c.id),customLabels:["Cell A","Cell B","Cell C"]}});
 const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
 const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
 const uuid = () => crypto.randomUUID();
@@ -192,7 +192,7 @@ function normalizeDb(value, trusted=false) {
       ...cleanSession(r),id:validUuid(r.id)?r.id:uuid(),updatedAt:Number.isFinite(r.updatedAt)?r.updatedAt:Date.now(),
       ...(trusted && validUuid(r.cloudId)?{cloudId:r.cloudId,dirty:r.dirty===true}: {})
     })):[];
-    const q=p.counterPrefs||{};const order=Array.isArray(q.order)?[...new Set(q.order.filter(id=>WBC.some(c=>c.id===id)))]:[];return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records,counterPrefs:{voice:[10,25,50].includes(q.voice)?q.voice:0,vibration:["normal","strong","off"].includes(q.vibration)?q.vibration:"normal",columns:["2","3","4"].includes(q.columns)?q.columns:"auto",order:[...order,...WBC.map(c=>c.id).filter(id=>!order.includes(id))]}};
+    const q=p.counterPrefs||{};const order=Array.isArray(q.order)?[...new Set(q.order.filter(id=>WBC.some(c=>c.id===id)))]:[];return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records,counterPrefs:{voice:[10,25,50].includes(q.voice)?q.voice:0,vibration:["normal","strong","off"].includes(q.vibration)?q.vibration:"normal",columns:["2","3","4"].includes(q.columns)?q.columns:"auto",order:[...order,...WBC.map(c=>c.id).filter(id=>!order.includes(id))],customLabels:CounterCore.clean({custom:{labels:q.customLabels}}).custom.labels}};
   });
   if(!result.profiles.length)result.profiles=[defaultProfile()];
   result.activeProfileId=result.profiles.some(p=>p.id===value.activeProfileId)?value.activeProfileId:result.profiles[0].id;
@@ -217,6 +217,7 @@ function replaceSession(value) {
   if(typeof arrangingCells!=="undefined")arrangingCells=false;
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
+  if(!value?.manual?.custom||!CounterCore.sum(value.manual.custom.counts||[])){const labels=activeProfile().counterPrefs.customLabels||["Cell A","Cell B","Cell C"];session.manual.custom={...session.manual.custom,labels:labels.slice(),counts:labels.map(()=>0),hits:[],redo:[]};}
   for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
 }
 let arrangingCells=false;

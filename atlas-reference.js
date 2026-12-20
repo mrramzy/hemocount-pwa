@@ -3,6 +3,8 @@
 (()=>{
 const rows=[
 ["Neutrophil & lymphocytes","نوتروفیل و لنفوسیت","WBC","Anirudh Raghuvir; Girish Venkataraman","https://imagebank.hematology.org/image/63363/neutrophil-and-lymphocytes?type=atlas"],
+["Toxic neutrophil","نوتروفیل با تغییرات توکسیک","WBC","Girish Venkataraman","https://imagebank.hematology.org/image/61935/neutrophiltoxic?type=atlas"],
+["Schistocyte","شیستوسیت","RBC","Teresa Scordino","https://imagebank.hematology.org/image/60306/schistocytes?type=upload"],
 ["Giant platelet","پلاکت غول‌آسا","PLT","Girish Venkataraman","https://imagebank.hematology.org/image/61858/bloodgiant-platelet"],
 ["Teardrop cells","سلول‌های اشکی","RBC","Girish Venkataraman","https://imagebank.hematology.org/image/61857/bloodtear-drop-cells?type=atlas"],
 ["Supravital stain: reticulocytosis & Heinz bodies","رنگ حیاتی: رتیکولوسیتوز و اجسام هاینز","RBC / Retic","Rory Bennett; Merit Hanna; Rajeev Rajagopal","https://imagebank.hematology.org/image/62326/supravital-stain-heinz-bodies-reticulocytosis"],

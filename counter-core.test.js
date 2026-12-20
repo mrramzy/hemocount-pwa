@@ -14,6 +14,7 @@ for(const [type,n,expected] of [["w",10,2000],["r",100,5000000],["p",200,200000]
 for(let i=0;i<98;i++)C.hit(m.retic,0);for(let i=0;i<2;i++)C.hit(m.retic,1);m.retic.rbc=5;
 assert.equal(C.retic(m.retic).pct,2);assert.equal(C.retic(m.retic).absolute,100);
 C.undo(m.retic);assert.equal(m.retic.counts[1],1);C.redo(m.retic);assert.equal(m.retic.counts[1],2);
+m.marrow.counts[1]=10;m.marrow.counts[10]=4;m.marrow.counts[13]=2;m.marrow.counts[14]=4;m.marrow.counts[8]=10;assert.equal(C.marrowRatio(m.marrow),2);m.marrow.counts[0]=1;assert.equal(C.marrowRatio(m.marrow),null);m.marrow.counts[0]=0;
 const back=C.clean(JSON.parse(JSON.stringify(m)));assert.deepEqual(back,m);
 assert.equal(C.clean({plt:{factor:-1,fields:[-1,0,2,3.5]}}).plt.factor,20000);
 assert.deepEqual(C.clean({plt:{fields:[-1,0,2,3.5]}}).plt.fields,[0,2]);
