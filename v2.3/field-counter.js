@@ -80,35 +80,70 @@ function renderNeub(){
  on("neubLimit",()=>{const el=$("neubLimit");if(el.value==="")n.limit=null;else if(el.checkValidity())n.limit=Number(el.value);changed();});
  reset(()=>{n.data=n.data.map(s=>s.map(()=>null));side=0;square=n.selected[0][0]??0;});
 }
+function reticMethod(t){
+ return '<div class="retic-method"><label>'+tr("Counting method","روش شمارش")+'<select id="reticMethod" '+(C.reticHasData(t)?"disabled":"")+'><option value="field" '+(t.method==="field"?"selected":"")+'>'+tr("Field by field","میدان به میدان")+'</option><option value="direct" '+(t.method==="direct"?"selected":"")+'>'+tr("Cell by cell","سلول به سلول")+'</option></select></label></div>';
+}
+function bindReticMethod(t){on("reticMethod",()=>{if(!C.reticHasData(t)){t.method=$("reticMethod").value;changed();}});}
+function reticSettings(t,open){
+ return '<details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Reticulocyte settings","تنظیم رتیکولوسیت")+'</summary><div>'+field("reticGoal",tr("RBC target (incl. retics)","هدف کل RBC شامل رتیک"),t.goal,1,99999,1)+field("reticCBC","CBC RBC (×10⁶/µL)",t.rbc,0,30)+'</div>'+note(tr("Use validated supravital staining and representative fields. Target is editable per local SOP. Reticulocytes are included in the total RBC denominator.","رنگ‌آمیزی حیاتی معتبر و میدان‌های مناسب استفاده شود. هدف مطابق SOP محلی قابل تغییر است. رتیک‌ها جزئی از مخرج کل RBC هستند."))+'<a href="https://www.sysmex.es/fileadmin/media/f100/Academy/Documents/SEED/Sysmex_SEED_The_importance_of_reticulocyte_detection.pdf" target="_blank" rel="noopener">'+tr("Manual reticulocyte method — reference","مرجع روش دستی رتیک")+'</a></details>';
+}
+function bindReticSettings(t){num("reticGoal",1,99999,v=>t.goal=v);on("reticCBC",()=>{const el=$("reticCBC");if(el.value==="")t.rbc=null;else if(el.checkValidity())t.rbc=Number(el.value);changed();});}
+function resetRetic(t){t.counts=[0,0];t.hits=[];t.redo=[];t.fields=[];t.fieldTotal=null;t.current=0;}
+function renderReticField(){
+ const t=session.manual.retic,z=C.retic(t),open=openSettings();
+ card.innerHTML=title(tr("Reticulocytes · field count","رتیکولوسیت · شمارش میدانی"))+reticMethod(t)+
+ metrics([[tr("Fields recorded","میدان ثبت‌شده"),t.fields.length],[tr("RBC / target","کل RBC / هدف"),z.total+" / "+t.goal],[tr("Reticulocytes","رتیک ثبت‌شده"),z.count]])+progress(z.total,t.goal)+
+ '<div class="retic-field-head"><strong>'+tr("Field","میدان")+' '+(t.fields.length+1)+'</strong><label class="retic-estimated"><input id="reticEstimated" type="checkbox" '+(t.estimated?"checked":"")+'>'+tr("Estimate RBC density","تخمین تعداد RBC")+'</label></div>'+
+ '<div class="retic-denominator">'+field("reticFieldTotal",t.estimated?tr("Estimated RBC / field","تعداد تخمینی RBC در میدان"):tr("Total RBC in current field (incl. retics)","کل RBC میدان جاری (شامل رتیک)"),t.estimated?t.typical:t.fieldTotal,1,99999,1)+'</div>'+
+ (t.estimated?note(tr("Approximate denominator; use your validated local SOP. 200 is an illustrative starting value.","مخرج تخمینی؛ مطابق SOP معتبر محلی. عدد ۲۰۰ فقط مقدار پیشنهادی اولیه است.")):"")+
+ '<label class="retic-cell-label" for="reticCurrent">'+tr("Reticulocytes in current field","رتیکولوسیت میدان جاری")+'</label><div class="manual-count-entry">'+action("reticMinus","−")+'<input id="reticCurrent" type="number" min="0" max="99999" step="1" value="'+t.current+'" aria-label="'+tr("Reticulocytes in current field","رتیکولوسیت میدان جاری")+'">'+action("reticPlus","+","primary")+'</div>'+
+ action("reticNext",tr("Record field & next","ثبت میدان و میدان بعد"),"primary manual-next")+
+ '<div class="counter-actions" style="margin-top:6px">'+action("reticUndoField",tr("Undo last field","بازگشت آخرین میدان"))+'</div>'+
+ (t.fields.length?'<div class="manual-strip" aria-label="'+tr("Reticulocytes / total RBC per field","رتیک / کل RBC هر میدان")+'">'+t.fields.map((f,i)=>'<span>F'+(i+1)+': <b>'+f.retics+'/'+f.total+(f.estimated?' ≈':'')+'</b></span>').join("")+'</div>':"")+
+ '<div class="manual-result"><small>'+tr("Reticulocytes · recorded fields","رتیکولوسیت · میدان‌های ثبت‌شده")+'</small><strong>'+C.fmt(z.pct)+(z.pct===null?"":"%")+'</strong>'+note(tr("Absolute","مطلق")+": "+C.fmt(z.absolute)+" ×10³/µL")+
+ (z.estimated?'<div class="manual-warning">'+tr("Approximate result — estimated denominator used.","نتیجه تقریبی؛ مخرج تخمینی استفاده شده است.")+'</div>':"")+
+ (z.total<t.goal?note(tr("Count target not yet reached.","هدف شمارش هنوز کامل نشده است.")):"")+ '</div>'+reticSettings(t,open);
+ bindReticMethod(t);bindReticSettings(t);
+ const read=(id,min)=>{const e=$(id),n=Number(e.value);return e.value!==""&&C.integer(n)&&n>=min?n:null;};
+ function valid(){const total=read("reticFieldTotal",1),n=read("reticCurrent",0);$("reticNext").disabled=total===null||n===null||n>total||t.fields.length>=500;$("reticUndoField").disabled=!t.fields.length||t.current!==0||t.fieldTotal!==null;$("reticMethod").disabled=C.reticHasData(t);}
+ function capture(){const total=read("reticFieldTotal",1),n=read("reticCurrent",0);if(t.estimated){if(total!==null)t.typical=total;}else t.fieldTotal=total;if(n!==null)t.current=n;persistDraft();renderReport();valid();}
+ $("reticFieldTotal").oninput=capture;$("reticCurrent").oninput=capture;
+ on("reticEstimated",()=>{t.estimated=$("reticEstimated").checked;t.fieldTotal=null;changed();});
+ btn("reticPlus",()=>{const n=read("reticCurrent",0);if(n===null||n>=99999)return;const total=read("reticFieldTotal",1);if(total!==null&&n>=total)return;t.current=n+1;sound(t.current,0);changed();});
+ btn("reticMinus",()=>{const n=read("reticCurrent",0);if(n>0){t.current=n-1;changed();}});
+ btn("reticNext",()=>{capture();if(!$("reticNext").disabled&&C.recordReticField(t)){sound(C.retic(t).total,t.goal);changed();}});
+ btn("reticUndoField",()=>{if(C.undoReticField(t))changed();});
+ valid();reset(()=>resetRetic(t));
+}
 function renderTally(key){
  const m=session.manual,t=m[key],r=key==="retic",labels=r?[tr("Mature RBC","RBC بالغ"),tr("Reticulocyte","رتیکولوسیت")]:key==="marrow"?C.marrow:key==="fluid"?C.fluid:t.labels;
  const total=C.sum(t.counts),z=r?C.retic(t):null,open=openSettings();
  const translatedMarrow=["بلاست نامشخص","پرومیلوسیت","میلوسیت","متامیلوسیت","باند","نوتروفیل سگمانته","رده ائوزینوفیل","رده بازوفیل","اریتروبلاست (همه مراحل)","لنفوسیت","مونوسیت","پلاسماسل","سایر سلول‌های خون‌ساز","میلوبلاست","پرومونوسیت","ماست‌سل","لنفوبلاست"];const translatedFluid=["نوتروفیل","لنفوسیت","مونوسیت / ماکروفاژ","ائوزینوفیل","مزوتلیال","سایر / آتیپیک"];const displayLabels=fa()&&key==="marrow"?translatedMarrow:fa()&&key==="fluid"?translatedFluid:labels;
- card.innerHTML=title(tr(...titles[key]))+
+ card.innerHTML=title(tr(...titles[key]))+(r?reticMethod(t):"")+
  metrics([[tr("Total / target","کل / هدف"),total+" / "+t.goal],[r?tr("Retic %","رتیک %"):tr("Categories","گروه‌ها"),r?C.fmt(z.pct):labels.length],[r?tr("Absolute ×10³/µL","مطلق ×10³/µL"):tr("Last category","آخرین گروه"),r?C.fmt(z.absolute):(t.hits.length?t.hits.at(-1)+1:"—")]])+
  progress(total,t.goal)+'<div class="manual-tally-grid">'+displayLabels.map((x,i)=>'<button type="button" data-tally="'+i+'"><span>'+escapeHtml(x)+'</span><span><strong>'+t.counts[i]+'</strong>'+(!r?'<small>'+ (total?(100*t.counts[i]/total).toFixed(1):'0.0')+'%</small>':'')+'</span></button>').join("")+'</div>'+
  '<div class="counter-actions">'+action("tallyUndo",tr("Undo","بازگشت"))+action("tallyRedo",tr("Redo","تکرار"))+'</div>'+
- (r?'<details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Reticulocyte settings","تنظیم رتیکولوسیت")+'</summary><div>'+field("reticGoal",tr("RBC target (incl. retics)","هدف کل RBC شامل رتیک"),t.goal,1,99999,1)+field("reticCBC","CBC RBC (×10⁶/µL)",t.rbc,0,30)+'</div>'+note(tr("Use a validated supravital stain method; percent is reticulocytes / total RBC. Target is editable per SOP.","از رنگ‌آمیزی حیاتی معتبر استفاده کنید؛ درصد از کل RBC محاسبه می‌شود. هدف مطابق SOP قابل تغییر است."))+'</details>':
+ (r?reticSettings(t,open):
  key==="marrow"?'<div class="manual-result"><small>'+tr("M:E ratio","نسبت میلوئید به اریتروئید")+'</small><strong>'+C.fmt(C.marrowRatio(t))+'</strong>'+note(C.marrowRatio(t)===null?tr("Requires classified lineage and erythroblasts; unclassified cells prevent calculation.","نیازمند تعیین رده و وجود اریتروبلاست؛ سلول نامشخص مانع محاسبه است."):tr("Includes granulocytes, monocytes and their precursors; review lineage and SOP.","شامل گرانولوسیت‌ها، مونوسیت‌ها و پیش‌سازهایشان؛ رده و SOP بررسی شود."))+'</div><details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Counting target & method","هدف شمارش و روش")+'</summary><div>'+field("tallyGoal",tr("Cell target","هدف سلول"),t.goal,1,99999,1)+'</div>'+note(tr("ICSH recommends at least 500 cells across at least two smears when precise abnormal cell quantitation is required; adjust per SOP. Exclude non-hematopoietic cells and megakaryocytes from NDC.","ICSH برای تعیین دقیق درصد سلول غیرطبیعی حداقل ۵۰۰ سلول در حداقل دو اسمیر را توصیه می‌کند؛ طبق SOP تنظیم کنید. سلول غیرخون‌ساز و مگاکاریوسیت در NDC وارد نشوند."))+'<a href="https://doi.org/10.1111/j.1751-553X.2008.01100.x" target="_blank" rel="noopener">ICSH bone marrow guideline</a></details>':
  key==="fluid"?'<details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Specimen & count target","نوع نمونه و هدف شمارش")+'</summary><div><label>'+tr("Specimen","نوع نمونه")+'<select id="fluidSpecimen">'+C.specimens.map(x=>'<option '+(x===t.specimen?"selected":"")+'>'+x+'</option>').join("")+'</select></label>'+field("tallyGoal",tr("Cell target (local SOP)","هدف سلولی (SOP)"),t.goal,1,99999,1)+'</div>'+note(tr("Differential only. Total concentration is counted separately with the validated method.","فقط افتراق سلولی؛ غلظت کل جداگانه با روش معتبر تعیین می‌شود."))+'</details>':
  '<details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Edit cell labels","ویرایش نام گروه‌ها")+'</summary><label>'+tr("One label per line (max 24) · clears tally when changed","هر سطر یک گروه، حداکثر ۲۴؛ تغییر نام‌ها شمارش را پاک می‌کند.")+'<textarea id="customLabels" rows="4" style="width:100%">'+escapeHtml(t.labels.join("\n"))+'</textarea></label><div>'+field("tallyGoal",tr("Count target","هدف شمارش"),t.goal,1,99999,1)+'</div>'+action("customApply",tr("Apply labels","اعمال نام‌ها"))+'</details>');
  card.querySelectorAll("[data-tally]").forEach(b=>b.onclick=()=>{C.hit(t,Number(b.dataset.tally));sound(C.sum(t.counts),t.goal);changed();});
  $("tallyUndo").disabled=!t.hits.length;$("tallyRedo").disabled=!t.redo.length;
  btn("tallyUndo",()=>{C.undo(t);changed();});btn("tallyRedo",()=>{C.redo(t);changed();});
- if(r){num("reticGoal",1,99999,v=>t.goal=v);on("reticCBC",()=>{const el=$("reticCBC");if(el.value==="")t.rbc=null;else if(el.checkValidity())t.rbc=Number(el.value);changed();});}
+ if(r){bindReticMethod(t);bindReticSettings(t);}
  if(!r&&$("tallyGoal"))num("tallyGoal",1,99999,v=>t.goal=v);
  if(key==="fluid")on("fluidSpecimen",()=>{t.specimen=$("fluidSpecimen").value;changed();});
  if(key==="custom")btn("customApply",()=>{const l=$("customLabels").value.split("\n").map(x=>x.trim().slice(0,48)).filter(Boolean).slice(0,24);if(!l.length)return;if(total&&!confirm(tr("Clear current tally and change labels?","شمارش پاک و نام‌ها تغییر کنند؟")))return;m.custom={labels:l,counts:l.map(()=>0),hits:[],redo:[],goal:t.goal};activeProfile().counterPrefs.customLabels=l.slice();changed();});
- reset(()=>{t.counts=t.counts.map(()=>0);t.hits=[];t.redo=[];});
+ reset(()=>{if(r)resetRetic(t);else{t.counts=t.counts.map(()=>0);t.hits=[];t.redo=[];}});
 }
 function expand(panel,toggle,open){panel.classList.toggle("open",open);toggle.setAttribute("aria-expanded",String(open));panel.inert=!open;}
 const menu=$("counterModeMenu"),toggle=$("counterModeToggle"),prefs=$("counterPrefs"),prefBtn=$("counterPrefsToggle");
 function render(){const k=session.manual.mode;mode.value=k;diff.hidden=k!=="diff";host.hidden=k==="diff";advanced.hidden=k!=="plt";$("counterModeLabel").textContent=tr(...titles[k]);$("counterModeOptions").innerHTML=Object.entries(titles).map(([v,l])=>'<button type="button" role="option" aria-selected="'+(v===k)+'" data-mode="'+v+'">'+tr(...l)+'<span>'+(v===k?"✓":"")+'</span></button>').join("");$("counterModeOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{session.manual.mode=b.dataset.mode;arrangingCells=false;$("counterLayoutEdit").hidden=true;expand(menu,toggle,false);selecting=false;side=0;square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;changed();renderCounter();});
- const p=activeProfile().counterPrefs;$("countDensity").value=String(validDensity(p.density));$("densityValue").textContent=validDensity(p.density)+"%";$("densitySetting").hidden=k!=="diff";$("columnsSetting").hidden=k!=="diff";$("counterFocusToggle").hidden=k!=="diff";if(k!=="diff")setCounterFocus(false);else updateFocusButton();$("countTarget").value=session.target;$("countVoice").value=String(p.voice);$("countVibration").value=p.vibration;$("countColumns").value=p.columns;$("targetSetting").hidden=k!=="diff";$("countLayoutEdit").disabled=k!=="diff";$("countLayoutReset").disabled=k!=="diff";
+ const p=activeProfile().counterPrefs;$("countDensity").value=String(validDensity(p.density));$("densityValue").textContent=validDensity(p.density)+"%";$("densitySetting").hidden=k!=="diff";$("columnsSetting").hidden=k!=="diff";$("counterFocusToggle").hidden=k!=="diff";if(k!=="diff")setCounterFocus(false);else updateFocusButton();$("countTarget").value=session.target;$("countVoice").value=String(p.voice);$("countVibration").value=p.vibration;$("countColumns").value=p.columns;$("targetSetting").hidden=k!=="diff";$("btnLayout").hidden=k!=="diff";$("countLayoutEdit").hidden=k!=="diff";$("countLayoutReset").hidden=k!=="diff";
  for(const [id,a,b] of [["targetSettingLabel","Differential target","هدف افتراق"],["voiceSettingLabel","Spoken count","اعلام صوتی تعداد"],["vibSettingLabel","Vibration","لرزش"],["columnsSettingLabel","Cell columns","تعداد ستون"],["densitySettingLabel","Cell size","اندازه کارت"],["countLayoutEdit","Arrange cells","چیدمان سلول‌ها"],["countLayoutReset","Reset layout","چیدمان پیش‌فرض"],["layoutEditInfo","Move cells; counting is paused.","سلول‌ها را جابه‌جا کنید؛ شمارش موقتاً متوقف است."],["layoutEditDone","Done","تمام"],["newSample","New sample · clear all","نمونه جدید · پاک کردن همه"]])$(id).textContent=tr(a,b);
  const options={countVoice:[["Off","خاموش"],["Every 10","هر ۱۰"],["Every 25","هر ۲۵"],["Every 50","هر ۵۰"]],countVibration:[["Normal","عادی"],["Strong","قوی"],["Off","خاموش"]]};for(const [id,labels] of Object.entries(options))[...$(id).options].forEach((o,i)=>o.textContent=tr(...labels[i]));
  advanced.querySelector("summary").textContent=tr("Other platelet calculations","روش‌های دیگر برآورد پلاکت");if(k!==lastMode||session.manual!==lastManual){card.replaceChildren();advanced.open=false;lastMode=k;lastManual=session.manual;}
- if(k==="plt")renderPlate();else if(k==="neub")renderNeub();else if(k!=="diff")renderTally(k);
+ if(k==="plt")renderPlate();else if(k==="neub")renderNeub();else if(k==="retic"&&session.manual.retic.method==="field")renderReticField();else if(k!=="diff")renderTally(k);
  lastLang=db.lang;
 }
 function updateFocusButton(){
@@ -133,7 +168,7 @@ on("countColumns",()=>{activeProfile().counterPrefs.columns=$("countColumns").va
 btn("countLayoutEdit",()=>{arrangingCells=true;$("counterLayoutEdit").hidden=false;expand(prefs,prefBtn,false);renderCounter();});
 btn("layoutEditDone",()=>{arrangingCells=false;$("counterLayoutEdit").hidden=true;renderCounter();});
 btn("newSample",()=>{if(confirm(tr("Start a new sample? All current unsaved counts, morphology and sample details will be cleared. Saved records stay intact.","نمونه جدید؟ تمام شمارش‌های ذخیره‌نشده، مورفولوژی و مشخصات نمونه پاک می‌شوند. سوابق ذخیره‌شده باقی می‌مانند."))){replaceSession(blankSession());expand(prefs,prefBtn,false);renderAll();}});
-btn("countLayoutReset",()=>{activeProfile().counterPrefs.order=WBC.map(c=>c.id);activeProfile().counterPrefs.columns="auto";activeProfile().counterPrefs.density=90;saveDb();renderCounter();render();});
+btn("countLayoutReset",()=>{activeProfile().counterPrefs.order=WBC.map(c=>c.id);activeProfile().counterPrefs.columns="auto";activeProfile().counterPrefs.density=90;activeProfile().counterPrefs.layout="grid";$("btnLayout").textContent=t().layoutGrid;saveDb();renderCounter();render();});
 document.addEventListener("hemo-language",()=>{if(lastManual!==session.manual){arrangingCells=false;$("counterLayoutEdit").hidden=true;side=0;selecting=false;square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;}if(lastManual!==session.manual||db.lang!==lastLang)render();});
 expand(menu,toggle,false);expand(prefs,prefBtn,false);square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;render();
 })();

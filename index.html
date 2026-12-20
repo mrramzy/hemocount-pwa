@@ -166,10 +166,8 @@
     @media(max-width:600px){
       header.settings-open {position:relative}
       header.settings-open .controls {position:relative;display:flex!important;flex-wrap:wrap;width:auto!important;background:transparent!important}
-      header.settings-open .controls :is(#quickRename,#profileSelect,#btnLayout,#btnVibrate,#btnSound,#btnLang,#btnInstall) {position:absolute;right:0;top:40px;width:180px;z-index:30;background:var(--surface);box-shadow:0 4px 12px #0003}
+      header.settings-open .controls :is(#quickRename,#profileSelect,#btnSound,#btnLang,#btnInstall) {position:absolute;right:0;top:40px;width:180px;z-index:30;background:var(--surface);box-shadow:0 4px 12px #0003}
       header.settings-open #profileSelect {top:80px!important}
-      header.settings-open #btnLayout {top:120px!important}
-      header.settings-open #btnVibrate {top:160px!important}
       header.settings-open #btnSound {top:200px!important}
       header.settings-open #btnLang {top:240px!important}
       header.settings-open #btnInstall {top:280px!important}
@@ -195,7 +193,7 @@
       header .controls {gap:4px}
       header button {padding:6px;min-height:36px;font-size:11px}
       #mobileSettings {display:inline-block;font-size:18px}
-      header:not(.settings-open) :is(#profileSelect,#btnLayout,#btnVibrate,#btnSound,#btnLang,#btnTheme,#btnInstall) {display:none!important}
+      header:not(.settings-open) :is(#profileSelect,#btnSound,#btnLang,#btnTheme,#btnInstall) {display:none!important}
       main {padding:6px}
       .tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:6px}
       .tabs button {font-size:11px;padding:6px 2px;min-height:40px}
@@ -222,7 +220,7 @@
     }
    
 #settingsMenu{display:flex;gap:6px;align-items:center} .name-edit{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden}.name-edit input{width:130px;min-width:0;border:0;background:transparent}.name-edit button{border:0} #profileSelect{display:none!important} .tabs{position:sticky;top:60px;z-index:8;background:var(--bg);padding:6px 0;flex-wrap:nowrap;overflow-x:auto} .tabs button{flex-shrink:0}
-@media(max-width:600px){header{position:sticky!important;top:0;flex-wrap:nowrap}header .controls{display:flex!important;width:auto!important;flex-wrap:nowrap!important;position:static!important;padding:0!important}#settingsMenu{display:none;position:absolute;right:8px;top:100%;width:210px;padding:8px;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003}header.settings-open #settingsMenu{display:grid}header.settings-open .controls #settingsMenu :is(#quickRename,#btnLayout,#btnVibrate,#btnSound,#btnLang){position:static!important;width:auto;box-shadow:none}#settingsMenu .name-edit input{width:100%}#settingsMenu .name-edit button{flex:none}.tabs{display:flex;top:48px}.tabs button{flex:1 0 auto;padding:6px 9px}}
+@media(max-width:600px){header{position:sticky!important;top:0;flex-wrap:nowrap}header .controls{display:flex!important;width:auto!important;flex-wrap:nowrap!important;position:static!important;padding:0!important}#settingsMenu{display:none;position:absolute;right:8px;top:100%;width:210px;padding:8px;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003}header.settings-open #settingsMenu{display:grid}header.settings-open .controls #settingsMenu :is(#quickRename,#btnSound,#btnLang){position:static!important;width:auto;box-shadow:none}#settingsMenu .name-edit input{width:100%}#settingsMenu .name-edit button{flex:none}.tabs{display:flex;top:48px}.tabs button{flex:1 0 auto;padding:6px 9px}}
 
 /* Oligosoft Glass UI */
 :root{--glass:rgba(30,41,59,.88);--glow:rgba(56,189,248,.16)}
@@ -357,10 +355,12 @@ header.settings-open{z-index:22}
     <p id="authStatus" role="status" class="sub"></p>
     <button id="guestButton" type="button">Continue locally / ادامه به‌صورت مهمان</button>
   </dialog>
-  <div id="updateBanner" hidden class="notice no-print" role="status">Update ready / نسخه جدید آماده است
-    <button id="applyUpdate">Save count & reload / ذخیره و به‌روزرسانی</button>
-    <button id="deferUpdate">Later / بعداً</button>
-  </div>
+  <aside id="updateBanner" hidden class="update-toast no-print" aria-labelledby="updateTitle">
+    <div class="update-toast-icon" aria-hidden="true">↻</div>
+    <div class="update-toast-content"><strong id="updateTitle" role="status"></strong><p id="updateMessage"></p>
+      <div class="update-toast-actions"><button type="button" id="applyUpdate" class="primary"></button><button type="button" id="deferUpdate"></button></div>
+    </div>
+  </aside>
   <div id="storageWarning" hidden class="notice no-print" role="alert">Local storage unavailable or changed by another tab — export your active count before leaving.</div>
   <header>
     <div class="brand">
@@ -380,8 +380,6 @@ header.settings-open{z-index:22}
       <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings">⚙</button>
       <div id="settingsMenu"><div class="name-edit"><input id="quickName" aria-label="Operator name" maxlength="100"><button id="quickRename" type="button" aria-label="Edit name">✎</button></div>
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
-      <button id="btnLayout">Layout: Grid</button>
-      <button id="btnVibrate">Vibrate: ON</button>
       <button id="btnSound">Sound: ON</button>
       <button id="btnLang">FA / EN</button>
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
@@ -402,7 +400,7 @@ header.settings-open{z-index:22}
 <div class="counter-toolbar">
 <div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Differential</span><span class="chevron">⌄</span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
 <button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas">▤</button><button id="counterFocusToggle" type="button" class="counter-prefs-toggle" aria-pressed="false" title="Counting focus" aria-label="Counting focus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs">⚙</button>
-<div id="counterPrefs" class="counter-expand"><div><div class="card counter-settings-grid"><label id="targetSetting"><span id="targetSettingLabel">Differential target</span><input type="number" id="countTarget" min="1" max="99999" step="1" value="100"></label><label><span id="voiceSettingLabel">Spoken count</span><select id="countVoice"><option value="0">Off</option><option value="10">Every 10</option><option value="25">Every 25</option><option value="50">Every 50</option></select></label><label><span id="vibSettingLabel">Vibration</span><select id="countVibration"><option value="normal">Normal</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label id="columnsSetting"><span id="columnsSettingLabel">Cell columns</span><select id="countColumns"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option></select></label><label id="densitySetting" class="counter-density-setting"><span><span id="densitySettingLabel">Cell size</span> <output id="densityValue" for="countDensity">90%</output></span><input type="range" id="countDensity" min="75" max="140" step="5" value="90" aria-label="Cell size"></label><button id="countLayoutEdit" type="button">Arrange cells</button><button id="countLayoutReset" type="button">Reset layout</button><button id="newSample" type="button" style="grid-column:1/-1">New sample</button></div></div></div>
+<div id="counterPrefs" class="counter-expand"><div><div class="card counter-settings-grid"><label id="targetSetting"><span id="targetSettingLabel">Differential target</span><input type="number" id="countTarget" min="1" max="99999" step="1" value="100"></label><label><span id="voiceSettingLabel">Spoken count</span><select id="countVoice"><option value="0">Off</option><option value="10">Every 10</option><option value="25">Every 25</option><option value="50">Every 50</option></select></label><label><span id="vibSettingLabel">Vibration</span><select id="countVibration"><option value="normal">Normal</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label id="columnsSetting"><span id="columnsSettingLabel">Cell columns</span><select id="countColumns"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option></select></label><label id="densitySetting" class="counter-density-setting"><span><span id="densitySettingLabel">Cell size</span> <output id="densityValue" for="countDensity">90%</output></span><input type="range" id="countDensity" min="75" max="140" step="5" value="90" aria-label="Cell size"></label><button id="btnLayout" type="button">Layout: Grid</button><button id="countLayoutEdit" type="button">Arrange cells</button><button id="countLayoutReset" type="button">Reset layout</button><button id="newSample" type="button" style="grid-column:1/-1">New sample</button></div></div></div>
 </div>
 <div class="card" id="counterLayoutEdit" hidden><span id="layoutEditInfo" class="sub">Move cells using the arrows; counting is paused.</span> <button id="layoutEditDone" type="button">Done</button></div>
 <div id="counterDifferential">

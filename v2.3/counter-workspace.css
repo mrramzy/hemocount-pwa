@@ -102,3 +102,22 @@ body.counter-focus #counter.active .counter-toolbar{position:sticky;top:var(--he
  body::before{content:"";position:fixed;inset:0 0 auto;height:var(--hemo-safe-top);background:#0f172a;pointer-events:none;z-index:40}
 }
 #counterDifferential #cellContainer :is(.cell-actions,.grouped-foot){flex-wrap:wrap}
+/* Field reticulocytes, compact details and localized update notification. */
+.retic-method label,.retic-denominator label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.retic-method select,.retic-denominator input{width:100%;min-height:40px;min-width:0;font-size:16px}
+.retic-field-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 6px;flex-wrap:wrap}
+.retic-estimated{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.retic-estimated input{width:18px;height:18px;accent-color:var(--accent)}
+.retic-cell-label{display:block;margin-top:10px;font-size:12px;color:var(--muted)}
+.lymphoid-counter{margin-top:8px;padding:7px 0}
+.lymphoid-counter>summary{cursor:pointer;display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;min-height:40px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;list-style:none}
+.lymphoid-counter>summary::-webkit-details-marker{display:none}
+.lymphoid-counter>summary::after{content:"⌄";color:var(--muted)}
+.lymphoid-counter[open]>summary::after{transform:rotate(180deg)}
+.lymphoid-counter>summary span:first-child{flex:1}
+.lymphoid-counter>p{padding:0 8px;margin:8px 0}
+.update-toast{position:fixed;z-index:70;inset:auto max(10px,env(safe-area-inset-right)) max(12px,calc(env(safe-area-inset-bottom) + 8px)) auto;max-width:min(360px,calc(100vw - 20px));width:360px;display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 8px 32px #0004}
+.update-toast-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface-2);color:var(--accent);font-size:22px}
+.update-toast-content{flex:1;min-width:0}.update-toast-content strong{font-size:14px}
+.update-toast-content p{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.5}
+.update-toast-actions{display:flex;gap:6px}.update-toast-actions button{min-height:36px;padding:6px 12px;font-size:12px}

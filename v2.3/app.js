@@ -24,6 +24,22 @@ const WBC = [
   { id: "nrbc", code: "NRBC", en: "Nucleated RBC (/100 WBC)", fa: "RBC هسته‌دار", group: "red", imm: true, nrbc: true }
 ];
 
+// Each detail hit is a single cell, grouped into its reporting parent when applicable.
+const LYMPHOID_DETAILS = [
+ {id:"lym_lgl",code:"LGL",en:"Large Granular Lymphocyte",fa:"لنفوسیت گرانولار بزرگ",parent:"lymph"},
+ {id:"lym_hairy",code:"HLY",en:"Hairy-like Lymphocyte",fa:"لنفوسیت با زوائد مویی",parent:"abn_lym"},
+ {id:"lym_villous",code:"VLY",en:"Villous Lymphocyte",fa:"لنفوسیت ویلوس",parent:"abn_lym"},
+ {id:"lym_plasmacytoid",code:"PLY",en:"Plasmacytoid Lymphocyte",fa:"لنفوسیت پلاسماسیتوئید",parent:"abn_lym"},
+ {id:"lym_cerebriform",code:"CBL",en:"Cerebriform Lymphocyte",fa:"لنفوسیت با هسته سربری‌فرم",parent:"abn_lym"},
+ {id:"lym_clefted",code:"CLY",en:"Clefted Lymphocyte",fa:"لنفوسیت با هسته شکاف‌دار",parent:"abn_lym"},
+ {id:"lym_flower",code:"FLY",en:"Flower-like Lymphocyte",fa:"لنفوسیت با هسته گل‌مانند",parent:"abn_lym"},
+ {id:"lym_pro",code:"PLL",en:"Prolymphocyte",fa:"پرولنفوسیت"},
+ {id:"plasma_mott",code:"MOT",en:"Mott Cell (Plasma Cell)",fa:"مات سل (پلاسماسل)",parent:"plasma"}
+].map(c=>({...c,group:"lymphoid",detail:true,imm:c.parent!=="lymph"}));
+WBC.push(...LYMPHOID_DETAILS);
+function reportingCounts(counts){
+ const out={...counts};for(const cell of LYMPHOID_DETAILS)if(cell.parent){out[cell.parent]=(out[cell.parent]||0)+(out[cell.id]||0);delete out[cell.id];}return out;
+}
 const GROUP_LABELS = {
   white: { en: "White Cells", fa: "گلبول‌های سفید (نرمال)" },
   abnormal: { en: "Abnormal / Immature Cells", fa: "سلول‌های غیرطبیعی / نارس" },
@@ -130,8 +146,17 @@ const MORPH = [
     ["may_hegglin", "May-Hegglin Anomaly", "می-هگلین"],
     ["auer", "Auer Rods", "آوئر راد"],
     ["agranular", "Hypogranular Neutrophils", "هیپوگرانولار"],
-    ["lgl", "Large Granular Lymphocytes", "LGL"],
     ["barr_body", "Barr Body (Drumstick)", "جسم بار"]
+  ]],
+  ["WBC Lymphoid / Plasma Cell Morphology", "مورفولوژی لنفوئیدی و پلاسماسل", false, [
+    ["lgl","Large Granular Lymphocytes","لنفوسیت گرانولار بزرگ"],
+    ["morph_reactive_lym","Reactive Lymphocytes","لنفوسیت واکنشی"],
+    ["morph_abn_lym","Abnormal Lymphocytes","لنفوسیت غیرطبیعی"],
+    ...LYMPHOID_DETAILS.filter(c=>c.id!=="lym_lgl").map(c=>["morph_"+c.id,c.en,c.fa]),
+    ["morph_plasma","Plasma Cells","پلاسماسل"],
+    ["morph_russell","Russell Bodies","اجسام راسل"],
+    ["morph_dutcher","Dutcher Bodies","اجسام داچر"],
+    ["morph_binucleated_plasma","Binucleated Plasma Cells","پلاسماسل دوهسته‌ای"]
   ]],
   ["Platelets", "پلاکت", false, [
     ["giant_plt", "Giant Platelets", "پلاکت غول‌پیکر"],
@@ -147,8 +172,8 @@ let account = null;
 let storageKey = "hemocount_v22_guest";
 let lastStored = null;
 let syncBusy = false, syncMessage = "";
-const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",columns:"auto",density:90,order:WBC.map(c=>c.id),customLabels:["Cell A","Cell B","Cell C"]}});
-const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
+const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",layout:"grid",columns:"auto",density:90,order:WBC.map(c=>c.id),customLabels:["Cell A","Cell B","Cell C"]}});
+const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,vibrationUnified:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
 const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
 const uuid = () => crypto.randomUUID();
 const validUuid = id => typeof id==="string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
@@ -193,7 +218,7 @@ function normalizeDb(value, trusted=false) {
       ...cleanSession(r),id:validUuid(r.id)?r.id:uuid(),updatedAt:Number.isFinite(r.updatedAt)?r.updatedAt:Date.now(),
       ...(trusted && validUuid(r.cloudId)?{cloudId:r.cloudId,dirty:r.dirty===true}: {})
     })):[];
-    const q=p.counterPrefs||{};const order=Array.isArray(q.order)?[...new Set(q.order.filter(id=>WBC.some(c=>c.id===id)))]:[];return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records,counterPrefs:{voice:[10,25,50].includes(q.voice)?q.voice:0,vibration:["normal","strong","off"].includes(q.vibration)?q.vibration:"normal",columns:["2","3","4"].includes(q.columns)?q.columns:"auto",density:validDensity(q.density),order:[...order,...WBC.map(c=>c.id).filter(id=>!order.includes(id))],customLabels:CounterCore.clean({custom:{labels:q.customLabels}}).custom.labels}};
+    const q=p.counterPrefs||{};const order=Array.isArray(q.order)?[...new Set(q.order.filter(id=>WBC.some(c=>c.id===id)))]:[];return {id,name:safeText(p.name)||"Operator",code:safeText(p.code),records,counterPrefs:{voice:[10,25,50].includes(q.voice)?q.voice:0,vibration:value.vibrationUnified!==true&&value.vibrate===false?"off":["normal","strong","off"].includes(q.vibration)?q.vibration:"normal",layout:["grid","grouped"].includes(q.layout)?q.layout:result.layout,columns:["2","3","4"].includes(q.columns)?q.columns:"auto",density:validDensity(q.density),order:[...order,...WBC.map(c=>c.id).filter(id=>!order.includes(id))],customLabels:CounterCore.clean({custom:{labels:q.customLabels}}).custom.labels}};
   });
   if(!result.profiles.length)result.profiles=[defaultProfile()];
   result.activeProfileId=result.profiles.some(p=>p.id===value.activeProfileId)?value.activeProfileId:result.profiles[0].id;
@@ -217,13 +242,15 @@ const session=blankSession();
 function replaceSession(value) {
   setCounterAlertsOpen(false);
   if(typeof arrangingCells!=="undefined")arrangingCells=false;
+  lymphoidOpen=false;
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
   if(!value?.manual?.custom||!CounterCore.sum(value.manual.custom.counts||[])){const labels=activeProfile().counterPrefs.customLabels||["Cell A","Cell B","Cell C"];session.manual.custom={...session.manual.custom,labels:labels.slice(),counts:labels.map(()=>0),hits:[],redo:[]};}
   for(const k of Object.keys(session.header))document.getElementById(k).value=session.header[k];
 }
 let arrangingCells=false;
-function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(Boolean);}
+function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
+let lymphoidOpen=false;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
 function activeProfile(){return db.profiles.find(p=>p.id===db.activeProfileId)||db.profiles[0];}
@@ -265,7 +292,7 @@ function playClick(kind = "normal") {
 }
 
 function triggerVibrate(ms = 18) {
-  if (!db.vibrate || !navigator.vibrate || activeProfile().counterPrefs.vibration==="off") return;
+  if (!navigator.vibrate || activeProfile().counterPrefs.vibration==="off") return;
   if(activeProfile().counterPrefs.vibration==="strong" && typeof ms==="number")ms=Math.max(60,ms);
   try { navigator.vibrate(ms); } catch {}
 }
@@ -317,9 +344,8 @@ function applyUiLanguage() {
     const el=document.getElementById(id);el.querySelector(".counter-action-text").textContent=label;el.title=label;el.setAttribute("aria-label",label);
   }
   const redo=document.getElementById("btnRedo");redo.title=db.lang==="en"?"Redo":"تکرار";redo.setAttribute("aria-label",redo.title);
-  document.getElementById("btnLayout").textContent = db.layout === "grouped" ? tx.layoutGrouped : tx.layoutGrid;
+  document.getElementById("btnLayout").textContent = activeProfile().counterPrefs.layout === "grouped" ? tx.layoutGrouped : tx.layoutGrid;
   document.getElementById("btnSound").textContent = db.sound ? tx.soundOn : tx.soundOff;
-  document.getElementById("btnVibrate").textContent = db.vibrate ? tx.vibOn : tx.vibOff;
   document.getElementById("morphSearch").placeholder = tx.searchPlaceholder;
   document.getElementById("pltEstLabel").textContent = tx.pltEst;
   document.querySelectorAll(".plt-btn").forEach(b => {
@@ -361,7 +387,7 @@ function renderCellCardGrid(c, idx, tot) {
   el.className = `cell-card ${session.lastId === c.id ? "last-hit" : ""}`;
   el.innerHTML = `
     <div class="cell-top">
-      <span class="code ${c.imm ? "imm" : ""}">${c.code}${idx < 9 ? ` [${idx + 1}]` : ""}</span>
+      <span class="code ${c.imm ? "imm" : ""}">${c.code}${idx >= 0 && idx < 9 ? ` [${idx + 1}]` : ""}</span>
       <span class="cnt num">${cnt}</span>
     </div>
     <div class="cell-name">
@@ -372,12 +398,13 @@ function renderCellCardGrid(c, idx, tot) {
       <span class="sub num">${pct || (c.nrbc ? "/100 WBC" : "0.0%")}</span>
       <button type="button" class="btn-minus" title="-1">−</button>
     </div>`;
-  if(arrangingCells){
+  if(arrangingCells&&!c.detail){
     el.querySelector(".btn-minus").hidden=true;
     const row=document.createElement("div");row.className="layout-arrange";
-    for(const [step,label] of [[-1,"←"],[1,"→"]]){const btn=document.createElement("button");btn.textContent=label;btn.disabled=idx+step<0||idx+step>=WBC.length;btn.onclick=()=>{const o=activeProfile().counterPrefs.order;[o[idx],o[idx+step]]=[o[idx+step],o[idx]];saveDb();renderCounter();};row.append(btn);}el.append(row);
+    for(const [step,label] of [[-1,"←"],[1,"→"]]){const btn=document.createElement("button");btn.textContent=label;const primary=orderedWbc();btn.disabled=idx+step<0||idx+step>=primary.length;btn.onclick=()=>{const o=activeProfile().counterPrefs.order,a=o.indexOf(c.id),b=o.indexOf(primary[idx+step].id);[o[a],o[b]]=[o[b],o[a]];saveDb();renderCounter();};row.append(btn);}el.append(row);
     return el;
   }
+  el.dataset.cellId=c.id;
   el.onclick = () => incrementCell(c);
   el.querySelector(".btn-minus").onclick = (e) => { e.stopPropagation(); decrementCell(c.id); };
   return el;
@@ -420,11 +447,11 @@ function renderCounter() {
   if (blastPct > 0) alerts.push(`Priority review: blasts ${blastPct.toFixed(1)}%; verify morphology and follow laboratory escalation SOP.`);
   if (tot > 0 && nrbc > 0) alerts.push(`Review: NRBC ${nrbc}; verify whether analyzer WBC already excludes NRBC.`);
   if (session.grades.schisto) alerts.push("Review: schistocytes present; quantify using validated ICSH method. Grade alone is not a percentage.");
-  const fa=db.lang!=="en", c=session.counts;
+  const fa=db.lang!=="en", c=reportingCounts(session.counts);
   if ((c.promyelo||0)+(c.myelo||0)+(c.metamyelo||0)>0) alerts.push(fa?"شیفت به چپ: پیش‌سازهای گرانولوسیتی دیده شدند؛ مورفولوژی و CBC بررسی شود.":"Left shift: immature granulocytes present; review morphology and CBC.");
   if(c.band>0) alerts.push(fa?"نوتروفیل باند مشاهده شد؛ افزایش آن را با محدوده مرجع آزمایشگاه بررسی کنید.":"Bands present; assess increase against local reference limits.");
   if(c.atyp_lym>0) alerts.push(fa?"لنفوسیت آتیپیک: افتراق واکنشی از غیرطبیعی با بررسی مورفولوژی.":"Atypical lymphocytes: review reactive versus abnormal morphology.");
-  if(c.abn_lym>0||c.plasma>0) alerts.push(fa?"جمعیت لنفوئیدی غیرمعمول؛ بررسی تخصصی طبق دستورالعمل آزمایشگاه.":"Unusual lymphoid population; specialist review per laboratory SOP.");
+  if(c.abn_lym>0||c.plasma>0||c.lym_pro>0) alerts.push(fa?"جمعیت لنفوئیدی غیرمعمول؛ بررسی تخصصی طبق دستورالعمل آزمایشگاه.":"Unusual lymphoid population; specialist review per laboratory SOP.");
   if(tot>0&&tot<session.target) alerts.push(fa?"شمارش دیفرانسیل هنوز کامل نشده است.":"Differential count incomplete.");
   const alertToggle=document.getElementById("alertToggle"), alertList=document.getElementById("clsiAlerts");
   const priority=blastPct>0;
@@ -440,7 +467,7 @@ function renderCounter() {
   const container = document.getElementById("cellContainer");
   container.innerHTML = "";
 
-  if (db.layout === "grouped" && !arrangingCells) {
+  if (activeProfile().counterPrefs.layout === "grouped" && !arrangingCells) {
     ["white", "abnormal", "red"].forEach(groupKey => {
       const cells = orderedWbc().filter(c => c.group === groupKey);
       const wrap = document.createElement("div");
@@ -491,6 +518,15 @@ function renderCounter() {
     orderedWbc().forEach((c, idx) => grid.appendChild(renderCellCardGrid(c, idx, tot)));
     container.appendChild(grid);
   }
+  if(!arrangingCells){
+    const wrap=document.createElement("details");wrap.className="lymphoid-counter acc-group";wrap.open=lymphoidOpen;
+    const hdr=document.createElement("summary");const total=LYMPHOID_DETAILS.reduce((n,c)=>n+(session.counts[c.id]||0),0);
+    hdr.innerHTML='<span>'+(fa?"زیرگروه‌های لنفوئیدی و پلاسماسل":"Lymphoid & plasma cell detail")+'</span><span class="num">'+total+'</span>';
+    hdr.onclick=e=>{e.preventDefault();lymphoidOpen=!wrap.open;wrap.open=lymphoidOpen;};wrap.append(hdr);
+    const note=document.createElement("p");note.className="sub";note.textContent=fa?"هر سلول فقط یک بار؛ کارت اصلی را دوباره نزنید. در گزارش زیرگروه‌ها به رده اصلی تجمیع می‌شوند. ظاهر سلول تشخیص بیماری نیست.":"Count each cell once; do not tap its parent card again. Subtypes roll up into parent categories in the report. Morphology is not a disease diagnosis.";wrap.append(note);
+    const grid=document.createElement("div");grid.className="grid-cells";const columns=activeProfile().counterPrefs.columns;if(columns!=="auto"){grid.dataset.columns=columns;grid.style.setProperty("--counter-cols",columns);}
+    LYMPHOID_DETAILS.forEach(c=>grid.append(renderCellCardGrid(c,-1,tot)));wrap.append(grid);container.append(wrap);
+  }
 }
 
 const morphOpen = new Set();
@@ -521,7 +557,7 @@ function renderMorph() {
   MORPH.forEach(([catEn, catFa, gradeable, items]) => {
     const filtered = items.filter(([, en, fa]) => !q || en.toLowerCase().includes(q) || fa.includes(q));
     if (!filtered.length) return;
-    const key=groupOf(catEn), nested=key==="RBC";
+    const key=groupOf(catEn), nested=key==="RBC"||catEn.startsWith("WBC Lymphoid");
     const card=document.createElement(nested?"details":"div");card.className="morph-category";
     if(nested){card.open=!!q||morphSubOpen.has(catEn);const head=document.createElement("summary");head.textContent=catEn+(db.lang==="en"?"":" — "+catFa);card.append(head);head.onclick=e=>{if(q)return;e.preventDefault();card.open=!card.open;if(card.open)morphSubOpen.add(catEn);else morphSubOpen.delete(catEn);};}
     if(key==="PLT"){const estimate=document.getElementById("pltEstimateControls");if(estimate)card.append(estimate);}
@@ -556,6 +592,7 @@ function buildReportText(rec = session) {
   const p = activeProfile();
   const manualLines=CounterCore.report(rec.manual||CounterCore.clean());
   if(manualLines.length && !tot && !nrbc && !Object.keys(rec.grades).length && rec.plt==="Adequate")return ["MANUAL HEMATOLOGY COUNT WORKSHEET — review before release", "Operator: "+p.name,rec.header.sampleId?"Sample ID: "+rec.header.sampleId:"",rec.header.patientName?"Patient: "+rec.header.patientName:"",...manualLines,"Generated by HemoCount Version 2.3.0-beta.5 • Oligosoft"].filter(Boolean).join("\n");
+  const reportCounts=reportingCounts(rec.counts);
   const lines = [
     "PERIPHERAL BLOOD SMEAR REPORT (CLSI H20-A2)",
     "-----------------------------------------",
@@ -568,13 +605,15 @@ function buildReportText(rec = session) {
     nrbc > 0 && Number.isFinite(raw) ? "Correction assumes analyzer count includes NRBC; verify instrument and laboratory SOP." : null,
     (nrbc > 0 && Number.isFinite(raw) && raw >= 0 && tot > 0) ? `Corrected WBC: ${((raw * tot) / (tot + nrbc)).toFixed(2)} x10³/µL` : null,
     "", "[WBC DIFFERENTIAL]",
-    ...WBC.filter(c => !c.nrbc && (rec.counts[c.id] || 0) > 0).map(c => {
-      const cnt = rec.counts[c.id];
+    ...WBC.filter(c => !c.nrbc && (reportCounts[c.id] || 0) > 0).map(c => {
+      const cnt = reportCounts[c.id];
       return `- ${c.en}: ${cnt} (${tot ? ((cnt * 100) / tot).toFixed(1) : "0.0"}%)`;
     }),
     "", "[PLATELET ESTIMATE]", `- Estimate: ${rec.plt}`
   ].filter(Boolean);
 
+  const detail=LYMPHOID_DETAILS.filter(c=>c.parent&&rec.counts[c.id]>0);
+  if(detail.length)lines.push("", "[LYMPHOID MORPHOLOGIC SUBTYPES — INCLUDED ABOVE, NOT ADDITIONAL WBC]", ...detail.map(c=>"- "+c.en+": "+rec.counts[c.id]+" (included in "+WBC.find(p=>p.id===c.parent).en+")"));
   MORPH.forEach(([catEn, , , items]) => {
     const active = items.filter(([id]) => rec.grades[id]);
     if (active.length) {
@@ -689,8 +728,7 @@ document.querySelectorAll(".tabs button").forEach(b => {
 });
 
 document.getElementById("profileSelect").onchange = e => { switchProfile(e.target.value); };
-document.getElementById("btnLayout").onclick = () => { db.layout = db.layout === "grid" ? "grouped" : "grid"; saveDb(); renderAll(); };
-document.getElementById("btnVibrate").onclick = () => { db.vibrate = !db.vibrate; if (db.vibrate) triggerVibrate(25); saveDb(); renderAll(); };
+document.getElementById("btnLayout").onclick = () => { const p=activeProfile().counterPrefs;p.layout=p.layout==="grid"?"grouped":"grid"; saveDb(); renderAll(); };
 document.getElementById("btnSound").onclick = () => { db.sound = !db.sound; saveDb(); renderAll(); };
 document.getElementById("btnLang").onclick = () => { db.lang = db.lang === "both" ? "en" : "both"; saveDb(); renderAll(); };
 document.getElementById("btnTheme").onclick = () => {
@@ -718,7 +756,7 @@ document.getElementById("btnSaveCase").onclick = () => {
   const p = activeProfile();
   const id = uuid();
   const rec = {
-    id, updatedAt: Date.now(), ...(account && db.cloudConsent && !CounterCore.hasData(session.manual) && [100,200,500].includes(session.target) ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history], manual:CounterCore.clean(session.manual),redo:[...session.redo],
+    id, updatedAt: Date.now(), ...(account && db.cloudConsent && !CounterCore.hasData(session.manual) && !LYMPHOID_DETAILS.some(c=>session.counts[c.id]>0) && [100,200,500].includes(session.target) ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history], manual:CounterCore.clean(session.manual),redo:[...session.redo],
     counts: { ...session.counts }, grades: { ...session.grades },
     plt: session.plt, header: { ...session.header }
   };
