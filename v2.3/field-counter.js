@@ -113,6 +113,7 @@ function render(){const k=session.manual.mode;mode.value=k;diff.hidden=k!=="diff
 }
 function updateFocusButton(){
  const b=$("counterFocusToggle"),on=document.body.classList.contains("counter-focus");b.setAttribute("aria-pressed",String(on));b.title=on?tr("Exit counting focus","خروج از حالت تمرکز"):tr("Counting focus","حالت تمرکز شمارش");b.setAttribute("aria-label",b.title);
+ b.querySelector("path").setAttribute("d",on?"M17 3l-6 6M11 4v5h5M3 17l6-6M4 11h5v5":"M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6");
 }
 function setCounterFocus(on){
  document.body.classList.toggle("counter-focus",!!on);updateFocusButton();

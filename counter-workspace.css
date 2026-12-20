@@ -96,3 +96,9 @@ body.counter-focus #counter.active .counter-toolbar{position:sticky;top:var(--he
  #counter .counter-toolbar:has(#counterFocusToggle[hidden]){grid-template-columns:minmax(0,1fr) 34px 34px}
  #counterDifferential .counter-status-controls button{height:32px;min-width:32px}
 }
+/* iOS standalone translucent status bar uses light system glyphs. Keep its
+   reserved safe strip dark even when the application panel uses light theme. */
+@media(display-mode:standalone){
+ body::before{content:"";position:fixed;inset:0 0 auto;height:var(--hemo-safe-top);background:#0f172a;pointer-events:none;z-index:40}
+}
+#counterDifferential #cellContainer :is(.cell-actions,.grouped-foot){flex-wrap:wrap}
