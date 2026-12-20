@@ -18,3 +18,20 @@
 .manual-progress{height:5px;width:100%;accent-color:var(--accent)}.neub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-width:270px;margin:8px auto}.neub-grid.five{grid-template-columns:repeat(5,minmax(0,1fr));max-width:300px}.neub-grid button{aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;background:var(--surface);border-radius:4px}.neub-grid button.selected{background:var(--surface-2);border:1px solid var(--accent)}.neub-grid button.current{box-shadow:inset 0 0 0 2px var(--accent)}.neub-grid button small{font-size:10px;color:var(--muted)}.neub-grid button strong{font-size:16px}.neub-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}.manual-tally-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.manual-tally-grid button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:48px;text-align:left}.manual-tally-grid button strong{font-size:19px}.manual-tally-grid button small{display:block;font-size:11px;color:var(--muted)}.neub-head .counter-actions{flex:1;flex-wrap:nowrap}.neub-head button{white-space:nowrap}.neub-head #neubSelect{white-space:normal;max-width:43%}
 #counterLayoutEdit{margin-bottom:8px}#counterLayoutEdit button{min-height:34px}#cellContainer .layout-arrange{display:flex;gap:4px;margin-top:4px}#cellContainer .layout-arrange button{flex:1;min-height:30px}#cellContainer .grid-cells[data-columns]{grid-template-columns:repeat(var(--counter-cols),minmax(0,1fr))}.atlas-links{display:grid;gap:6px}.atlas-links a{display:block;padding:8px;border-radius:7px;background:var(--surface-2);color:var(--accent);font-size:13px}
 @media(prefers-reduced-motion:reduce){.counter-expand,#counterModeToggle .chevron{transition:none}}
+
+/* Differential controls: aligned chart action, one compact severity/count disclosure. */
+.counter-status-controls{gap:4px;flex-wrap:nowrap;align-items:center}
+.counter-status-controls button{height:32px;min-width:32px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.counter-status-controls #visualDiff{padding:0 7px}
+#counterDifferential .last-bar{flex-wrap:nowrap;gap:6px}
+#counterDifferential #lastHitLabel{flex:1;min-width:0;overflow-wrap:anywhere}
+.counter-last-actions{display:flex;align-items:center;gap:4px;flex:none}
+.counter-alert-toggle{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-width:44px;padding:0 5px;color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--border));font-size:11px;font-weight:650;white-space:nowrap}
+.counter-alert-toggle[data-priority="high"]{color:var(--danger);border-color:var(--danger)}
+.counter-alert-toggle #alertCount{min-width:15px;height:15px;padding:0 3px;border-radius:5px;background:color-mix(in srgb,currentColor 13%,transparent);display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.counter-alert-chevron{font-size:13px;transition:transform .18s}
+.counter-alert-toggle[aria-expanded="true"] .counter-alert-chevron{transform:rotate(180deg)}
+.counter-alert-list{display:grid;gap:5px;max-height:180px;overflow:auto;margin-top:7px}
+.counter-alert-list .alert-chip{border-radius:8px;line-height:1.4;font-size:12px;overflow-wrap:anywhere}
+.counter-alert-list .alert-priority{color:var(--danger);border-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+@media(prefers-reduced-motion:reduce){.counter-alert-chevron{transition:none}}
