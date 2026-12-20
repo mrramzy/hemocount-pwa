@@ -19,3 +19,13 @@ Issue #5, base: cbde2afdeac5dfa0d06d22bd1ecd122c1fa06687.
 
 ## QA
 Run `node counter-core.test.js`; syntax-check JavaScript. Browser workflow test uses Playwright + Edge, only synthetic counts, no live patient information.
+
+Validated on 2026-12-20 in headless Microsoft Edge on the authorized Windows test machine (390 px and 320 px viewport; dark and light):
+- numerical regression (estimates, chamber geometry, retic absolute count, classified M:E and invalid input normalization)
+- WBC count/undo/redo, custom target, profile layout rearrangement
+- platelet ten-field tally, clump result suppression, reload and keyboard isolation
+- interactive dual-chamber WBC, retic, marrow M:E, CSF specimen-type tally and custom labels
+- atlas search, report/record save, clean new-sample workflow (saved record retained), service worker asset cache and offline reload
+- no page errors or horizontal overflow on tested sizes
+
+Remaining: physical phone audio/vibration and usability testing; laboratory calibration and method validation; real clinical use and live cloud sync not tested (manual data local by design); full image licensing/embedded offline atlas.
