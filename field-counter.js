@@ -15,14 +15,14 @@ const field=(id,label,value,min,max,step="any")=>'<label>'+label+'<input id="'+i
 const action=(id,label,cls="")=>'<button type="button" id="'+id+'" class="'+cls+'">'+label+'</button>';
 const metrics=(a)=>'<div class="manual-metrics">'+a.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join("")+'</div>';
 const title=t=>'<div class="manual-title"><span>'+t+'</span>'+action("manualReset",tr("Reset","صفر کردن"))+'</div>';
-const reset=fn=>btn("manualReset",()=>{if(confirm(tr("Clear this counter only?","فقط این شمارنده پاک شود؟"))){fn();changed();}});
+const reset=fn=>btn("manualReset",()=>{if(confirm(tr("Clear this counter only?","فقط این شمارنده پاک شود؟"))){stopCountVoice();fn();changed();}});
 const progress=(n,d)=>'<progress class="manual-progress" max="'+d+'" value="'+Math.min(n,d)+'"></progress>';
 const note=(x)=>'<p class="manual-note">'+x+'</p>';
 const check=(id,label,value)=>'<label class="manual-check"><input type="checkbox" id="'+id+'" '+(value?'checked':'')+'> '+label+'</label>';
 const openSettings=()=>card.querySelector("details.manual-settings")?.open;
 let lastMode="",lastManual=null,lastLang="",side=0,square=0,selecting=false;
 function changed(){persistDraft();renderReport();render();}
-function sound(n,goal){playClick(n===goal?"done":"normal");triggerVibrate(n===goal?[40,40,80]:18);announceCount(n,goal);}
+function sound(n,goal,scope=session.manual.mode){playClick(n===goal?"done":"normal");triggerVibrate(n===goal?[40,40,80]:18);announceCount(n,goal,scope);}
 function renderPlate(){
  const p=session.manual.plt,a=C.plate(p),open=openSettings();
  card.innerHTML=title(tr("Platelet estimate · oil immersion","برآورد پلاکت · عدسی روغنی"))+
@@ -38,12 +38,12 @@ function renderPlate(){
  note(tr("Use consecutive representative monolayer fields, 100× oil, and check feather edge for clumps. Nominal diameter: ","میدان‌های متوالی ناحیه مناسب اسمیر با عدسی روغنی ۱۰۰×؛ تجمع در لبه اسمیر بررسی شود. قطر اسمی: ")+(p.fn/p.objective).toFixed(3)+" mm. "+tr("FN does not determine calibration; changing optics requires revalidation.","شماره میدان به‌تنهایی ضریب را تعیین نمی‌کند؛ تغییر اپتیک نیازمند اعتبارسنجی مجدد است."))+
  '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9506600/" target="_blank" rel="noopener">Platelet estimation study</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/11246942/" target="_blank" rel="noopener">ICSH/ISLH reference method (flow cytometry)</a></details>';
  const readCurrent=()=>{const v=Number($("pltCurrent").value);return $("pltCurrent").value!==""&&C.integer(v)?v:null;};
- $("pltCurrent").oninput=()=>{const n=readCurrent();if(n!==null){p.current=n;persistDraft();renderReport();$("pltUndo").disabled=!p.fields.length||p.current!==0;}};
+ $("pltCurrent").oninput=()=>{const n=readCurrent();if(n!==null){stopCountVoice();p.current=n;persistDraft();renderReport();$("pltUndo").disabled=!p.fields.length||p.current!==0;}};
  btn("pltPlus",()=>{const n=readCurrent();if(n!==null&&n<99999){p.current=n+1;sound(p.current,0);changed();}});
- btn("pltMinus",()=>{const n=readCurrent();if(n!==null&&n>0){p.current=n-1;changed();}});
- btn("pltNext",()=>{const n=readCurrent();if(n===null||p.fields.length>=200)return;p.fields.push(n);p.current=0;playClick(p.fields.length===p.goal?"done":"normal");triggerVibrate([25,30,35]);changed();});
+ btn("pltMinus",()=>{const n=readCurrent();if(n!==null&&n>0){stopCountVoice();p.current=n-1;changed();}});
+ btn("pltNext",()=>{const n=readCurrent();if(n===null||p.fields.length>=200)return;stopCountVoice();p.fields.push(n);p.current=0;playClick(p.fields.length===p.goal?"done":"normal");triggerVibrate([25,30,35]);changed();});
  $("pltUndo").disabled=!p.fields.length||p.current!==0;
- btn("pltUndo",()=>{if(!p.current&&p.fields.length){p.current=p.fields.pop();changed();}});
+ btn("pltUndo",()=>{if(!p.current&&p.fields.length){stopCountVoice();p.current=p.fields.pop();changed();}});
  on("pltClumps",()=>{p.clumps=$("pltClumps").checked;changed();});on("pltValid",()=>{p.validated=$("pltValid").checked;changed();});
  num("pltGoal",1,200,n=>p.goal=n);for(const [id,k,min,max] of [["pltFactor","factor",1,1000000],["pltFN","fn",1,40],["pltObj","objective",1,200]])num(id,min,max,n=>{if(p[k]!==n)p.validated=false;p[k]=n;});
  reset(()=>{p.fields=[];p.current=0;p.clumps=false;});
@@ -65,16 +65,16 @@ function renderNeub(){
  field("neubDil",tr("Dilution factor","ضریب رقت"),n.dilution,1,100000)+field("neubDepth",tr("Depth (mm)","عمق (mm)"),n.depth,.001,1)+
  '<label>'+tr("Chambers","محفظه‌ها")+'<select id="neubSides"><option value="1" '+(n.sides===1?"selected":"")+'>1</option><option value="2" '+(n.sides===2?"selected":"")+'>2</option></select></label>'+field("neubLimit",tr("Max difference % (SOP)","حد اختلاف % (SOP)"),n.limit,0,100)+'</div>'+
  note(tr("Presets are examples, not universal SOP values. Area per square: ","پیش‌فرض‌ها نمونه روش هستند، نه SOP جهانی. مساحت هر مربع: ")+(k==='r'?"0.04":"1")+" mm². "+tr("Count top/left boundaries, exclude bottom/right (or consistently use local SOP).","مرز بالا/چپ را بشمارید و پایین/راست را حذف کنید؛ مطابق SOP ثابت عمل کنید."))+'</details>';
- on("neubType",()=>{m.type=$("neubType").value;side=0;square=m[m.type].selected[0][0]??0;selecting=false;changed();});
- btn("neubA",()=>{side=0;square=n.selected[0][0]??0;render();});if($("neubB"))btn("neubB",()=>{side=1;square=n.selected[1][0]??0;render();});
+ on("neubType",()=>{stopCountVoice();m.type=$("neubType").value;side=0;square=m[m.type].selected[0][0]??0;selecting=false;changed();});
+ btn("neubA",()=>{stopCountVoice();side=0;square=n.selected[0][0]??0;render();});if($("neubB"))btn("neubB",()=>{stopCountVoice();side=1;square=n.selected[1][0]??0;render();});
  btn("neubSelect",()=>{selecting=!selecting;render();});
- card.querySelectorAll("[data-square]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.square);if(selecting){const j=ids.indexOf(i);if(j>=0)ids.splice(j,1);else ids.push(i);ids.sort((a,b)=>a-b);changed();}else{square=i;render();}});
+ card.querySelectorAll("[data-square]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.square);stopCountVoice();if(selecting){const j=ids.indexOf(i);if(j>=0)ids.splice(j,1);else ids.push(i);ids.sort((a,b)=>a-b);changed();}else{square=i;render();}});
  const read=()=>{const el=$("neubCount"),x=el.value===""?null:Number(el.value);return x===null||C.integer(x)?x:undefined;};
  const set=v=>{if(!ids.includes(square)||!C.integer(v))return;n.data[side][square]=v;changed();};
- btn("neubPlus",()=>{const v=read();if(v!==undefined){set((v??0)+1);sound((v??0)+1,0);}});
- btn("neubMinus",()=>{const v=read();if(v>0)set(v-1);});
- $("neubCount").oninput=()=>{const x=read();if(ids.includes(square)&&x!==undefined){n.data[side][square]=x;persistDraft();renderReport();}};
- btn("neubNext",()=>{if(!ids.includes(square))return;const v=read();if(v===undefined)return;n.data[side][square]=v??0;const next=ids.find(i=>i>square&&n.data[side][i]===null)??ids.find(i=>n.data[side][i]===null);if(next!==undefined)square=next;else if(side===0&&n.sides===2&&n.selected[1].some(i=>n.data[1][i]===null)){side=1;square=n.selected[1].find(i=>n.data[1][i]===null);}changed();});
+ btn("neubPlus",()=>{const v=read();if(v!==undefined&&(v??0)<99999&&ids.includes(square)){set((v??0)+1);sound((v??0)+1,0);}});
+ btn("neubMinus",()=>{const v=read();if(v>0){stopCountVoice();set(v-1);}});
+ $("neubCount").oninput=()=>{const x=read();if(ids.includes(square)&&x!==undefined){stopCountVoice();n.data[side][square]=x;persistDraft();renderReport();}};
+ btn("neubNext",()=>{if(!ids.includes(square))return;const v=read();if(v===undefined)return;stopCountVoice();n.data[side][square]=v??0;const next=ids.find(i=>i>square&&n.data[side][i]===null)??ids.find(i=>n.data[side][i]===null);if(next!==undefined)square=next;else if(side===0&&n.sides===2&&n.selected[1].some(i=>n.data[1][i]===null)){side=1;square=n.selected[1].find(i=>n.data[1][i]===null);}changed();});
  $("neubPlus").disabled=$("neubMinus").disabled=$("neubNext").disabled=!ids.includes(square);
  num("neubDil",1,100000,x=>n.dilution=x);num("neubDepth",.001,1,x=>n.depth=x);on("neubSides",()=>{n.sides=Number($("neubSides").value);side=0;changed();});
  on("neubLimit",()=>{const el=$("neubLimit");if(el.value==="")n.limit=null;else if(el.checkValidity())n.limit=Number(el.value);changed();});
@@ -83,7 +83,7 @@ function renderNeub(){
 function reticMethod(t){
  return '<div class="retic-method"><label>'+tr("Counting method","روش شمارش")+'<select id="reticMethod" '+(C.reticHasData(t)?"disabled":"")+'><option value="field" '+(t.method==="field"?"selected":"")+'>'+tr("Field by field","میدان به میدان")+'</option><option value="direct" '+(t.method==="direct"?"selected":"")+'>'+tr("Cell by cell","سلول به سلول")+'</option></select></label></div>';
 }
-function bindReticMethod(t){on("reticMethod",()=>{if(!C.reticHasData(t)){t.method=$("reticMethod").value;changed();}});}
+function bindReticMethod(t){on("reticMethod",()=>{if(!C.reticHasData(t)){stopCountVoice();t.method=$("reticMethod").value;changed();}});}
 function reticSettings(t,open){
  return '<details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Reticulocyte settings","تنظیم رتیکولوسیت")+'</summary><div>'+field("reticGoal",tr("RBC target (incl. retics)","هدف کل RBC شامل رتیک"),t.goal,1,99999,1)+field("reticCBC","CBC RBC (×10⁶/µL)",t.rbc,0,30)+'</div>'+note(tr("Use validated supravital staining and representative fields. Target is editable per local SOP. Reticulocytes are included in the total RBC denominator.","رنگ‌آمیزی حیاتی معتبر و میدان‌های مناسب استفاده شود. هدف مطابق SOP محلی قابل تغییر است. رتیک‌ها جزئی از مخرج کل RBC هستند."))+'<a href="https://www.sysmex.es/fileadmin/media/f100/Academy/Documents/SEED/Sysmex_SEED_The_importance_of_reticulocyte_detection.pdf" target="_blank" rel="noopener">'+tr("Manual reticulocyte method — reference","مرجع روش دستی رتیک")+'</a></details>';
 }
@@ -107,12 +107,12 @@ function renderReticField(){
  const read=(id,min)=>{const e=$(id),n=Number(e.value);return e.value!==""&&C.integer(n)&&n>=min?n:null;};
  function valid(){const total=read("reticFieldTotal",1),n=read("reticCurrent",0);$("reticNext").disabled=total===null||n===null||n>total||t.fields.length>=500;$("reticUndoField").disabled=!t.fields.length||t.current!==0||t.fieldTotal!==null;$("reticMethod").disabled=C.reticHasData(t);}
  function capture(){const total=read("reticFieldTotal",1),n=read("reticCurrent",0);if(t.estimated){if(total!==null)t.typical=total;}else t.fieldTotal=total;if(n!==null)t.current=n;persistDraft();renderReport();valid();}
- $("reticFieldTotal").oninput=capture;$("reticCurrent").oninput=capture;
+ $("reticFieldTotal").oninput=$("reticCurrent").oninput=()=>{stopCountVoice();capture();};
  on("reticEstimated",()=>{t.estimated=$("reticEstimated").checked;t.fieldTotal=null;changed();});
- btn("reticPlus",()=>{const n=read("reticCurrent",0);if(n===null||n>=99999)return;const total=read("reticFieldTotal",1);if(total!==null&&n>=total)return;t.current=n+1;sound(t.current,0);changed();});
- btn("reticMinus",()=>{const n=read("reticCurrent",0);if(n>0){t.current=n-1;changed();}});
- btn("reticNext",()=>{capture();if(!$("reticNext").disabled&&C.recordReticField(t)){sound(C.retic(t).total,t.goal);changed();}});
- btn("reticUndoField",()=>{if(C.undoReticField(t))changed();});
+ btn("reticPlus",()=>{const n=read("reticCurrent",0);if(n===null||n>=99999)return;const total=read("reticFieldTotal",1);if(total!==null&&n>=total)return;t.current=n+1;sound(t.current,0,"retic-field");changed();});
+ btn("reticMinus",()=>{const n=read("reticCurrent",0);if(n>0){stopCountVoice();t.current=n-1;changed();}});
+ btn("reticNext",()=>{capture();if(!$("reticNext").disabled&&C.recordReticField(t)){stopCountVoice();sound(C.retic(t).total,t.goal,"retic-total");changed();}});
+ btn("reticUndoField",()=>{if(C.undoReticField(t)){stopCountVoice();changed();}});
  valid();reset(()=>resetRetic(t));
 }
 function renderTally(key){
@@ -127,18 +127,18 @@ function renderTally(key){
  key==="marrow"?'<div class="manual-result"><small>'+tr("M:E ratio","نسبت میلوئید به اریتروئید")+'</small><strong>'+C.fmt(C.marrowRatio(t))+'</strong>'+note(C.marrowRatio(t)===null?tr("Requires classified lineage and erythroblasts; unclassified cells prevent calculation.","نیازمند تعیین رده و وجود اریتروبلاست؛ سلول نامشخص مانع محاسبه است."):tr("Includes granulocytes, monocytes and their precursors; review lineage and SOP.","شامل گرانولوسیت‌ها، مونوسیت‌ها و پیش‌سازهایشان؛ رده و SOP بررسی شود."))+'</div><details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Counting target & method","هدف شمارش و روش")+'</summary><div>'+field("tallyGoal",tr("Cell target","هدف سلول"),t.goal,1,99999,1)+'</div>'+note(tr("ICSH recommends at least 500 cells across at least two smears when precise abnormal cell quantitation is required; adjust per SOP. Exclude non-hematopoietic cells and megakaryocytes from NDC.","ICSH برای تعیین دقیق درصد سلول غیرطبیعی حداقل ۵۰۰ سلول در حداقل دو اسمیر را توصیه می‌کند؛ طبق SOP تنظیم کنید. سلول غیرخون‌ساز و مگاکاریوسیت در NDC وارد نشوند."))+'<a href="https://doi.org/10.1111/j.1751-553X.2008.01100.x" target="_blank" rel="noopener">ICSH bone marrow guideline</a></details>':
  key==="fluid"?'<details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Specimen & count target","نوع نمونه و هدف شمارش")+'</summary><div><label>'+tr("Specimen","نوع نمونه")+'<select id="fluidSpecimen">'+C.specimens.map(x=>'<option '+(x===t.specimen?"selected":"")+'>'+x+'</option>').join("")+'</select></label>'+field("tallyGoal",tr("Cell target (local SOP)","هدف سلولی (SOP)"),t.goal,1,99999,1)+'</div>'+note(tr("Differential only. Total concentration is counted separately with the validated method.","فقط افتراق سلولی؛ غلظت کل جداگانه با روش معتبر تعیین می‌شود."))+'</details>':
  '<details class="manual-settings" '+(open?"open":"")+'><summary>'+tr("Edit cell labels","ویرایش نام گروه‌ها")+'</summary><label>'+tr("One label per line (max 24) · clears tally when changed","هر سطر یک گروه، حداکثر ۲۴؛ تغییر نام‌ها شمارش را پاک می‌کند.")+'<textarea id="customLabels" rows="4" style="width:100%">'+escapeHtml(t.labels.join("\n"))+'</textarea></label><div>'+field("tallyGoal",tr("Count target","هدف شمارش"),t.goal,1,99999,1)+'</div>'+action("customApply",tr("Apply labels","اعمال نام‌ها"))+'</details>');
- card.querySelectorAll("[data-tally]").forEach(b=>b.onclick=()=>{C.hit(t,Number(b.dataset.tally));sound(C.sum(t.counts),t.goal);changed();});
+ card.querySelectorAll("[data-tally]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.tally),before=t.counts[i];C.hit(t,i);if(t.counts[i]!==before){sound(C.sum(t.counts),t.goal,r?"retic-direct":key);changed();}});
  $("tallyUndo").disabled=!t.hits.length;$("tallyRedo").disabled=!t.redo.length;
- btn("tallyUndo",()=>{C.undo(t);changed();});btn("tallyRedo",()=>{C.redo(t);changed();});
+ btn("tallyUndo",()=>{stopCountVoice();C.undo(t);changed();});btn("tallyRedo",()=>{stopCountVoice();C.redo(t);changed();});
  if(r){bindReticMethod(t);bindReticSettings(t);}
  if(!r&&$("tallyGoal"))num("tallyGoal",1,99999,v=>t.goal=v);
  if(key==="fluid")on("fluidSpecimen",()=>{t.specimen=$("fluidSpecimen").value;changed();});
- if(key==="custom")btn("customApply",()=>{const l=$("customLabels").value.split("\n").map(x=>x.trim().slice(0,48)).filter(Boolean).slice(0,24);if(!l.length)return;if(total&&!confirm(tr("Clear current tally and change labels?","شمارش پاک و نام‌ها تغییر کنند؟")))return;m.custom={labels:l,counts:l.map(()=>0),hits:[],redo:[],goal:t.goal};activeProfile().counterPrefs.customLabels=l.slice();changed();});
+ if(key==="custom")btn("customApply",()=>{const l=$("customLabels").value.split("\n").map(x=>x.trim().slice(0,48)).filter(Boolean).slice(0,24);if(!l.length)return;if(total&&!confirm(tr("Clear current tally and change labels?","شمارش پاک و نام‌ها تغییر کنند؟")))return;stopCountVoice();m.custom={labels:l,counts:l.map(()=>0),hits:[],redo:[],goal:t.goal};activeProfile().counterPrefs.customLabels=l.slice();changed();});
  reset(()=>{if(r)resetRetic(t);else{t.counts=t.counts.map(()=>0);t.hits=[];t.redo=[];}});
 }
 function expand(panel,toggle,open){panel.classList.toggle("open",open);toggle.setAttribute("aria-expanded",String(open));panel.inert=!open;}
 const menu=$("counterModeMenu"),toggle=$("counterModeToggle"),prefs=$("counterPrefs"),prefBtn=$("counterPrefsToggle");
-function render(){const k=session.manual.mode;mode.value=k;diff.hidden=k!=="diff";host.hidden=k==="diff";advanced.hidden=k!=="plt";$("counterModeLabel").textContent=tr(...titles[k]);$("counterModeOptions").innerHTML=Object.entries(titles).map(([v,l])=>'<button type="button" role="option" aria-selected="'+(v===k)+'" data-mode="'+v+'">'+tr(...l)+'<span>'+(v===k?"✓":"")+'</span></button>').join("");$("counterModeOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{session.manual.mode=b.dataset.mode;arrangingCells=false;$("counterLayoutEdit").hidden=true;expand(menu,toggle,false);selecting=false;side=0;square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;changed();renderCounter();});
+function render(){const k=session.manual.mode;mode.value=k;diff.hidden=k!=="diff";host.hidden=k==="diff";advanced.hidden=k!=="plt";$("counterModeLabel").textContent=tr(...titles[k]);$("counterModeOptions").innerHTML=Object.entries(titles).map(([v,l])=>'<button type="button" role="option" aria-selected="'+(v===k)+'" data-mode="'+v+'">'+tr(...l)+'<span>'+(v===k?"✓":"")+'</span></button>').join("");$("counterModeOptions").querySelectorAll("button").forEach(b=>b.onclick=()=>{stopCountVoice();session.manual.mode=b.dataset.mode;arrangingCells=false;$("counterLayoutEdit").hidden=true;expand(menu,toggle,false);selecting=false;side=0;square=session.manual.neub[session.manual.neub.type].selected[0][0]??0;changed();renderCounter();});
  const p=activeProfile().counterPrefs;$("countDensity").value=String(validDensity(p.density));$("densityValue").textContent=validDensity(p.density)+"%";$("densitySetting").hidden=k!=="diff";$("columnsSetting").hidden=k!=="diff";$("counterFocusToggle").hidden=k!=="diff";if(k!=="diff")setCounterFocus(false);else updateFocusButton();$("countTarget").value=session.target;$("countVoice").value=String(p.voice);$("countVibration").value=p.vibration;$("countColumns").value=p.columns;$("targetSetting").hidden=k!=="diff";$("btnLayout").hidden=k!=="diff";$("countLayoutEdit").hidden=k!=="diff";$("countLayoutReset").hidden=k!=="diff";
  for(const [id,a,b] of [["targetSettingLabel","Differential target","هدف افتراق"],["voiceSettingLabel","Spoken count","اعلام صوتی تعداد"],["vibSettingLabel","Vibration","لرزش"],["columnsSettingLabel","Cell columns","تعداد ستون"],["densitySettingLabel","Cell size","اندازه کارت"],["countLayoutEdit","Arrange cells","چیدمان سلول‌ها"],["countLayoutReset","Reset layout","چیدمان پیش‌فرض"],["layoutEditInfo","Move cells; counting is paused.","سلول‌ها را جابه‌جا کنید؛ شمارش موقتاً متوقف است."],["layoutEditDone","Done","تمام"],["newSample","New sample · clear all","نمونه جدید · پاک کردن همه"]])$(id).textContent=tr(a,b);
  const options={countVoice:[["Off","خاموش"],["Every 10","هر ۱۰"],["Every 25","هر ۲۵"],["Every 50","هر ۵۰"]],countVibration:[["Normal","عادی"],["Strong","قوی"],["Off","خاموش"]]};for(const [id,labels] of Object.entries(options))[...$(id).options].forEach((o,i)=>o.textContent=tr(...labels[i]));
@@ -161,8 +161,8 @@ btn("counterModeToggle",()=>{expand(prefs,prefBtn,false);expand(menu,toggle,!men
 btn("counterPrefsToggle",()=>{expand(menu,toggle,false);expand(prefs,prefBtn,!prefs.classList.contains("open"));});
 document.addEventListener("click",e=>{if(!e.target.closest(".counter-dropdown"))expand(menu,toggle,false);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){expand(menu,toggle,false);expand(prefs,prefBtn,false);}});
-on("countTarget",()=>{const el=$("countTarget"),n=Number(el.value);if(C.integer(n)&&n>0){session.target=n;persistDraft();renderCounter();renderReport();}else el.value=session.target;});
-on("countVoice",()=>{activeProfile().counterPrefs.voice=Number($("countVoice").value);saveDb();});
+on("countTarget",()=>{const el=$("countTarget"),n=Number(el.value);if(C.integer(n)&&n>0){stopCountVoice();session.target=n;persistDraft();renderCounter();renderReport();}else el.value=session.target;});
+on("countVoice",()=>{stopCountVoice();activeProfile().counterPrefs.voice=Number($("countVoice").value);saveDb();});
 on("countVibration",()=>{activeProfile().counterPrefs.vibration=$("countVibration").value;saveDb();triggerVibrate(25);});
 on("countColumns",()=>{activeProfile().counterPrefs.columns=$("countColumns").value;saveDb();renderCounter();});
 btn("countLayoutEdit",()=>{arrangingCells=true;$("counterLayoutEdit").hidden=false;expand(prefs,prefBtn,false);renderCounter();});
