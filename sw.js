@@ -1,6 +1,6 @@
 /* Versioned, scoped app shell. Never intercept or cache patient/cloud data. */
-const BUILD = "3.0.0-beta.1-20261221a";
-const CACHE = "hemocount-v3.0-beta1-20261221a-" + self.registration.scope;
+const BUILD = "3.0.0-beta.1-20261221b";
+const CACHE = "hemocount-v3.0-beta1-20261221b-" + self.registration.scope;
 const SCOPE = new URL(self.registration.scope);
 const REQUIRED = ["index.html","boot.js","mobile-shell.js","count-voice.js","app.js","sre-patterns.js","sre-engine.js","sre-ui.js","sre.css","counter-core.js","counter-workspace.css","calculators.js","manual-count.js","field-counter.js","atlas-reference.js","visual-report.js","cloud.js","auth-config.js","auth.css","updates.js"];
 const OPTIONAL = ["manifest.json","assets/logo.png","assets/icon-192.png","assets/icon-512.png","assets/maskable-512.png","assets/apple-touch-icon.png","assets/favicon.png"];

@@ -30,7 +30,10 @@ window.HemoBoot=(()=>{
  // an incompletely initialized clinical workspace to accept input.
  const required=[...document.querySelectorAll("script[data-hemo-required]")];
  for(const s of required){s.addEventListener("load",()=>loaded.add(s),{once:true});s.addEventListener("error",error,{once:true});}
- window.addEventListener("error",e=>{if(!ready&&(e.target instanceof HTMLScriptElement||typeof e.filename==="string"&&e.filename.startsWith(location.origin)))error();},true);
+ // CDN analytics/injected optional scripts must never block the clinical workspace.
+ const requiredSources=new Set(required.map(s=>s.src));
+ if(document.currentScript?.src)requiredSources.add(document.currentScript.src);
+ window.addEventListener("error",e=>{if(!ready&&(required.includes(e.target)||requiredSources.has(e.filename)))error();},true);
  localizeBoot();
  const watchdog=setTimeout(trouble,7000);
  $("bootExport").hidden=false;

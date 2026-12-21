@@ -13,3 +13,6 @@ QA executed against the candidate on desktop Edge (mobile emulation; localhost r
 - PASS `qa-counter.cjs`, `qa-mobile-shell.cjs`, `qa-count-voice.cjs`, `qa-update.cjs`.
 - PASS `counter-core.test.js`, `count-voice.test.js`, `v3/tests/references.cjs`, `v3/tests/sre.cjs` (21 tests), `v3/tests/patterns.cjs` (14 tests).
 - An Edge process exited during the initial multi-context runner; restarting the browser before migration resolved the test-runner issue and the full startup suite passed (exit 0). Native physical mobile installation and timing remain outstanding.
+
+### Production CDN compatibility
+The first real-origin smoke test exposed Cloudflare Rocket Loader rewriting the deferred script tags and aborting dependency requests. V3 build `20261221b` opts every app script/dependency out of Rocket Loader using `data-cfasync="false"` before `src` (Cloudflare documentation: https://developers.cloudflare.com/speed/optimization/content/rocket-loader/ignore-javascripts/). Bootstrap error tracking is limited to required app scripts, so blocked optional analytics cannot stall startup. The existing restrictive Content Security Policy is unchanged. A new build ID keeps the cache separate from the initial candidate.

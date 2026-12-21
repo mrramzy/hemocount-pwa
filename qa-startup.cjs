@@ -1,11 +1,11 @@
 const {chromium,devices}=require('playwright-core'),assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const root=__dirname,oldRoot=path.join(root,'v2.3'),types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.json':'application/json','.svg':'image/svg+xml'};
-let old=false,missing='',slowWorker=false;
+let old=false,missing='',slowWorker=false,optionalFailure=false;
 const server=http.createServer((req,res)=>{
  const base=old?oldRoot:root;const u=new URL(req.url,'http://localhost'),name=u.pathname==='/'?'index.html':u.pathname.slice(1);const f=path.resolve(base,name);
  if(!f.startsWith(base+path.sep)){res.writeHead(403);return res.end();}
  const send=()=>{if(missing===name){res.writeHead(503);return res.end('unavailable');}
- fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain','Cache-Control':'no-store'});res.end(b);});};
+ fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain','Cache-Control':'no-store'});res.end(optionalFailure&&name==='index.html'?b.toString().replace('</body>','<script defer src="./optional-cdn-beacon.js"></script></body>'):b);});};
  if(slowWorker&&name==='sw.js')setTimeout(send,3000);else send();
 });
 let browser,url;
@@ -21,11 +21,11 @@ const guestSeed=()=>{localStorage.setItem('hemo_guest_preference','1');localStor
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));url='http://127.0.0.1:'+server.address().port+'/';
  browser=await launch();
  // iPhone-sized first visit: registration delay must not delay the workspace.
- slowWorker=true;
+ slowWorker=true;optionalFailure=true;
  let [ctx,p]=await open(devices['iPhone 13']);
  let errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await ready(p);
  await p.locator('#installDialog').waitFor({state:'visible'});assert.match(await p.locator('#installSteps').innerText(),/Safari/);assert.equal(await p.evaluate(()=>!!navigator.serviceWorker.controller),false);
- await p.locator('#installLater').click();await guest(p);await tap(p,2);await total(p,2);await control(p);slowWorker=false;
+ await p.locator('#installLater').click();await guest(p);await tap(p,2);await total(p,2);await control(p);slowWorker=false;optionalFailure=false;
  await p.reload();await ready(p);assert.equal(await p.locator('#installDialog').isVisible(),false);await total(p,2);
  await ctx.setOffline(true);await p.reload();await ready(p);await total(p,2);assert.deepEqual(errors,[]);await ctx.close();
  console.log('PASS mobile first visit, optional install, fast local boot with slow worker, remembered skip, offline reload and counts');
