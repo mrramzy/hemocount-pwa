@@ -9,6 +9,7 @@ const server=http.createServer((req,res)=>{
  if(slowWorker&&name==='sw.js')setTimeout(send,3000);else send();
 });
 let browser,url;
+const launch=()=>chromium.launch({...(process.env.HEMO_QA_BROWSER?{executablePath:process.env.HEMO_QA_BROWSER}:{channel:'msedge'}),headless:true,args:['--disable-gpu','--no-sandbox']});
 async function open(options={},seed){const ctx=await browser.newContext(options);if(seed)await ctx.addInitScript(seed);const p=await ctx.newPage();p.setDefaultTimeout(12000);return [ctx,p];}
 const ready=p=>p.waitForFunction(()=>window.HemoBoot?.isReady()&&document.querySelector('#splash').hidden);
 const control=p=>p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:30000});
@@ -18,7 +19,7 @@ const total=(p,n)=>p.waitForFunction(v=>document.querySelector('#totalLabel')?.t
 const guestSeed=()=>{localStorage.setItem('hemo_guest_preference','1');localStorage.setItem('hemo_install_prompt_seen','1');};
 (async()=>{try{
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));url='http://127.0.0.1:'+server.address().port+'/';
- browser=await chromium.launch({...(process.env.HEMO_QA_BROWSER?{executablePath:process.env.HEMO_QA_BROWSER}:{channel:'msedge'}),headless:true,args:['--disable-gpu','--no-sandbox']});
+ browser=await launch();
  // iPhone-sized first visit: registration delay must not delay the workspace.
  slowWorker=true;
  let [ctx,p]=await open(devices['iPhone 13']);
@@ -45,6 +46,7 @@ const guestSeed=()=>{localStorage.setItem('hemo_guest_preference','1');localStor
  const dl=p.waitForEvent('download');await p.locator('#bootExport').click();assert.equal((await dl).suggestedFilename(),'HemoCount-local-recovery.json');await ctx.close();
  console.log('PASS missing required file recovery, saved count intact, corrupt storage remains untouched, emergency export');
  if(!fs.existsSync(path.join(oldRoot,'index.html')))throw Error('Migration requires repository root with v2.3 archive');
+ await browser.close();browser=await launch();
  old=true;[ctx,p]=await open({},guestSeed);await p.goto(url);await guest(p);await control(p);await tap(p,4);await total(p,4);
  old=false;missing='field-counter.js';await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update();});await p.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return !r.installing&&!r.waiting;},{},{timeout:35000});await total(p,4);
  missing='';await p.evaluate(async()=>{const reg=await navigator.serviceWorker.getRegistration();await reg.update();});
