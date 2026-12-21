@@ -1,17 +1,16 @@
-# HemoCount V2.2 RC2 • Oligosoft
+# HemoCount 3.0.0-beta.1 • Oligosoft
 
-Offline-first bilingual peripheral blood smear differential counter and reporting PWA.
+Offline-first bilingual hematology counting, morphology, calculation, and review workspace.
 Designed by **Hooman Ramezany** • **Oligosoft**.
 
-**Release candidate only — not validated for clinical deployment.** The V2.1 production branch and historical directories are unchanged. See [RELEASE_V2.2.md](RELEASE_V2.2.md) for implementation, rollout, QA and blockers.
+**Beta — not validated for clinical deployment.** Previous version directories remain unchanged. See [release notes](v3/RELEASE_V3_BETA.md) (or `RELEASE_V3_BETA.md` in the v3 directory).
 
-## Local development
-Windows: double-click `START_TEST.cmd` (Python 3 required) or run `python test_local.py --open`. This stages public files only and serves http://127.0.0.1:8902/. For an already staged build, use `python test_local.py --serve-existing --open`. Guest mode works without Supabase. Run `node tests/core.cjs` for the dependency-free regression suite. For browser tests, install Playwright in a local development environment and its Chromium browser (or set CHROMIUM_PATH to an installed Chromium), then set HEMO_TEST_URL to the running local test URL and run `node tests/smoke.cjs`.
+## Mobile installation and recovery
+Open https://hemo.oligosoft.ir/ online. On iOS use Safari → Share → Add to Home Screen (enable Open as Web App if offered); on Android use Install app or Add to Home screen. The app offers guidance once, and installation remains available in Settings. Installation is optional. Browser and installed-app storage may be separate: export existing records before switching.
+If an existing app is stuck at startup, retry online at https://hemo.oligosoft.ir/?hemo_recovery=1 in the same browser context. Do not clear site data or delete an installed app before securing local records. A cold first launch requires network access; offline use requires successful shell installation.
 
-## Stage publication from PowerShell
-```powershell
-.\publish.ps1 -Destination .\dist\v2.2-rc2
-```
-The script stages only public assets and app files. It refuses nonempty destinations. It does not upload to production or make changes to Git.
+## Local QA
+Serve root or v3 over localhost HTTPS/HTTP (localhost is a secure context for service workers). Run `node counter-core.test.js`, `node count-voice.test.js`, and browser regression scripts `qa-startup.cjs`, `qa-counter.cjs`, `qa-mobile-shell.cjs`, `qa-count-voice.cjs`, `qa-update.cjs`. Install playwright-core in your test environment, use Edge or set HEMO_QA_BROWSER to Chromium. The migration test requires the repository root with v2.3 preserved.
 
-Optional Supabase: apply `supabase/schema.sql` in a test project, configure email authentication, email confirmation and allowed redirect URLs. Set HEMO_SUPABASE_URL and HEMO_SUPABASE_PUBLISHABLE_KEY in the deployment environment, then run the script. Only a browser-safe publishable key is accepted. Never put a secret/service-role key, test patient data or tokens in source control. Account data and plaintext local backups are not encrypted; use only approved, non-identifying data pending institutional privacy and clinical validation.
+## Publication
+The version archive is `v3/`. The root is the deployment entry point. `publish.ps1 -Version v3` publishes the selected local version to GitHub main and replaces build placeholders in the root shell and service worker with one unique ID. Review and test before running this publishing command. Never commit patient data, secret keys or tokens. Local backups are plaintext; keep them private. Use the clinical application only according to local SOP after validation.

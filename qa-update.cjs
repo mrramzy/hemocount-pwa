@@ -3,7 +3,7 @@ const root=__dirname, types={'.html':'text/html','.js':'application/javascript',
 let newWorker=false;
 const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(f===root)f=path.join(root,'index.html');if(!f.startsWith(root+path.sep)){res.writeHead(403);return res.end();}fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain','Cache-Control':'no-store'});res.end(f.endsWith(path.sep+'sw.js')&&newWorker?b.toString().replace(/const CACHE = "([^"]+)"/,(_,key)=>'const CACHE = "'+key+'qa-"'):b);});});
 (async()=>{let browser;try{
- await new Promise(ok=>server.listen(0,'127.0.0.1',ok));browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu']});
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));browser=await chromium.launch({...(process.env.HEMO_QA_BROWSER?{executablePath:process.env.HEMO_QA_BROWSER}:{channel:'msedge'}),headless:true,args:['--disable-gpu','--no-sandbox']});
  const context=await browser.newContext({viewport:{width:320,height:740}});const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);
  const url='http://127.0.0.1:'+server.address().port+'/';await page.goto(url);
  if(await page.locator('#guestButton').isVisible())await page.locator('#guestButton').click();

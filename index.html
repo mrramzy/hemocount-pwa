@@ -4,15 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>HemoCount • Oligosoft</title>
+  <meta name="hemo-build" content="3.0.0-beta.1-20261221a" />
+  <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
-  <script src="./mobile-shell.js"></script>
-  <link rel="stylesheet" href="./auth.css" /><link rel="stylesheet" href="./counter-workspace.css" />
-  <link rel="stylesheet" href="./sre.css" />
+  <script defer src="./boot.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./mobile-shell.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <link rel="stylesheet" href="./auth.css?hemo_v=3.0.0-beta.1-20261221a" /><link rel="stylesheet" href="./counter-workspace.css?hemo_v=3.0.0-beta.1-20261221a" />
+  <link rel="stylesheet" href="./sre.css?hemo_v=3.0.0-beta.1-20261221a" />
   <style>
     :root {
       color-scheme: dark;
@@ -342,9 +344,27 @@ header.settings-open{z-index:22}
 #report .report-actions button{min-height:40px;font-size:.75rem;padding:6px 8px;border-radius:9px}
 @media(min-width:720px){#report .report-fields{grid-template-columns:1fr 1.4fr 1fr}#report .report-fields label:last-child{grid-column:auto;max-width:none}}
 @media(max-width:340px){#report .report-fields{grid-template-columns:1fr}#report .report-fields label:last-child{max-width:none}}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg,#0f172a);color:var(--text,#e2e8f0);display:grid;align-content:center;justify-items:center;gap:9px;padding:20px;text-align:center}
+#splash[hidden]{display:none!important}#splash img{width:76px;height:76px;border-radius:18px}#splash #bootStatus{font-size:13px;color:var(--muted,#94a3b8)}
+#bootRecovery{visibility:hidden;animation:boot-help 0s 7s forwards;width:min(320px,100%);padding:12px;border:1px solid var(--border,#334155);border-radius:12px;background:var(--surface,#1e293b);font-size:13px}
+#splash[data-state="recovery"] #bootRecovery{visibility:visible;animation:none}@keyframes boot-help{to{visibility:visible}}
+#bootRecovery p{margin:0 0 10px;line-height:1.6}#bootRecovery a,#bootRecovery button{display:block;width:100%;margin:6px 0 0;min-height:36px;padding:8px;border:1px solid var(--border,#334155);border-radius:8px;color:var(--text,#e2e8f0);text-decoration:none;font-size:13px}
+#bootExport[hidden]{display:none!important}#bootRetry{background:var(--surface-2,#273549)}
+#installDialog{width:min(420px,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 20px 60px #0006}
+#installDialog::backdrop{background:#0f172a99;backdrop-filter:blur(3px)}.install-head{display:flex;gap:11px;align-items:center}.install-head img{border-radius:12px;flex:none}.install-head strong{font-size:17px}.install-head p{margin:4px 0;line-height:1.5}
+#installSteps{font-size:13px;line-height:1.6;padding-inline-start:22px}#installSteps li{margin-bottom:6px}#installBackup{font-size:11px;line-height:1.5}.install-actions{display:flex;gap:7px;flex-wrap:wrap}.install-actions button{min-height:42px;flex:1}
+@media print{#installDialog,#splash{display:none!important}}
 </style></head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 2.3.0-beta.5 • Oligosoft</span></div>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.1 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
+    <div id="bootRecovery"><p id="bootHelp">Taking longer than expected? Retry online. Your saved counts are not deleted.</p><a id="bootRetry" href="./?hemo_recovery=1">Retry online</a><button type="button" id="bootExport" hidden>Export local recovery backup</button></div>
+    <noscript>Enable JavaScript and retry.</noscript>
+  </div>
+  <dialog id="installDialog" aria-labelledby="installTitle" class="no-print">
+    <div class="install-head"><img src="./assets/icon-192.png" alt="" width="48" height="48"><div><strong id="installTitle">Install HemoCount</strong><p id="installLead" class="sub"></p></div></div>
+    <ol id="installSteps"></ol><p id="installBackup" class="sub"></p>
+    <div class="install-actions"><button id="installNow" type="button" class="primary" hidden>Install</button><button id="installLater" type="button">Continue in browser</button></div>
+  </dialog>
   <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
     <button id="authLanguage" type="button" aria-label="Change language">فارسی</button>
     <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
@@ -386,8 +406,8 @@ header.settings-open{z-index:22}
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
       <button id="btnSound">Sound: ON</button>
       <button id="btnLang">FA / EN</button>
+      <button id="btnInstall" type="button" hidden>Install app</button>
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
-      <button id="btnInstall" style="display:none" class="primary">Install</button>
     </div>
   </header>
 
@@ -495,7 +515,7 @@ header.settings-open{z-index:22}
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount Version 2.3.0-beta.5</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 3.0.0-beta.1</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -512,19 +532,19 @@ header.settings-open{z-index:22}
     </div>
   </footer>
 
-  <script src="./auth-config.js"></script>
-  <script src="./cloud.js"></script>
-  <script src="./counter-core.js"></script>
-  <script src="./count-voice.js"></script>
-  <script src="./app.js"></script>
-  <script src="./calculators.js"></script>
-  <script src="./manual-count.js"></script>
-  <script src="./field-counter.js"></script>
-  <script src="./atlas-reference.js"></script>
-  <script src="./visual-report.js"></script>
-  <script src="./updates.js"></script>
-  <script src="./sre-patterns.js"></script>
-  <script src="./sre-engine.js"></script>
-  <script src="./sre-ui.js"></script>
+  <script defer data-hemo-required src="./auth-config.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./cloud.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./counter-core.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./count-voice.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./app.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./calculators.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./manual-count.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./field-counter.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./atlas-reference.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./visual-report.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./updates.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./sre-patterns.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./sre-engine.js?hemo_v=3.0.0-beta.1-20261221a"></script>
+  <script defer data-hemo-required src="./sre-ui.js?hemo_v=3.0.0-beta.1-20261221a"></script>
 </body>
 </html>

@@ -3,10 +3,10 @@ const {chromium,devices}=require('playwright-core'),assert=require('node:assert/
 const root=__dirname,types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.json':'application/json','.svg':'image/svg+xml'};
 const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(f===root)f=path.join(root,'index.html');if(!f.startsWith(root+path.sep)){res.writeHead(403);return res.end();}fs.readFile(f,(e,b)=>{if(e){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':types[path.extname(f)]||'text/plain','Cache-Control':'no-store'});res.end(b);});});
 (async()=>{let browser;try{
- await new Promise(ok=>server.listen(0,'127.0.0.1',ok));browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu']});
+ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));browser=await chromium.launch({...(process.env.HEMO_QA_BROWSER?{executablePath:process.env.HEMO_QA_BROWSER}:{channel:'msedge'}),headless:true,args:['--disable-gpu','--no-sandbox']});
  const context=await browser.newContext({...devices['iPhone 13'],deviceScaleFactor:1});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());page.setDefaultTimeout(10000);
  await page.addInitScript(()=>{
-  localStorage.setItem('hemo_guest_preference','1');
+  localStorage.setItem('hemo_guest_preference','1');localStorage.setItem('hemo_install_prompt_seen','1');
   class Utterance{constructor(text){this.text=text;}}
   const calls=[],items=[];let cancels=0;
   const synth={speaking:false,pending:false,paused:false,speak(u){calls.push(u.text);items.push(u);},cancel(){cancels++;}};

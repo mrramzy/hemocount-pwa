@@ -1,0 +1,5 @@
+# HemoCount 2.3.0-beta.1
+I preserved v2.2 and created a separate development version. I added 15 independent calculators, safer review messages, mobile theme and profile controls. I verified numerical examples and core regression. I have not completed clinical source validation, physical-device testing, or cloud sync validation. ESR correction is intentionally not implemented because a universal validated correction is not established. This is a beta, not a clinically validated release. Existing local storage keys are preserved for compatibility.
+
+## Manual counting and visual report
+I added field-by-field platelet counting, clump-related suppression of estimates, manual chamber calculations and a differential bar chart excluding NRBC from the WBC denominator. I updated both publishing file lists and the service worker asset list. Core, manual arithmetic, 15 calculator examples and service worker update tests passed. Clinical reference audit, physical mobile testing and actual cloud synchronization remain pending. The new visual and field counter controls still require dedicated browser tests.
