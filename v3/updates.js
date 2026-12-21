@@ -28,12 +28,23 @@
  }
  function setState(next){state=next;paint();}
  document.addEventListener("hemo-language",paint);
- const announce=(worker,manual=false)=>{if(!worker)return;const same=waiting===worker;waiting=worker;setState("waiting");if(!same||manual)banner.hidden=false;};
+ const announce=(worker,manual=false)=>{
+  // WebKit can dispatch "installed" after the new first controller is already
+  // assigned. Only an actual waiting worker distinct from the active controller
+  // is an update; first installation must not offer a bogus restart.
+  if(!worker||!sw?.controller||worker===sw.controller||worker.state==="activated"||worker.state==="redundant"||registration?.waiting!==worker)return;
+  const same=waiting===worker;waiting=worker;setState("waiting");if(!same||manual)banner.hidden=false;
+ };
+ function clearObsoleteWaiting(){
+  if(waiting&&(waiting===sw?.controller||waiting.state==="activated"||waiting.state==="redundant"||registration&&!registration.waiting&&waiting.state!=="installed")){
+   waiting=null;banner.hidden=true;if(!applying)setState(offlineReady?"ready":"preparing");
+  }
+ }
  function verifyController(){
   const controller=sw?.controller;
   if(!controller||typeof MessageChannel==="undefined"){offlineReady=false;return;}
   const channel=new MessageChannel();let done=false;
-  const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();offlineReady=value;if(value&&state!=="waiting"&&state!=="checking")setState("ready");else paint();
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();offlineReady=value;clearObsoleteWaiting();if(value&&state!=="waiting"&&state!=="checking")setState("ready");else paint();
     if(value){const u=new URL(location.href);if(u.searchParams.has("hemo_recovery")){u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");try{history.replaceState(null,"",u.href);}catch{}}}
   };
   const timer=setTimeout(()=>finish(false),1500);
@@ -43,7 +54,7 @@
  function watch(worker){
   if(!worker||watched.has(worker))return;watched.add(worker);
   const changed=()=>{
-   if(worker.state==="installed"&&sw.controller)announce(registration?.waiting||worker);
+   if(worker.state==="installed")setTimeout(()=>announce(registration?.waiting),100);
    if(worker.state==="redundant"&&!registration?.waiting)setState("unavailable");
    if(worker.state==="activated")verifyController();
   };
@@ -88,7 +99,7 @@
  if(supported){
   sw.addEventListener("controllerchange",()=>{
    if(applying&&persistDraft()){clearTimeout(activationTimer);const u=new URL(location.href);u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");location.replace(u.href);}
-   else verifyController();
+   else{clearObsoleteWaiting();verifyController();if(registration?.waiting)announce(registration.waiting);}
   });
   window.addEventListener("online",()=>check(false,true));window.addEventListener("offline",()=>setState("offline"));
   window.addEventListener("pageshow",()=>check(false,false));window.addEventListener("focus",()=>check(false,false));

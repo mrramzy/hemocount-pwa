@@ -49,7 +49,7 @@ const guestSeed=()=>{localStorage.setItem('hemo_guest_preference','1');localStor
  await p.locator('#installDialog').waitFor({state:'visible'});assert.match(await p.locator('#installSteps').innerText(),/Safari/);
  assert.notEqual(await p.evaluate(()=>document.readyState),'complete');
  assert.equal(await p.evaluate(()=>!!navigator.serviceWorker.controller),false);
- await p.locator('#installLater').click();await guest(p);await tap(p,2);await total(p,2);await control(p);await offlineReady(p);
+ await p.locator('#installLater').click();await guest(p);await tap(p,2);await total(p,2);await control(p);await offlineReady(p);await p.waitForTimeout(250);assert.equal(await p.locator("#updateBanner").isVisible(),false,"First installation must not announce an update");
  assert.equal(seen.filter(n=>n!=='sw.js'&&n!=='optional-cdn-beacon.js'&&/\.(js|css)$/.test(n)).length,0);
  console.log('PASS '+engine+' iPhone restricted network ready in '+elapsed+' ms; zero module/style requests; blocked deferred script does not prevent count');
  slowWorker=false;optionalHang=false;
@@ -57,7 +57,7 @@ const guestSeed=()=>{localStorage.setItem('hemo_guest_preference','1');localStor
  await ctx.setOffline(true);await p.reload({waitUntil:'commit'});await ready(p);await total(p,2);assert.deepEqual(errors,[]);await ctx.close();
  console.log('PASS iPhone first visit/offline readiness/remembered install dismissal/count preservation');
  if(engine==='chromium'){
-  [ctx,p]=await open(devices['Pixel 7']);await p.goto(url);await ready(p);
+  optionalHang=true;[ctx,p]=await open(devices['Pixel 7']);const at=Date.now();await p.goto(url,{waitUntil:'commit'});await ready(p);assert.ok(Date.now()-at<6000);optionalHang=false;
   await p.evaluate(()=>{const event=new Event('beforeinstallprompt',{cancelable:true});event.prompt=async()=>{window.qaPromptInvoked=true;};event.userChoice=Promise.resolve({outcome:'accepted'});window.dispatchEvent(event);});
   await p.locator('#installNow').click();assert.equal(await p.evaluate(()=>window.qaPromptInvoked),true);await guest(p);await ctx.close();
   console.log('PASS Android installation prompt bridge (simulated browser event)');
