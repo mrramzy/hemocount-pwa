@@ -240,6 +240,7 @@ function readDb(key) {
 let db=readDb(storageKey);
 const session=blankSession();
 function replaceSession(value) {
+  stopCountVoice();
   setCounterAlertsOpen(false);
   if(typeof arrangingCells!=="undefined")arrangingCells=false;
   lymphoidOpen=false;
@@ -302,7 +303,11 @@ function totalWbc() {
   return WBC.filter(c => !c.nrbc).reduce((s, c) => s + (session.counts[c.id] || 0), 0);
 }
 
-function announceCount(total,goal){const interval=activeProfile().counterPrefs.voice;if(interval&&total>0&&(total%interval===0||total===goal)&&window.speechSynthesis){try{if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(String(total));u.lang="en-US";speechSynthesis.speak(u);}}catch{}}}
+const countVoice=HemoCountVoice.create({synth:window.speechSynthesis,Utterance:window.SpeechSynthesisUtterance,isHidden:()=>document.hidden});
+function announceCount(total,goal,scope="diff"){countVoice.announce(total,goal,activeProfile().counterPrefs.voice,scope);}
+function stopCountVoice(){countVoice.cancel();}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCountVoice();});
+window.addEventListener("pagehide",stopCountVoice);
 function incrementCell(c) {
   if(arrangingCells)return;
   session.redo=[];
@@ -324,6 +329,7 @@ function incrementCell(c) {
 
 function decrementCell(id) {
   if (arrangingCells || !id || !session.counts[id]) return;
+  stopCountVoice();
   session.redo=[];
   const historyIndex=session.history.lastIndexOf(id);
   if(historyIndex>=0)session.history.splice(historyIndex,1);
@@ -722,7 +728,7 @@ document.querySelectorAll(".tabs button").forEach(b => {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     b.classList.add("active");
-    if(b.dataset.tab!=="counter")document.body.classList.remove("counter-focus");
+    if(b.dataset.tab!=="counter"){stopCountVoice();document.body.classList.remove("counter-focus");}
     document.getElementById(b.dataset.tab).classList.add("active");
     renderAll();
   };
@@ -736,7 +742,7 @@ document.getElementById("btnTheme").onclick = () => {
   const h = document.documentElement;
   h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark"; try{localStorage.setItem("hemo_theme",h.dataset.theme);}catch{} themeIcon();
 };
-document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { session.target = Number(b.dataset.target); renderCounter(); });
+document.querySelectorAll(".target-btn").forEach(b => b.onclick = () => { stopCountVoice();session.target = Number(b.dataset.target); renderCounter(); });
 document.querySelectorAll(".plt-btn").forEach(b => b.onclick = () => { session.plt = b.dataset.plt; renderMorph(); renderReport(); });
 
 document.getElementById("alertToggle").onclick=()=>{const b=document.getElementById("alertToggle");setCounterAlertsOpen(!b.hidden&&b.getAttribute("aria-expanded")!=="true");};
@@ -744,7 +750,7 @@ document.getElementById("btnDecLast").onclick = () => decrementCell(session.last
 document.getElementById("btnUndo").onclick = () => { undoDiff(); };
 function undoDiff(){if(arrangingCells)return;const id=session.history.at(-1);if(!id)return;const redo=session.redo.slice();decrementCell(id);session.redo=[...redo,id];renderCounter();}
 document.getElementById("btnRedo").onclick=()=>{const id=session.redo.pop();if(!id||arrangingCells)return;const redo=session.redo.slice();incrementCell(WBC.find(c=>c.id===id));session.redo=redo;renderCounter();};
-document.getElementById("btnReset").onclick = () => { if(!confirm(db.lang==="en"?"Clear WBC differential only? Other counters and morphology are kept.":"فقط افتراق WBC پاک شود؟ سایر شمارنده‌ها و مورفولوژی حفظ می‌شوند."))return; session.counts={};session.history=[];session.redo=[];session.lastId=null;setCounterAlertsOpen(false);renderAll(); };
+document.getElementById("btnReset").onclick = () => { if(!confirm(db.lang==="en"?"Clear WBC differential only? Other counters and morphology are kept.":"فقط افتراق WBC پاک شود؟ سایر شمارنده‌ها و مورفولوژی حفظ می‌شوند."))return; stopCountVoice();session.counts={};session.history=[];session.redo=[];session.lastId=null;setCounterAlertsOpen(false);renderAll(); };
 document.getElementById("morphSearch").oninput = renderMorph;
 
 ["sampleId", "patientName", "rawWbc"].forEach(id => {
@@ -818,7 +824,7 @@ document.getElementById("btnJson").onclick = () => {
 };
 
 window.addEventListener("keydown", e => {
-  if (arrangingCells || !document.getElementById("counter").classList.contains("active") || session.manual.mode!=="diff" || document.querySelector("dialog[open]") || document.getElementById("authDialog").open || ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat || arrangingCells || !document.getElementById("counter").classList.contains("active") || session.manual.mode!=="diff" || document.querySelector("dialog[open]") || document.getElementById("authDialog").open || ["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key >= "1" && e.key <= "9") {
     const cell = orderedWbc()[Number(e.key) - 1];
     if (cell) incrementCell(cell);
