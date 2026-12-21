@@ -96,10 +96,16 @@ body.counter-focus #counter.active .counter-toolbar{position:sticky;top:var(--he
  #counter .counter-toolbar:has(#counterFocusToggle[hidden]){grid-template-columns:minmax(0,1fr) 34px 34px}
  #counterDifferential .counter-status-controls button{height:32px;min-width:32px}
 }
-/* iOS standalone translucent status bar uses light system glyphs. Keep its
-   reserved safe strip dark even when the application panel uses light theme. */
-@media(display-mode:standalone){
- body::before{content:"";position:fixed;inset:0 0 auto;height:var(--hemo-safe-top);background:#0f172a;pointer-events:none;z-index:40}
+/* Follow the active theme in the system safe area, even in focus mode.
+   OS status-bar glyph contrast is selected by the platform. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--hemo-safe-top);background:var(--bg);pointer-events:none;z-index:40}
+/* Fast taps must remain separate count events, not a browser double-tap zoom.
+   Keep normal scrolling and two-finger accessibility zoom available. */
+html,body{touch-action:manipulation}
+button,summary,.cell-card,.grouped-card{touch-action:manipulation}
+#counter :is(.cell-card,.grouped-card,button){-webkit-user-select:none;user-select:none}
+@media(pointer:coarse){
+ .counter-settings-grid :is(input:not([type=range]),select),.manual-settings :is(input,select,textarea){font-size:16px}
 }
 #counterDifferential #cellContainer :is(.cell-actions,.grouped-foot){flex-wrap:wrap}
 /* Field reticulocytes, compact details and localized update notification. */

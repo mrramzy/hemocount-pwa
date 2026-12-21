@@ -915,8 +915,8 @@ document.getElementById("splash").hidden=true;
 let guestPreferred=false;try{guestPreferred=localStorage.getItem("hemo_guest_preference")==="1";}catch{}
 if(!guestPreferred)showAuth();
 const mobileTheme=document.getElementById("mobileTheme");
-function themeIcon(){const dark=document.documentElement.dataset.theme==="dark";document.querySelector('meta[name="theme-color"]').content=dark?"#0f172a":"#f8fafc";mobileTheme.textContent=dark?"☾":"☀";document.getElementById("btnTheme").textContent=mobileTheme.textContent;}
-mobileTheme.onclick=()=>{document.getElementById("btnTheme").click();themeIcon();};try{const saved=localStorage.getItem("hemo_theme");if(saved==="light"||saved==="dark")document.documentElement.dataset.theme=saved;}catch{}themeIcon();
+function themeIcon(){const dark=document.documentElement.dataset.theme==="dark";HemoMobileShell.syncTheme();mobileTheme.textContent=dark?"☾":"☀";document.getElementById("btnTheme").textContent=mobileTheme.textContent;}
+mobileTheme.onclick=()=>document.getElementById("btnTheme").click();themeIcon();
 const quickName=document.getElementById("quickName");quickName.readOnly=true;
 document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;quickName.focus();quickName.select();};
 quickName.onchange=()=>{if(quickName.value.trim()){activeProfile().name=quickName.value.trim().slice(0,100);saveDb();renderProfileAndHistory();}quickName.readOnly=true;};
