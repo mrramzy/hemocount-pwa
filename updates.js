@@ -1,42 +1,99 @@
 (() => {
- if (!("serviceWorker" in navigator)) return;
- const banner=document.getElementById("updateBanner"),apply=document.getElementById("applyUpdate");
- let waiting,applying=false,activationTimer,lastCheck=0;
- const fa=()=>db.lang!=="en";
- const localize=()=>{
+ const banner=document.getElementById("updateBanner"),apply=document.getElementById("applyUpdate"),checkButton=document.getElementById("btnCheckUpdate"),status=document.getElementById("pwaStatus"),installStatus=document.getElementById("installOfflineStatus");
+ const supported="serviceWorker" in navigator&&window.isSecureContext;
+ const sw=supported?navigator.serviceWorker:null;
+ let registration,waiting,applying=false,activationTimer,lastCheck=0,inflight=null,state="preparing",offlineReady=false;
+ const watched=new WeakSet(),observed=new WeakSet();
+ const fa=()=>db.lang!=="en",tr=(en,ir)=>fa()?ir:en;
+ const messages={
+  preparing:["Preparing offline access…","در حال آماده‌سازی اجرای آفلاین…"],
+  ready:["Offline ready","آماده اجرا به‌صورت آفلاین"],
+  checking:["Checking for updates…","در حال بررسی به‌روزرسانی…"],
+  waiting:["Update available","نسخه جدید آماده است"],
+  offline:["Offline — updates resume when connected.","آفلاین؛ با اتصال مجدد به‌روزرسانی بررسی می‌شود."],
+  unavailable:["Offline setup/update failed. Retry when connected.","آماده‌سازی آفلاین یا به‌روزرسانی ناموفق؛ پس از اتصال دوباره تلاش کنید."],
+  unsupported:["Offline updates unavailable in this browser.","به‌روزرسانی آفلاین در این مرورگر در دسترس نیست."],
+  current:["Update check complete","بررسی به‌روزرسانی انجام شد"]
+ };
+ function paint(){
+  const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m);
+  installStatus.textContent=offlineReady?tr("Offline files are ready on this device.","فایل‌های آفلاین روی این دستگاه آماده‌اند."):tr("You can count now. Keep this page open until offline files are ready.","اکنون می‌توانید بشمارید؛ تا آماده شدن فایل‌های آفلاین صفحه را باز نگه دارید.");
+  checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");
+  checkButton.disabled=!supported||state==="checking"||applying;
   banner.dir=fa()?"rtl":"ltr";banner.lang=fa()?"fa":"en";
-  document.getElementById("updateTitle").textContent=fa()?"نسخه جدید آماده است":"Update available";
-  document.getElementById("updateMessage").textContent=fa()?"شمارش فعلی حفظ می‌شود. هر زمان آماده بودید به‌روزرسانی کنید.":"Your active count is kept. Update when you are ready.";
-  apply.textContent=applying?(fa()?"در حال به‌روزرسانی…":"Updating…"):(fa()?"به‌روزرسانی":"Update");
-  document.getElementById("deferUpdate").textContent=fa()?"بعداً":"Later";
- };
- document.addEventListener("hemo-language",localize);localize();
- const announce=worker=>{if(waiting===worker&&!applying)return;waiting=worker;localize();banner.hidden=false;};
- const register=()=>{
-  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{
-   const watch=worker=>{if(!worker)return;const check=()=>{if(worker.state==="installed"&&navigator.serviceWorker.controller)announce(worker);};worker.addEventListener("statechange",check);check();};
-   if(reg.waiting)announce(reg.waiting);watch(reg.installing);
-   reg.addEventListener("updatefound",()=>watch(reg.installing));
-   const check=()=>{if(navigator.onLine&&Date.now()-lastCheck>45000){lastCheck=Date.now();reg.update().catch(()=>{});}};
-   lastCheck=Date.now();window.addEventListener("online",check);
-   document.addEventListener("visibilitychange",()=>{if(!document.hidden)check();});
-   setInterval(check,60000);
-  }).catch(()=>{});
- };
+  document.getElementById("updateTitle").textContent=tr("Update available","نسخه جدید آماده است");
+  document.getElementById("updateMessage").textContent=tr("Your active count is kept. Update when you are ready.","شمارش فعلی حفظ می‌شود. هر زمان آماده بودید به‌روزرسانی کنید.");
+  apply.textContent=applying?tr("Updating…","در حال به‌روزرسانی…"):tr("Update","به‌روزرسانی");
+  document.getElementById("deferUpdate").textContent=tr("Later","بعداً");
+ }
+ function setState(next){state=next;paint();}
+ document.addEventListener("hemo-language",paint);
+ const announce=(worker,manual=false)=>{if(!worker)return;const same=waiting===worker;waiting=worker;setState("waiting");if(!same||manual)banner.hidden=false;};
+ function verifyController(){
+  const controller=sw?.controller;
+  if(!controller||typeof MessageChannel==="undefined"){offlineReady=false;return;}
+  const channel=new MessageChannel();let done=false;
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();offlineReady=value;if(value&&state!=="waiting"&&state!=="checking")setState("ready");else paint();
+    if(value){const u=new URL(location.href);if(u.searchParams.has("hemo_recovery")){u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");try{history.replaceState(null,"",u.href);}catch{}}}
+  };
+  const timer=setTimeout(()=>finish(false),1500);
+  channel.port1.onmessage=e=>finish(e.data?.build===window.HemoBoot.build);
+  try{controller.postMessage({type:"GET_BUILD"},[channel.port2]);}catch{finish(false);}
+ }
+ function watch(worker){
+  if(!worker||watched.has(worker))return;watched.add(worker);
+  const changed=()=>{
+   if(worker.state==="installed"&&sw.controller)announce(registration?.waiting||worker);
+   if(worker.state==="redundant"&&!registration?.waiting)setState("unavailable");
+   if(worker.state==="activated")verifyController();
+  };
+  worker.addEventListener("statechange",changed);changed();
+ }
+ function observe(reg){
+  registration=reg;
+  if(!observed.has(reg)){observed.add(reg);reg.addEventListener("updatefound",()=>watch(reg.installing));}
+  watch(reg.installing);
+  if(reg.waiting)announce(reg.waiting);
+  verifyController();
+ }
+ async function check(manual=false,force=false){
+  if(!supported){setState("unsupported");return;}
+  if(!navigator.onLine){setState("offline");return;}
+  if(registration?.waiting){announce(registration.waiting,manual);return;}
+  if(inflight)return inflight;
+  if(!manual&&!force&&Date.now()-lastCheck<15000)return;
+  lastCheck=Date.now();
+  if(manual)setState("checking");else if(!offlineReady)setState("preparing");
+  inflight=(async()=>{
+   try{
+    const reg=await sw.getRegistration("./");
+    if(!reg){observe(await sw.register("./sw.js",{scope:"./",updateViaCache:"none"}));}
+    else{observe(reg);if(!reg.installing)await reg.update();}
+    if(registration?.waiting)announce(registration.waiting,manual);
+    else if(registration?.installing)setState("preparing");
+    else setState(offlineReady?"ready":manual?"current":"preparing");
+   }catch{setState("unavailable");}
+  })().finally(()=>{inflight=null;});return inflight;
+ }
+ checkButton.onclick=()=>check(true,true);
  document.getElementById("deferUpdate").onclick=()=>{banner.hidden=true;};
  apply.onclick=()=>{
   if(!waiting||applying)return;
-  if(document.querySelector('#smartReview.active')&&!confirm(fa()?"پیش از به‌روزرسانی پیش‌نویس بازبینی هوشمند را ذخیره کنید. ادامه می‌دهید؟":"Save/export any Smart Review draft before updating. Continue?"))return;
+  if(document.querySelector('#smartReview.active')&&!confirm(tr("Save/export any Smart Review draft before updating. Continue?","پیش از به‌روزرسانی پیش‌نویس بازبینی هوشمند را ذخیره کنید. ادامه می‌دهید؟")))return;
   if(!persistDraft())return;
-  applying=true;localize();apply.disabled=true;
+  applying=true;paint();apply.disabled=true;
   waiting.postMessage({type:"ACTIVATE_UPDATE"});
-  activationTimer=setTimeout(()=>{applying=false;apply.disabled=false;localize();document.getElementById("updateMessage").textContent=fa()?"فعال‌سازی طول کشید. دوباره تلاش کنید یا برنامه را بعداً باز کنید.":"Activation is taking longer. Retry, or reopen the app later.";},15000);
+  activationTimer=setTimeout(()=>{applying=false;apply.disabled=false;paint();document.getElementById("updateMessage").textContent=tr("Activation is taking longer. Retry, or reopen the app later.","فعال‌سازی طول کشید. دوباره تلاش کنید یا برنامه را بعداً باز کنید.");},15000);
  };
- navigator.serviceWorker.addEventListener("controllerchange",()=>{
-  if(applying&&persistDraft()){
-   clearTimeout(activationTimer);
-   const url=new URL(location.href);url.searchParams.delete("hemo_recovery");location.replace(url.href);
-  }
- });
- window.HemoBoot.onReady(register);
+ if(supported){
+  sw.addEventListener("controllerchange",()=>{
+   if(applying&&persistDraft()){clearTimeout(activationTimer);const u=new URL(location.href);u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");location.replace(u.href);}
+   else verifyController();
+  });
+  window.addEventListener("online",()=>check(false,true));window.addEventListener("offline",()=>setState("offline"));
+  window.addEventListener("pageshow",()=>check(false,false));window.addEventListener("focus",()=>check(false,false));
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)check(false,false);});
+  setInterval(()=>{if(!document.hidden)check(false,false);},60000);
+ }
+ window.HemoBoot.onReady(()=>{paint();check(false,true);});
 })();

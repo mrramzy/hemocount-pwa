@@ -2,7 +2,7 @@
 window.HemoBoot=(()=>{
  const $=id=>document.getElementById(id);
  const root=document.documentElement,build=document.querySelector('meta[name="hemo-build"]')?.content||"";
- const readyCallbacks=[],afterInstallCallbacks=[],loaded=new Set();
+ const readyCallbacks=[],afterInstallCallbacks=[];
  let core=false,ready=false,failed=false,installPrompt=null,installOpen=false,onboardingDone=false;
  const safeGet=k=>{try{return localStorage.getItem(k);}catch{return null;}};
  const safeSet=(k,v)=>{try{localStorage.setItem(k,v);}catch{}};
@@ -11,7 +11,7 @@ window.HemoBoot=(()=>{
  const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;
  const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const mobile=ios||/Android|Mobile/i.test(navigator.userAgent)||(matchMedia("(pointer: coarse)").matches&&navigator.maxTouchPoints>0);
- const recoveryUrl=()=>{const url=new URL("./",location.href);url.searchParams.set("hemo_recovery","1");return url.href;};
+ const recoveryUrl=()=>{const url=new URL("./",location.href);url.searchParams.set("hemo_recovery","1");url.searchParams.set("t",String(Date.now()));return url.href;};
  function localizeBoot(){
   $("bootStatus").textContent=tr("Starting HemoCount…","در حال اجرای HemoCount…");
   $("bootHelp").textContent=tr("Taking longer than expected? Retry online or export a local recovery copy.","اگر اجرا طول کشید، دوباره آنلاین تلاش کنید یا پشتیبان بازیابی محلی بگیرید.");
@@ -19,23 +19,24 @@ window.HemoBoot=(()=>{
   $("bootExport").textContent=tr("Export local recovery backup","خروجی پشتیبان بازیابی محلی");
   $("bootRetry").href=recoveryUrl();
  }
- function trouble(){
+ function trouble(code="WAITING_FOR_CORE"){
   if(ready)return;
   $("splash").dataset.state="recovery";
   $("bootStatus").textContent=tr("Startup did not finish","اجرای برنامه کامل نشد");
+  $("bootCode").textContent=code+" · "+build;
  }
- function error(){if(!ready){failed=true;trouble();}}
+ function error(code){if(!ready){failed=true;trouble(code);}}
  function safeRun(fn){try{fn();}catch(e){console.error("HemoCount startup hook failed",e);}}
- // Keep the recovery screen visible if any required program fails. Never allow
- // an incompletely initialized clinical workspace to accept input.
- const required=[...document.querySelectorAll("script[data-hemo-required]")];
- for(const s of required){s.addEventListener("load",()=>loaded.add(s),{once:true});s.addEventListener("error",error,{once:true});}
- // CDN analytics/injected optional scripts must never block the clinical workspace.
- const requiredSources=new Set(required.map(s=>s.src));
- if(document.currentScript?.src)requiredSources.add(document.currentScript.src);
- window.addEventListener("error",e=>{if(!ready&&(required.includes(e.target)||requiredSources.has(e.filename)))error();},true);
+ // The app is a fixed, hash-authorized inline bundle. Fail closed if its execution
+ // aborts, but never wait on DOMContentLoaded, an analytics script, an icon or cloud.
+ window.addEventListener("error",e=>{
+  if(!ready&&e instanceof ErrorEvent&&e.filename&&e.filename.split("#")[0]===location.href.split("#")[0])error("CORE_EXECUTION");
+ },true);
+ document.addEventListener("securitypolicyviolation",e=>{
+  if(!ready&&e.blockedURI==="inline"&&e.effectiveDirective.startsWith("script-src"))error("CORE_POLICY");
+ });
  localizeBoot();
- const watchdog=setTimeout(trouble,7000);
+ const watchdog=setTimeout(()=>trouble("CORE_NOT_READY"),7000);
  $("bootExport").hidden=false;
  $("bootExport").onclick=()=>{
    try{
@@ -91,7 +92,7 @@ window.HemoBoot=(()=>{
  document.addEventListener("hemo-language",()=>{if(ready)localizeInstall();});
  function finish(){
   if(ready)return;
-  if(!core||failed||required.some(s=>!loaded.has(s))){error();return;}
+  if(!core||failed){error("CORE_NOT_READY");return;}
   ready=true;clearTimeout(watchdog);$("splash").hidden=true;
   localizeInstall();
   // The counting workspace is fully usable before any service-worker install,
@@ -99,6 +100,7 @@ window.HemoBoot=(()=>{
   for(const fn of readyCallbacks.splice(0))safeRun(fn);
   if(mobile&&!standalone()&&safeGet("hemo_install_prompt_seen")!=="1")showInstall();else endOnboarding();
  }
- document.addEventListener("DOMContentLoaded",finish,{once:true});
- return {build,onReady(fn){if(ready)safeRun(fn);else readyCallbacks.push(fn);},afterInstall(fn){if(onboardingDone)safeRun(fn);else afterInstallCallbacks.push(fn);},markCore(){core=true;},isReady:()=>ready};
+ // The generated bundle explicitly calls finish after the last required module.
+
+ return {build,onReady(fn){if(ready)safeRun(fn);else readyCallbacks.push(fn);},afterInstall(fn){if(onboardingDone)safeRun(fn);else afterInstallCallbacks.push(fn);},markCore(){core=true;},finish,isReady:()=>ready};
 })();

@@ -1,4 +1,4 @@
-# HemoCount 3.0.0-beta.1 • Oligosoft
+# HemoCount 3.0.0-beta.2 • Oligosoft
 
 Offline-first bilingual hematology counting, morphology, calculation, and review workspace.
 Designed by **Hooman Ramezany** • **Oligosoft**.
@@ -14,3 +14,6 @@ Serve root or v3 over localhost HTTPS/HTTP (localhost is a secure context for se
 
 ## Publication
 The version archive is `v3/`. The root is the deployment entry point. `publish.ps1 -Version v3` publishes the selected local version to GitHub main and replaces build placeholders in the root shell and service worker with one unique ID. Review and test before running this publishing command. Never commit patient data, secret keys or tokens. Local backups are plaintext; keep them private. Use the clinical application only according to local SOP after validation.
+
+## Single-request app shell (beta.2)
+Edit `index.source.html` and the original JavaScript/CSS files. **Do not edit generated `index.html`**. Run `node build-shell.cjs` after any source change, then `node build-shell.cjs --check`. For every public release, choose a fresh build identifier in the source template before building (the publisher does this automatically). The build embeds all local runtime JS/CSS and adds exact SHA-256 CSP hashes; the worker validates the entire script payload before activation. No cloud or CDN request is required for local counting.

@@ -16,3 +16,15 @@ QA executed against the candidate on desktop Edge (mobile emulation; localhost r
 
 ### Production CDN compatibility
 The first real-origin smoke test exposed Cloudflare Rocket Loader rewriting the deferred script tags and aborting dependency requests. V3 build `20261221b` opts every app script/dependency out of Rocket Loader using `data-cfasync="false"` before `src` (Cloudflare documentation: https://developers.cloudflare.com/speed/optimization/content/rocket-loader/ignore-javascripts/). Bootstrap error tracking is limited to required app scripts, so blocked optional analytics cannot stall startup. The existing restrictive Content Security Policy is unchanged. A new build ID keeps the cache separate from the initial candidate.
+
+## Beta 2 — restricted/mobile-network startup
+- Single generated HTML shell embeds 15 original JavaScript modules and all local styles. Source modules remain independent and editable. Startup is triggered by the final core module, not DOMContentLoaded or any optional network resource. Strict hash-based inline CSP authorization; Cloudflare opt-out remains.
+- Offline worker validates matching build, complete shell marker and both SHA-256 script hashes. Optional icons/manifest never determine the local counting workspace. Update checks are independent of the core, including when returning to the installed app or reconnecting, with manual check and visible offline readiness.
+- No notification or location/microphone permission is needed for updates. OS/browser lifecycle and a reachable HTTPS origin remain prerequisites. A cold launch cannot retrieve the shell if the app origin itself is unreachable.
+- Previous beta 1 archived as `v3.0-beta.1/`; retain historical versions and local data keys.
+- Build: `node build-shell.cjs` and `node build-shell.cjs --check`. Do not edit generated index directly.
+
+### Mobile-restriction QA (22 December 2026)
+- Playwright Chromium (Edge) and Playwright WebKit 27.2, iPhone 13 viewport/UA, Windows host. Local synthetic restricted-network harness blocked all separate runtime JS/CSS paths, held a deferred CDN-like request 16 s, and delayed worker registration 3 s. Core ready in 575 ms (Chromium) and 353 ms (WebKit); zero separate module/style requests. These are local harness timings, not Iranian carrier performance measurements.
+- Both engines: first-launch setup, offline cache/readiness, retained count on offline reload, standalone launch, manual update check, damaged bundle rejection, local recovery export, actual beta.1 → beta.2 worker upgrade and count retention. Chromium additionally exercised Android Pixel 7 emulation with simulated native installation-prompt event. Initial migration harness had a coalesced update job and a reload race; sequential retry/wait for new build corrected the harness and both engines passed.
+- Regression PASS: qa-update.cjs, qa-counter.cjs, qa-mobile-shell.cjs, qa-count-voice.cjs, counter-core.test.js, count-voice.test.js. Clinical calculations were not modified. Physical iOS/Android installation and direct Iranian no-VPN routing remain device/network acceptance tests.

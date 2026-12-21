@@ -1,70 +1,82 @@
-/* Versioned, scoped app shell. Never intercept or cache patient/cloud data. */
-const BUILD = "3.0.0-beta.1-20261221b";
-const CACHE = "hemocount-v3.0-beta1-20261221b-" + self.registration.scope;
+/* A single hash-verified local shell, with optional install assets. */
+const BUILD = "3.0.0-beta.2-20261222a";
+const BOOT_HASH = "8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=";
+const APP_HASH = "OE5qZI/hXXKvs8Z//VKvlbgEhDji3+hGiUWRxMTPfL8=";
+const CACHE = "hemocount-v3.0.0-beta.2-20261222a-" + self.registration.scope;
 const SCOPE = new URL(self.registration.scope);
-const REQUIRED = ["index.html","boot.js","mobile-shell.js","count-voice.js","app.js","sre-patterns.js","sre-engine.js","sre-ui.js","sre.css","counter-core.js","counter-workspace.css","calculators.js","manual-count.js","field-counter.js","atlas-reference.js","visual-report.js","cloud.js","auth-config.js","auth.css","updates.js"];
-const OPTIONAL = ["manifest.json","assets/logo.png","assets/icon-192.png","assets/icon-512.png","assets/maskable-512.png","assets/apple-touch-icon.png","assets/favicon.png"];
-const versioned = p => new URL(p+"?hemo_v="+BUILD,SCOPE).href;
-const SHELL = versioned("index.html");
-const required = new Map(REQUIRED.map(p=>[versioned(p),p]));
-const optional = new Set(OPTIONAL.map(p=>new URL(p,SCOPE).href));
+const SHELL = new URL("index.html?hemo_v="+BUILD,SCOPE).href;
+const optional = new Set(["manifest.json","assets/logo.png","assets/icon-192.png","assets/icon-512.png","assets/maskable-512.png","assets/apple-touch-icon.png","assets/favicon.png"].map(p=>new URL(p,SCOPE).href));
 const unavailable=()=>new Response("HemoCount: app files unavailable. Reconnect and retry.",{status:503,headers:{"Content-Type":"text/plain;charset=utf-8"}});
-async function fetchBounded(url,ms=20000){
+async function bounded(input,ms,verify){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
- try{return await fetch(url,{cache:"no-cache",signal:controller.signal});}finally{clearTimeout(timer);}
+ try{
+  const response=await fetch(input,{cache:"no-cache",signal:controller.signal});
+  if(!response.ok)throw Error("HTTP "+response.status);
+  if(verify)await verify(response.clone());
+  return response;
+ }finally{clearTimeout(timer);}
 }
-async function checked(url,path){
- const response=await fetchBounded(url);
- if(!response.ok)throw new Error("Missing "+path+" ("+response.status+")");
- const mime=response.headers.get("Content-Type")||"";
- if(path.endsWith(".js")&&!/(javascript|ecmascript)/i.test(mime))throw new Error("Invalid JS "+path);
- if(path.endsWith(".css")&&!/text\/css/i.test(mime))throw new Error("Invalid CSS "+path);
- if(path==="index.html"&&(!/text\/html/i.test(mime)||!(await response.clone().text()).includes('name="hemo-build" content="'+BUILD+'"')))throw new Error("Mismatched shell build");
- return response;
+async function hash(text){
+ const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));
+ return btoa(String.fromCharCode(...new Uint8Array(digest)));
+}
+async function validateShell(response){
+ if(!/text\/html/i.test(response.headers.get("Content-Type")||""))throw Error("Invalid HTML");
+ const html=await response.text();
+ if(!html.includes('name="hemo-build" content="'+BUILD+'"')||!html.includes("<!-- hemocount-shell-complete -->"))throw Error("Incomplete/mismatched app shell");
+ for(const [id,expected] of [["hemo-boot-shell",BOOT_HASH],["hemo-app-shell",APP_HASH]]){
+  const match=html.match(new RegExp('<script\\b[^>]*\\bid="'+id+'"[^>]*>([\\s\\S]*?)<\\/script>','i'));
+  if(!match||await hash(match[1].replace(/\r\n?/g,"\n"))!==expected)throw Error("Shell integrity: "+id);
+ }
 }
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- try{
-  // Validate the shell before fetching assets and recheck after downloading.
-  await cache.put(SHELL,await checked(SHELL,"index.html"));
-  for(let i=1;i<REQUIRED.length;i+=4){
-   const settled=await Promise.allSettled(REQUIRED.slice(i,i+4).map(async p=>cache.put(versioned(p),await checked(versioned(p),p))));
-   const failure=settled.find(r=>r.status==="rejected");if(failure)throw failure.reason;
-  }
-  await checked(SHELL,"index.html");
- }catch(e){await caches.delete(CACHE);throw e;}
- // Icons and manifest do not determine whether the counting workspace can boot.
- await Promise.allSettled([...optional].map(async url=>{const r=await fetchBounded(url,5000);if(r.ok)await cache.put(url,r);}));
+ try{await cache.put(SHELL,await bounded(SHELL,30000,validateShell));}
+ catch(e){await caches.delete(CACHE);throw e;}
+ // Optional assets are best-effort and fully time bounded, including slow bodies.
+ await Promise.allSettled([...optional].map(async url=>{
+  const r=await bounded(url,3000,async response=>{await response.arrayBuffer();});
+  await cache.put(url,r);
+ }));
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
- // Leave the previous two scoped shells for existing open tabs. Other PWA caches
- // and all localStorage/IndexedDB records are deliberately untouched.
  const old=(await caches.keys()).filter(k=>k!==CACHE&&k.startsWith("hemocount-v")&&k.endsWith(self.registration.scope));
  await Promise.all(old.slice(0,Math.max(0,old.length-2)).map(k=>caches.delete(k)));
  await self.clients.claim();
 })()));
-self.addEventListener("message",event=>{if(event.data?.type==="ACTIVATE_UPDATE")event.waitUntil(self.skipWaiting());});
+self.addEventListener("message",event=>{
+ if(event.data?.type==="ACTIVATE_UPDATE")event.waitUntil(self.skipWaiting());
+ if(event.data?.type==="GET_BUILD"&&event.ports[0])event.ports[0].postMessage({build:BUILD});
+});
 self.addEventListener("fetch",event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=="GET"||url.origin!==SCOPE.origin||req.headers.has("Authorization"))return;
- const navigation=req.mode==="navigate"&&(url.pathname===SCOPE.pathname||url.pathname===new URL("index.html",SCOPE).pathname);
- if(navigation){
+ const nav=req.mode==="navigate"&&(url.pathname===SCOPE.pathname||url.pathname===new URL("index.html",SCOPE).pathname);
+ if(nav){
   event.respondWith((async()=>{
-   const cache=await caches.open(CACHE);
-   // Explicit recovery bypasses a stale shell without unregistering the worker.
+   const cache=await caches.open(CACHE),hit=await cache.match(SHELL);
+   // Recovery is a deliberate network bypass, not the normal cached startup.
    if(url.searchParams.get("hemo_recovery")==="1")try{
-    const r=await fetchBounded(req,10000);if(r.ok&&/text\/html/i.test(r.headers.get("Content-Type")||""))return r;
+    const r=await bounded(req,hit?5000:30000,async res=>{
+     if(!/text\/html/i.test(res.headers.get("Content-Type")||""))throw Error("Not HTML");
+     await res.text();
+    });return r;
    }catch{}
-   const hit=await cache.match(SHELL);if(hit)return hit;
-   try{return await fetchBounded(req,10000);}catch{return unavailable();}
+   if(hit)return hit;
+   try{return await bounded(req,30000,async r=>{await r.text();});}catch{return unavailable();}
   })());return;
  }
- if(required.has(req.url)){
+ if(optional.has(req.url))event.respondWith((async()=>{
+  const c=await caches.open(CACHE),hit=await c.match(req);
+  return hit||bounded(req,5000,async r=>{await r.arrayBuffer();}).catch(()=>unavailable());
+ })());
+ // Legacy open tabs may request their own older VERSIONED static files.
+ // Never try to substitute a different version; exact matches only.
+ if(url.searchParams.has("hemo_v")&&req.destination!=="document"){
   event.respondWith((async()=>{
-   const cache=await caches.open(CACHE),hit=await cache.match(req);if(hit)return hit;
-   // A missing file from an older build must not silently be replaced by newer code.
-   try{await checked(SHELL,"index.html");const r=await checked(req.url,required.get(req.url));await cache.put(req,r.clone());return r;}catch{return unavailable();}
-  })());return;
+   const keys=(await caches.keys()).filter(k=>k.startsWith("hemocount-v")&&k.endsWith(self.registration.scope));
+   for(const k of keys){const hit=await(await caches.open(k)).match(req);if(hit)return hit;}
+   return fetch(req);
+  })());
  }
- if(optional.has(req.url))event.respondWith((async()=>{const c=await caches.open(CACHE);return await c.match(req)||fetch(req);})());
 });
