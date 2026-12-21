@@ -39,6 +39,34 @@ Object.assign(strings.en,{
  checkIntervals:"Set and confirm applicable laboratory intervals to interpret CBC values.",
  flagPrefix:"Analyzer flag",experiment:"Experimental · Expert review required",reviewed:"Review updated."
 });
+Object.assign(strings.en,{
+ refs:"Advanced · laboratory intervals",refsHelp:"Save custom lower and upper limits for this operator. Blank pairs stay unclassified in custom mode. Select the saved laboratory profile only if applicable.",
+ applyRefs:"",hasRefs:"Saved interval pairs",noRefs:"No custom intervals saved.",refSaved:"Intervals saved. Select your laboratory option when applicable.",
+ sampleContext:"Sample reference",adultAny:"Adult · sex unspecified",adultFemale:"Adult · female (nonpregnant)",adultMale:"Adult · male",special:"Other / pediatric / pregnancy / special context",localProfile:"My laboratory · applicable intervals",referenceTitle:"Reference profile",
+ previewNotice:"Adult preview. Select Other for children, pregnancy, recent transfusion or other special contexts; verify against lab ranges.",
+ adultAnyNotice:"Sex-dependent ranges are shown female / male; classification requires agreement.",
+ localNotice:"Saved lab intervals are used for this sample. Verify age, sex, method and clinical context.",
+ specialNotice:"No default CBC ranges applied. Select applicable saved lab intervals if available.",
+ refBoth:"Female / male",refUnavailable:"No interval",refPrefix:"Ref.",refProvenance:"CBC reference",previewReview:"Verify that the adult screening context and the reference profile apply to this sample before using this draft.",
+ pReferences:"Reference intervals unavailable, ambiguous by sex, or withheld for the listed values. Review the applicable laboratory intervals.",
+ pHb:"Hb is below the selected reference interval. Review MCV, RDW and RBC morphology.",pMultiple:"Multiple CBC cell-line parameters are below the selected intervals. Verify results and smear.",
+ within:"Within reference",noContext:"Cutoff direction needs confirmed microcytic anemia context. CBC interpretation is available independently.",checkIntervals:"Select the applicable sample reference or use your saved laboratory intervals.",
+ copyPreset:"Copy selected adult intervals to editor",copiedPreset:"Adult intervals copied for editing. Save to apply as your laboratory profile."
+});
+Object.assign(strings.fa,{
+ refs:"تنظیمات پیشرفته محدوده‌های مرجع",refsHelp:"حد پایین و بالا را برای آزمایشگاه خود ذخیره کنید. در حالت اختصاصی بازه‌های خالی طبقه‌بندی نمی‌شوند. فقط در صورت تناسب با نمونه از محدوده ذخیره‌شده استفاده کنید.",
+ applyRefs:"",hasRefs:"بازه مرجع ذخیره‌شده",noRefs:"محدوده اختصاصی ذخیره نشده است.",refSaved:"بازه‌ها ذخیره شدند؛ در صورت تناسب، گزینه آزمایشگاه من را انتخاب کنید.",
+ sampleContext:"مرجع نمونه",adultAny:"بزرگسال · جنس نامشخص",adultFemale:"بزرگسال · زن غیرباردار",adultMale:"بزرگسال · مرد",special:"سایر / کودک / بارداری / شرایط خاص",localProfile:"آزمایشگاه من · محدوده متناسب با نمونه",referenceTitle:"محدوده مرجع",
+ previewNotice:"پیش‌نمایش بزرگسالان؛ برای کودک، بارداری، انتقال خون اخیر یا شرایط خاص گزینه سایر را انتخاب کنید.",
+ adultAnyNotice:"بازه‌های وابسته به جنس به ترتیب زن / مرد نمایش داده می‌شوند؛ طبقه‌بندی فقط با هم‌خوانی هر دو انجام می‌شود.",
+ localNotice:"محدوده اختصاصی ذخیره‌شده اعمال شده؛ تناسب سن، جنس، روش و شرایط نمونه بررسی شود.",
+ specialNotice:"محدوده پیش‌فرض CBC اعمال نمی‌شود؛ در صورت وجود، محدوده اختصاصی متناسب با نمونه را انتخاب کنید.",
+ refBoth:"زن / مرد",refUnavailable:"بدون محدوده",refPrefix:"مرجع",refProvenance:"مرجع CBC",previewReview:"پیش از استفاده از پیش‌نویس، تناسب شرایط نمونه با غربالگری بزرگسالان و محدوده مرجع بررسی شود.",
+ pReferences:"بازه مرجع برای مقادیر مشخص‌شده در دسترس نیست، به جنس وابسته است یا به دلیل عدم اطمینان حذف شده؛ محدوده آزمایشگاه بررسی شود.",
+ pHb:"Hb کمتر از بازه انتخاب‌شده است؛ MCV، RDW و مورفولوژی RBC بررسی شود.",pMultiple:"چند پارامتر سلولی CBC کمتر از بازه انتخاب‌شده‌اند؛ صحت نتایج و اسمیر بررسی شود.",
+ within:"در محدوده مرجع",noContext:"جهت آستانه‌ها نیازمند تأیید زمینه کم‌خونی میکروسیتیک است. تفسیر CBC مستقل از این تأیید نمایش داده می‌شود.",checkIntervals:"مرجع متناسب با نمونه یا محدوده اختصاصی آزمایشگاه را انتخاب کنید.",
+ copyPreset:"انتقال بازه‌های انتخاب‌شده به ویرایشگر",copiedPreset:"بازه‌ها برای ویرایش منتقل شدند؛ برای ذخیره به عنوان مرجع آزمایشگاه، ذخیره را بزنید."
+});
 const tr=k=>strings[db.lang==="en"?"en":"fa"][k]??k;
 const fa=()=>db.lang!=="en";
 const fmt=n=>Number.isFinite(n)?Number(n.toFixed(3)).toString():"—";
@@ -53,17 +81,18 @@ let generatedDraft=null;
 let refs={},lastResult=null,lastSignature="",acknowledged=new Set(),identity="",draftEpoch=0,statusKey="ready",statusError=false,previousCBCCount=0;
 const sourceSignature=()=>JSON.stringify([session.target,session.counts,session.grades,session.plt,session.header.rawWbc]);
 const caseIdentity=()=>JSON.stringify([storageKey,activeProfile().id,session.header.sampleId,session.header.patientName]);
-const currentInput=()=>JSON.stringify([sourceSignature(),$("sreIron").value,spec.map(([k])=>$("sre-"+k).value),$("sreUseRefs").checked,$("sreCorrection").value,$("sreContext").checked,$("sreSchN").value,$("sreSchFound").value,$("srePopulation").value,Object.keys(flagNames).map(k=>$("sreFlag-"+k).checked),refs]);
+const currentInput=()=>JSON.stringify([sourceSignature(),$("sreIron").value,spec.map(([k])=>$("sre-"+k).value),$("sreRefMode").value,$("sreCorrection").value,$("sreContext").checked,$("sreSchN").value,$("sreSchFound").value,$("srePopulation").value,Object.keys(flagNames).map(k=>$("sreFlag-"+k).checked),refs]);
 const flagNames={plateletClumps:"clumps",rbcFragments:"fragments",wbcUnreliable:"unreliable",leftShift:"leftShift",nrbcFlag:"nrbcFlag"};
 host.innerHTML=`<div class="sre-shell">
  <div class="sre-hero"><div class="sre-top"><h1 data-sre="title"></h1><span class="sre-local" data-sre="local"></span></div><p class="sre-muted" data-sre="intro"></p>
  <div class="sre-context"><button type="button" data-jump="counter"><small data-sre="diff"></small><strong id="sreCount" dir="ltr"></strong><span data-sre="open"></span></button><button type="button" data-jump="morphology"><small data-sre="morph"></small><strong id="sreMorphCount"></strong><span data-sre="open"></span></button><button type="button" data-jump="report"><small data-sre="report"></small><strong id="sreSample"></strong><span data-sre="open"></span></button></div></div>
  <div class="sre-layout"><div class="sre-stack">
  <section class="sre-card"><div class="sre-heading"><h2 data-sre="cbc"></h2><span class="sre-muted" id="sreCBCCount" dir="ltr"></span></div><p class="sre-muted" data-sre="optional"></p>
+ <div class="sre-reference"><label class="sre-field"><span class="sre-name" data-sre="sampleContext"></span><select id="sreRefMode"><option value="adult" data-sre="adultAny"></option><option value="female" data-sre="adultFemale"></option><option value="male" data-sre="adultMale"></option><option value="special" data-sre="special"></option><option value="custom" data-sre="localProfile"></option></select></label><p id="sreRefSource" class="sre-muted"></p></div>
  <div class="sre-grid" id="sreCBC"></div>
  <div class="sre-stack" id="sreCorrectionWrap" hidden><label class="sre-field"><span class="sre-name" data-sre="correction"></span><select id="sreCorrection"><option value="unknown" data-sre="unknown"></option><option value="corrected" data-sre="corrected"></option></select></label><p class="sre-muted" data-sre="correctionHint"></p></div>
- <details id="sreRefDetails"><summary data-sre="refs"></summary><p class="sre-muted" data-sre="refsHelp"></p><div id="sreRefFields" class="sre-ref-list"></div><button type="button" id="sreSaveRefs" data-sre="saveRefs"></button><p class="sre-muted" id="sreRefMessage" role="status"></p></details>
- <p class="sre-muted" id="sreRefCount"></p><label class="sre-check" id="sreUseRefsWrap" hidden><input type="checkbox" id="sreUseRefs"><span data-sre="applyRefs"></span></label>
+ <details id="sreRefDetails"><summary data-sre="refs"></summary><p class="sre-muted" data-sre="refsHelp"></p><button type="button" id="sreCopyPreset" data-sre="copyPreset"></button><div id="sreRefFields" class="sre-ref-list"></div><button type="button" id="sreSaveRefs" data-sre="saveRefs"></button><p class="sre-muted" id="sreRefMessage" role="status"></p></details>
+ <p class="sre-muted" id="sreRefCount" hidden></p>
  <details id="sreAdvanced"><summary data-sre="advanced"></summary><div class="sre-stack">
  <label class="sre-field"><span class="sre-name" data-sre="ironStatus"></span><select id="sreIron"><option value="unknown" data-sre="unknown"></option><option value="deficient" data-sre="deficient"></option><option value="adequate" data-sre="adequate"></option></select></label>
  <p class="sre-muted" data-sre="ironInfo"></p><h3 data-sre="sch"></h3><div class="sre-grid"><label class="sre-field"><span data-sre="examined"></span><input type="number" min="0" step="1" inputmode="numeric" id="sreSchN"></label><label class="sre-field"><span data-sre="found"></span><input type="number" min="0" step="1" inputmode="numeric" id="sreSchFound"></label><label class="sre-field"><span data-sre="population"></span><select id="srePopulation"><option value="" data-sre="selectPop"></option><option value="adult" data-sre="adult"></option><option value="term-neonate" data-sre="term"></option><option value="preterm-neonate" data-sre="preterm"></option></select></label></div><h3 data-sre="analyzer"></h3><div class="sre-items" id="sreFlags"></div></div></details>
@@ -83,7 +112,7 @@ host.innerHTML=`<div class="sre-shell">
 for(const [k,u] of spec){
  const f=el("div","sre-field"),label=el("label",null,k),unit=el("span","sre-unit",u),i=el("input");
  i.id="sre-"+k;i.type="number";i.inputMode="decimal";i.min="0";i.step="any";i.placeholder="—";label.htmlFor=i.id;label.dir="ltr";unit.dir="ltr";
- f.append(label,unit,i);$("sreCBC").append(f);
+ const ref=el("small","sre-field-range");ref.id="sreRange-"+k;ref.dir="ltr";f.append(label,unit,i,ref);$("sreCBC").append(f);
  const rr=el("div","sre-ref-row"),name=el("strong",null,k);
  rr.append(name);
  for(const bound of ["low","high"]){const i=el("input");i.id="sre-"+k+"-"+bound;i.type="number";i.min="0";i.step="any";i.inputMode="decimal";i.dataset.bound=bound;i.dataset.param=k;rr.append(i);}
@@ -112,23 +141,44 @@ function refreshContext(){
  const filled=spec.filter(([k])=>$("sre-"+k).value!=="").length;
  $("sreCBCCount").textContent=filled+" / "+spec.length;
  $("sreCorrectionWrap").hidden=$("sre-WBC").value==="";
- if(filled>0&&previousCBCCount===0)$("sreIndexDetails").open=true;
+
  if(!filled&&previousCBCCount>0)$("sreIndexDetails").open=false;
  previousCBCCount=filled;
 }
-function renderRefsCount(){const n=Object.keys(refs).length;$("sreRefCount").textContent=n?tr("hasRefs")+": "+n:tr("noRefs");$("sreUseRefs").disabled=!n;$("sreUseRefsWrap").hidden=!n;}
+const referenceMode=()=>$("sreRefMode").value;
+const isAdultPreview=()=>HemoSRE.adultPreview(referenceMode());
+function referenceName(){
+ const k={adult:"adultAny",female:"adultFemale",male:"adultMale",special:"special",custom:"localProfile"}[referenceMode()];
+ return tr(k)+(isAdultPreview()?" · "+HemoSRE.REFERENCE_SOURCE.label:"");
+}
+function referenceLabel(intervals){
+ return intervals.length?intervals.map(a=>fmt(a.low)+"–"+fmt(a.high)).join(" / "):"—";
+}
+function renderRefsCount(){
+ const n=Object.keys(refs).length,mode=referenceMode();
+ $("sreRefCount").textContent=n?tr("hasRefs")+": "+n:tr("noRefs");
+ $("sreRefCount").hidden=!$("sreRefDetails").open;
+ $("sreCopyPreset").hidden=!["female","male"].includes(mode);
+ $("sreRefMode").querySelector('[value="custom"]').disabled=!n;
+ const out=$("sreRefSource");out.replaceChildren();
+ if(isAdultPreview()){
+  const link=el("a",null,HemoSRE.REFERENCE_SOURCE.label);link.href=HemoSRE.REFERENCE_SOURCE.url;link.target="_blank";link.rel="noopener noreferrer";out.append(link," · ",tr("previewNotice"));
+  if(mode==="adult")out.append(" "+tr("adultAnyNotice"));
+ }else out.textContent=tr(mode==="custom"?"localNotice":"specialNotice");
+}
+$("sreRefDetails").addEventListener("toggle",renderRefsCount);
 function loadRefs(){
  refs={};try{const saved=JSON.parse(localStorage.getItem(rangeKey())||"{}");for(const [k] of spec){const v=saved[k];if(v&&Number.isFinite(v.low)&&Number.isFinite(v.high)&&v.low>=0&&v.high>v.low)refs[k]=v;}}catch{}
  for(const [k] of spec)for(const b of ["low","high"])$("sre-"+k+"-"+b).value=refs[k]?.[b]??"";
- $("sreUseRefs").checked=false;$("sreRefMessage").textContent="";renderRefsCount();
+ $("sreRefMessage").textContent="";renderRefsCount();
 }
 function readCBC(){
- return Object.fromEntries(spec.map(([k])=>[k,{value:$("sre-"+k).value,...($("sreUseRefs").checked?refs[k]:{})}]));
+ return Object.fromEntries(spec.map(([k])=>[k,{value:$("sre-"+k).value,intervals:HemoSRE.referenceIntervals(referenceMode(),k,refs)}]));
 }
 function getOptions(){
  const sch={};if($("sreSchN").value!==""||$("sreSchFound").value!==""){sch.examined=$("sreSchN").value;sch.found=$("sreSchFound").value;sch.population=$("srePopulation").value;}
  const flags=Object.fromEntries(Object.keys(flagNames).map(k=>[k,$("sreFlag-"+k).checked]));
- return {target:session.target,ironStatus:$("sreIron").value,wbcCorrected:$("sreCorrection").value==="corrected"&&Number($("sre-WBC").value)>0&&!session.counts.smudge&&!flags.wbcUnreliable,morphology:{...session.grades},microcyticContextConfirmed:$("sreContext").checked,schistocytes:sch,flags};
+ return {target:session.target,ironStatus:$("sreIron").value,wbcCorrected:$("sreCorrection").value==="corrected"&&Number($("sre-WBC").value)>0&&!session.counts.smudge&&!flags.wbcUnreliable,morphology:{...session.grades},microcyticContextConfirmed:$("sreContext").checked,adultScreeningPreview:isAdultPreview(),schistocytes:sch,flags};
 }
 // Use the counter's reporting groups for both percentages and review prompts.
 function getCounts(){
@@ -145,7 +195,7 @@ function subtypeNotes(){
 function calculate(){
  const cbc=readCBC(),opts=getOptions();
  // Do not classify a potentially uncorrected WBC or an unreliable analyzer WBC.
- if((session.counts.nrbc>0&&$("sreCorrection").value!=="corrected")||opts.flags.wbcUnreliable){delete cbc.WBC.low;delete cbc.WBC.high;}
+ if((session.counts.nrbc>0&&$("sreCorrection").value!=="corrected")||opts.flags.wbcUnreliable){cbc.WBC.intervals=[];}
  return HemoSRE.analyze(cbc,getCounts(),opts);
 }
 function evidenceText(e){
@@ -191,7 +241,15 @@ function showComments(r){
  }
 }
 function renderIndices(){
- const r=calculate();showComments(r);const list=$("sreIndexList"),more=$("sreIndexMore");list.replaceChildren();more.replaceChildren();
+ const r=calculate();showComments(r);
+ for(const [k] of spec){
+  const f=r.facts[k],ref=$("sreRange-"+k),i=$("sre-"+k);
+  const symbol=f.status==="low"?" ↓":f.status==="high"?" ↑":f.status==="within"?" ✓":"";
+  ref.textContent=referenceLabel(f.intervals)+symbol;
+  ref.title=(f.intervals.length===2?tr("refBoth")+" · ":"")+tr("refPrefix")+" "+referenceLabel(f.intervals)+(f.value!==null?" · "+tr(trField(f.status)):"");
+  ref.dataset.state=f.status;i.dataset.state=f.status;
+ }
+ const list=$("sreIndexList"),more=$("sreIndexMore");list.replaceChildren();more.replaceChildren();
  for(const [i,x] of r.indices.entries()){
   const item=el("div","sre-index"),label=el("strong",null,x.name),value=el("span","sre-value",fmt(x.value)),formula=el("small",null,x.formula+" · "+tr("cutoff")+" "+x.cutoff),hint=el("small",null,x.value===null?tr("requires")+" "+x.missing.join(", "):tr(x.direction));
   formula.dir="ltr";item.append(label,value,formula,hint);(i<3?list:more).append(item);
@@ -207,7 +265,7 @@ function invalidate(key="changed"){
 function resetCase(){
  for(const [k] of spec)$("sre-"+k).value="";
  for(const k of Object.keys(flagNames))$("sreFlag-"+k).checked=false;
- $("sreIron").value="unknown";$("sreCorrection").value="unknown";$("sreContext").checked=false;$("sreSchN").value="";$("sreSchFound").value="";$("srePopulation").value="";
+ $("sreRefMode").value="adult";$("sreIron").value="unknown";$("sreCorrection").value="unknown";$("sreContext").checked=false;$("sreSchN").value="";$("sreSchFound").value="";$("srePopulation").value="";
  invalidate("caseChanged");loadRefs();identity=caseIdentity();refreshContext();renderIndices();setStatus("caseChanged");
 }
 function checkSource(){
@@ -239,6 +297,7 @@ function prompts(r,opts){
 
  if(r.total>0&&!r.complete)add("incomplete","pIncomplete",r.total+" / "+session.target);
  if(r.total>0&&r.facts.WBC.value!==null&&!opts.wbcCorrected&&!c.smudge&&!opts.flags.wbcUnreliable)add("wbc","pWbc");
+ if(isAdultPreview()&&spec.some(([k])=>r.facts[k].value!==null))add("preview","previewReview");
  const unknown=spec.filter(([k])=>r.facts[k].value!==null&&r.facts[k].status==="unknown").map(([k])=>k);
  if(unknown.length)add("references","pReferences",unknown.join(", "));
  const flags={SCH_COUNT_QC:"pSchQC",SCH_POPULATION:"pSchPop",SCH_ABOVE_REFERENCE:"pSchHigh",MORPH_GRADE_REVIEW:"pGrade",ISLH_30:"pAnalyzerClump",FRC_SCREEN:"pAnalyzerFrc",ISLH_26:"pAnalyzerWbc",ISLH_34:"pAnalyzerLeft",ISLH_40:"pAnalyzerNrbc"};
@@ -257,7 +316,7 @@ function renderResult(){
  $("sreResultsStack").hidden=false;
  const {r,opts,items}=lastResult;const out=$("sreOutput"),reviews=$("sreReviewList");out.replaceChildren();reviews.replaceChildren();
  const available=spec.filter(([k])=>r.facts[k].value!==null);
- if(available.length){out.append(el("h3",null,tr("facts")));const facts=el("div","sre-facts");for(const [k,u] of available){const f=r.facts[k],card=el("div","sre-fact");card.dataset.state=f.status;card.append(el("small",null,k+" · "+u),el("strong",null,fmt(f.value)),el("small",null,tr(trField(f.status))));facts.append(card);}out.append(facts);}else out.append(el("p","sre-muted",tr("noCBC")));
+ if(available.length){out.append(el("h3",null,tr("facts")),el("p","sre-muted",referenceName()));const facts=el("div","sre-facts");for(const [k,u] of available){const f=r.facts[k],card=el("div","sre-fact");card.dataset.state=f.status;card.append(el("small",null,k+" · "+u),el("strong",null,fmt(f.value)),el("small",null,tr(trField(f.status))),el("small",null,referenceLabel(f.intervals)));facts.append(card);}out.append(facts);}else out.append(el("p","sre-muted",tr("noCBC")));
  if(r.total>0){row(out,tr("count"),r.total+" / "+session.target);out.append(el("p","sre-muted",tr(r.complete?"complete":"incomplete")));for(const [k,d] of Object.entries(r.differential))if(d.count>0)row(out,cellName(k),d.count+(r.complete?(" · "+fmt(d.percent)+"%"):"")+(d.absolute!==null?" · "+fmt(d.absolute)+" "+tr("abs"):""));if(session.counts.nrbc&&r.nrbcPer100!==null&&r.complete)row(out,tr("nrbc"),fmt(r.nrbcPer100));}else out.append(el("p","sre-muted",tr("noDiff")));
  for(const note of subtypeNotes())row(out,note.name,note.value);
  if(session.counts.smudge)out.append(el("p","sre-muted",tr("smudge")));
@@ -289,7 +348,8 @@ function makeDraft(){
  checkSource();if(!lastResult||$("sreMake").disabled)return;
  const {r,items}=lastResult;const lines=[tr("draftHeading")];
  if(session.header.sampleId)lines.push((fa()?"کد نمونه: ":"Sample ID: ")+session.header.sampleId);
- for(const [k,u] of spec){const f=r.facts[k];if(f.value!==null)lines.push(k+": "+fmt(f.value)+" "+u+" · "+tr(trField(f.status)));}
+ if(spec.some(([k])=>r.facts[k].value!==null)){lines.push(tr("refProvenance")+": "+referenceName());if(referenceMode()==="adult")lines.push(tr("adultAnyNotice"));}
+ for(const [k,u] of spec){const f=r.facts[k];if(f.value!==null)lines.push(k+": "+fmt(f.value)+" "+u+" · "+tr(trField(f.status))+" · "+tr("refPrefix")+" "+referenceLabel(f.intervals));}
  if(r.total){lines.push(tr("count")+": "+r.total+" / "+session.target+" · "+tr(r.complete?"complete":"incomplete"));for(const [k,d] of Object.entries(r.differential))if(d.count>0)lines.push(cellName(k)+": "+d.count+(r.complete?" · "+fmt(d.percent)+"%":"")+(d.absolute!==null?" · "+fmt(d.absolute)+" ×10⁹/L":""));}
  for(const note of subtypeNotes())lines.push(note.name+": "+note.value);
  if(session.counts.nrbc)lines.push("NRBC: "+session.counts.nrbc+(r.complete&&r.nrbcPer100!==null?" · "+fmt(r.nrbcPer100)+" / 100 WBC":""));
@@ -312,15 +372,25 @@ function makeDraft(){
 $("sreSaveRefs").onclick=()=>{
  const next={};for(const [k] of spec){const a=$("sre-"+k+"-low"),b=$("sre-"+k+"-high");if(a.value===""&&b.value===""&&a.validity.valid&&b.validity.valid)continue;
  if(!a.validity.valid||!b.validity.valid||a.value===""||b.value===""||!Number.isFinite(+a.value)||!Number.isFinite(+b.value)||+a.value<0||+b.value<=+a.value){$("sreRefMessage").textContent=tr("refError");a.focus();return;}next[k]={low:+a.value,high:+b.value};}
- try{localStorage.setItem(rangeKey(),JSON.stringify(next));refs=next;$("sreUseRefs").checked=false;renderRefsCount();invalidate();renderIndices();$("sreRefMessage").textContent=tr("refSaved");}catch{$("sreRefMessage").textContent=tr("refStorage");}
+ try{localStorage.setItem(rangeKey(),JSON.stringify(next));refs=next;if(referenceMode()==="custom"&&!Object.keys(refs).length)$("sreRefMode").value="special";renderRefsCount();invalidate();renderIndices();$("sreRefMessage").textContent=tr("refSaved");}catch{$("sreRefMessage").textContent=tr("refStorage");}
+};
+$("sreCopyPreset").onclick=()=>{
+ // Copy the full, explicitly selected female or male adult profile.
+ if(!["female","male"].includes(referenceMode()))return;
+ for(const [k] of spec){const v=HemoSRE.referenceIntervals(referenceMode(),k);if(v.length!==1)continue;for(const b of ["low","high"])$("sre-"+k+"-"+b).value=v[0][b];}
+ $("sreRefMessage").textContent=tr("copiedPreset");
 };
 $("sreRun").onclick=run;$("sreClear").onclick=()=>{resetCase();setStatus("ready");};$("sreMake").onclick=makeDraft;
 $("sreCopy").onclick=async()=>{checkSource();const epoch=draftEpoch;if($("sreCopy").disabled||!$("sreDraft").value)return;try{await navigator.clipboard.writeText($("sreDraft").value);if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copied");}catch{if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copyFail");}};
 host.addEventListener("input",e=>{
  if(e.target.closest("#sreReviewList,#sreDraftWrap"))return;
- if(e.target.closest("#sreRefDetails")){
-  $("sreUseRefs").checked=false;
+ if(e.target.closest("#sreRefFields")){
   $("sreRefMessage").textContent="";
+  return; // Editing is staged; saved limits and the current review stay in force until Save.
+ }
+ if(e.target.id==="sreRefMode"){
+  $("sreContext").checked=false;
+  renderRefsCount();
  }
  if(e.target.id==="sre-WBC")$("sreCorrection").value="unknown";
  invalidate();refreshContext();renderIndices();

@@ -26,12 +26,30 @@ function discrimination(facts,eligible){
   return {id,name,formula,cutoff,requires,missing,value,direction,source:INDEX_SOURCE};
  });
 }
+// Michigan Medicine MLabs, Sysmex XN-9000 adult column, updated January 2021.
+const REFERENCE_SOURCE=Object.freeze({id:"umich-xn9000-2021",label:"Michigan Medicine · Sysmex XN-9000 (2021)",url:"https://mlabs.umich.edu/tests/complete-blood-count-cbc"});
+const COMMON=Object.freeze({WBC:[4,10],MCV:[79,99],MCH:[27,32],MCHC:[32,35],RDW:[11.5,15],PLT:[150,400]});
+const SEX=Object.freeze({female:{RBC:[3.9,5],Hb:[12,16],Hct:[36,48]},male:{RBC:[4.4,5.7],Hb:[13.5,17],Hct:[40,50]}});
+const adultPreview=mode=>["adult","female","male"].includes(mode);
+function referenceIntervals(mode,key,custom={}){
+ const pair=v=>Array.isArray(v)&&v.length===2&&v.every(a=>typeof a==="number"&&Number.isFinite(a))&&v[0]>=0&&v[1]>v[0]?{low:v[0],high:v[1]}:null;
+ if(mode==="custom"){const v=custom[key];const r=pair([v?.low,v?.high]);return r?[r]:[];}
+ if(!adultPreview(mode))return [];
+ if(COMMON[key])return [pair(COMMON[key])];
+ if(mode==="adult")return [pair(SEX.female[key]),pair(SEX.male[key])].filter(Boolean);
+ const r=pair(SEX[mode][key]);return r?[r]:[];
+}
 function analyze(cbc={},counts={},options={}){
  const facts={}, warnings=[], patterns=[];
  for(const key of ["WBC","RBC","Hb","Hct","MCV","MCH","MCHC","RDW","PLT"]){
   const item=cbc[key]||{},v=number(item.value),lo=number(item.low),hi=number(item.high);
-  const valid=lo!==null&&hi!==null&&hi>lo;
-  facts[key]={value:v,referenceValid:valid,status:v===null?"missing":!valid?"unknown":v<lo?"low":v>hi?"high":"within"};
+  // Unknown sex: classify only when both published adult intervals agree.
+  // Explicit interval arrays take precedence, including an empty array.
+  const candidates=Array.isArray(item.intervals)?item.intervals:[{low:lo,high:hi}];
+  const intervals=candidates.filter(a=>a&&typeof a.low==="number"&&typeof a.high==="number"&&Number.isFinite(a.low)&&Number.isFinite(a.high)&&a.low>=0&&a.high>a.low).map(a=>({low:a.low,high:a.high}));
+  const valid=intervals.length>0&&intervals.length===candidates.length;
+  const states=valid?intervals.map(a=>v<a.low?"low":v>a.high?"high":"within"):[];
+  facts[key]={value:v,referenceValid:valid,status:v===null?"missing":valid&&states.every(a=>a===states[0])?states[0]:"unknown",intervals:valid?intervals:[]};
   if(item.value!=null&&item.value!==""&&v===null)warnings.push(key+": invalid value");
  }
  const status=k=>facts[k].status;
@@ -103,5 +121,5 @@ function analyze(cbc={},counts={},options={}){
  }
  return {comments,reviewFlags,indices,derived,consistency,facts,patterns,warnings,total,complete,differential,nrbcPer100:!invalid&&total>0&&Number.isSafeInteger(nrbc)?100*nrbc/total:null};
 }
-const api=Object.freeze({analyze});if(typeof module==="object"&&module.exports)module.exports=api;else root.HemoSRE=api;
+const api=Object.freeze({analyze,referenceIntervals,adultPreview,REFERENCE_SOURCE});if(typeof module==="object"&&module.exports)module.exports=api;else root.HemoSRE=api;
 })(typeof globalThis!=="undefined"?globalThis:this);

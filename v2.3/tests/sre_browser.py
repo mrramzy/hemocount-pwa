@@ -41,13 +41,48 @@ with sync_playwright() as p:
   args.screenshots.mkdir(parents=True,exist_ok=True)
   page.screenshot(path=str(args.screenshots/"sre-mobile-fa.png"),full_page=True)
  page.locator("#sreRun").click();assert "داده‌ای" in page.locator("#sreStatus").inner_text()
+ # Quick mode: suggested interpretation and range classification without entering any intervals.
+ assert page.locator("#sreRefMode").input_value()=="adult"
+ assert page.locator("#sreContext").is_hidden()
+ for k,v in {"RBC":5.85,"Hb":9.8,"MCV":65,"MCH":17.8,"RDW":19}.items():
+  page.locator("#sre-"+k).fill(str(v))
+ assert page.locator('[data-pattern="overlap"]').is_visible()
+ assert "↓" in page.locator("#sreRange-Hb").inner_text()
+ page.locator("#sre-Hb").fill("12.8")
+ assert page.locator("#sreRange-Hb").get_attribute("data-state")=="unknown"
+ page.locator("#sreRefMode").select_option("female")
+ assert page.locator("#sreRange-Hb").get_attribute("data-state")=="within"
+ page.locator("#sreRefMode").select_option("male")
+ assert page.locator("#sreRange-Hb").get_attribute("data-state")=="low"
+ page.locator("#sre-Hb").fill("9.8")
+ page.locator("#sreRun").click()
+ for i in page.locator("#sreReviewList input").all():i.check()
+ page.locator("#sreMake").click()
+ quick=page.locator("#sreDraft").input_value()
+ assert "Michigan Medicine" in quick and "13.5–17" in quick
+ print("QUICK-DRAFT",quick)
+ if args.screenshots:(args.screenshots/"SRE-QUICK.txt").write_text(quick,encoding="utf-8")
+ page.locator("#sreRefDetails summary").click()
+ page.locator("#sreCopyPreset").click()
+ assert page.locator("#sre-Hb-low").input_value()=="13.5"
+ assert page.locator("#sre-Hb-high").input_value()=="17"
+ assert page.locator("#sreRefMode").input_value()=="male"
+ assert page.locator("#sreDraft").input_value()==quick
+ page.locator("#sreRefDetails summary").click()
+ page.locator("#sreRefMode").select_option("special")
+ assert page.locator("#sreDraftWrap").is_hidden()
+ assert not page.locator('[data-pattern="overlap"]').is_visible()
+ assert page.locator("#sreRange-Hb").get_attribute("data-state")=="unknown"
+ page.locator("#sreClear").click()
+ print("PASS default adult ranges, no setup, sex-aware classification, special contexts, draft provenance/invalidation")
  # actual user edits
  for k,v in {"RBC":5,"Hb":10,"MCV":65,"MCH":20,"MCHC":32,"RDW":14,"WBC":7,"PLT":120,"Hct":32.5}.items():page.locator("#sre-"+k).fill(str(v))
  page.locator("#sreRefDetails summary").click()
  for k,lo,hi in [("Hb",12,16),("MCV",80,100),("WBC",4,11),("PLT",150,450)]:
   page.locator("#sre-"+k+"-low").fill(str(lo));page.locator("#sre-"+k+"-high").fill(str(hi))
  page.locator("#sreSaveRefs").click();page.locator("#sreRefDetails summary").click()
- page.locator("#sreUseRefs").check();page.locator("#sreContext").check()
+ page.locator("#sreRefMode").select_option("custom");page.locator("#sreIndexDetails summary").first.click() if page.locator("#sreContext").is_hidden() else None
+ page.locator("#sreContext").check()
  assert "260" in page.locator("#sreIndexList").inner_text()
  assert "81.25" in page.locator("#sreIndexList").inner_text()
  # synthetic active counts through existing cell function; same underlying session
@@ -81,8 +116,8 @@ with sync_playwright() as p:
  assert page.locator("#sreResultsStack").is_hidden()
  new_sample()
  assert page.locator("#sre-Hb").input_value()==""
- assert not page.locator("#sreUseRefs").is_checked()
- assert "Saved interval pairs: 4" in page.locator("#sreRefCount").inner_text()
+ assert page.locator("#sreRefMode").input_value()=="adult"
+ assert "Saved interval pairs: 4" in page.locator("#sreRefCount").text_content()
  # morphology-only sample
  page.evaluate("session.grades={target:'1+',micro:'2+'}; renderAll()");page.locator("#sreRun").click()
  assert "Morphology" in page.locator("#sreOutput").inner_text() or "Target Cell" in page.locator("#sreOutput").inner_text()
@@ -95,7 +130,12 @@ with sync_playwright() as p:
  ctx.set_offline(True);page.reload(wait_until="domcontentloaded");page.locator("#tabSmartReview").click()
  assert page.locator("#sreCBC input").count()==9
  assert page.locator("#sre-Hb").input_value()==""
- assert "Saved interval pairs: 4" in page.locator("#sreRefCount").inner_text()
+ assert "Saved interval pairs: 4" in page.locator("#sreRefCount").text_content()
+ # Confirm default offline operation independent of custom ranges.
+ assert page.locator("#sreRefMode").input_value()=="adult"
+ page.locator("#sre-Hb").fill("9.8");page.locator("#sre-MCV").fill("65")
+ assert page.locator('[data-pattern="micro"]').is_visible()
+ page.locator("#sreClear").click()
  # Reproduce the prior SRE-001 case offline in a clean guest session.
  new_sample()
  assert page.locator("#sreInterpretation").is_hidden()
@@ -122,8 +162,10 @@ with sync_playwright() as p:
   page.locator("#sre-"+k+"-high").fill(str(hi))
  page.locator("#sreSaveRefs").click()
  page.locator("#sreRefDetails summary").click()
- page.locator("#sreUseRefs").check()
+ page.locator("#sreRefMode").select_option("custom")
  assert page.locator('[data-pattern="micro"]').is_visible()
+ assert page.locator("#sreRange-WBC").get_attribute("data-state")=="unknown"
+ page.locator("#sreIndexDetails summary").first.click() if page.locator("#sreContext").is_hidden() else None
  page.locator("#sreContext").check()
  card=page.locator('[data-pattern="overlap"]')
  assert card.is_visible() and "فقر آهن همراه" in card.inner_text()
@@ -143,7 +185,7 @@ with sync_playwright() as p:
  for fraction in ["60%","32%","6%","2%"]:assert fraction in text
  if args.screenshots:
   (args.screenshots/"SRE-001.txt").write_text(text,encoding="utf-8")
- assert text==(version/"tests"/"SRE-001.txt").read_text(encoding="utf-8")
+ assert text==(version/"tests"/"SRE-001.txt").read_text(encoding="utf-8").rstrip("\n")
  print("SRE-001",text)
  page.locator("#sreDraft").fill("Expert edit")
  for _ in range(2):

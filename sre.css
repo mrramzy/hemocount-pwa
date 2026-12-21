@@ -81,3 +81,9 @@
 @media(min-width:761px){
  #smartReview .sre-layout:has(#sreResultsStack[hidden])>.sre-stack:first-child>.sre-card:first-child{grid-row:span 2}
 }
+
+#smartReview .sre-reference{display:grid;gap:5px;padding:9px;border-radius:10px;background:var(--bg);border:1px solid var(--border)}
+#smartReview .sre-reference select{font-size:16px}
+#smartReview .sre-reference .sre-muted{font-size:.72rem}
+#smartReview .sre-field-range{color:var(--muted);font-size:.65rem;line-height:1.35;overflow-wrap:anywhere}
+#smartReview :is(.sre-field-range,input)[data-state=low],#smartReview :is(.sre-field-range,input)[data-state=high]{color:var(--warn)}

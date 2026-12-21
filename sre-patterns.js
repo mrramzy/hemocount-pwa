@@ -59,7 +59,7 @@ function evaluate(facts,indices,options={},differential={}){
  const low=k=>facts[k].status==="low", high=k=>facts[k].status==="high";
  const usable=k=>["within","low","high"].includes(facts[k].status);
  const iron=["deficient","adequate"].includes(options.ironStatus)?options.ironStatus:"unknown";
- const screened=options.microcyticContextConfirmed===true;
+ const screened=options.microcyticContextConfirmed===true||options.adultScreeningPreview===true;
  const conflict=(has("micro")&&has("macro"))||(high("MCV")&&has("micro"))||(low("MCV")&&has("macro"));
  const blocked=has("agglut")||conflict;
  const dirs=new Set(indices.map(i=>i.direction));
@@ -107,7 +107,7 @@ function evaluate(facts,indices,options={},differential={}){
   if(iron==="deficient")keys.push("repeat");
   emit(id,keys,["Hb","MCV","RBC","MCH","RDW"],["micro","hypo","target"],
    ["micro","iron","hemoglobin",...(discordant?["indices"]:[])],
-   {missing:["RBC","MCH","RDW"].filter(k=>!usable(k)),needsContext:!screened&&increased,discordant});
+   {missing:["RBC","MCH","RDW"].filter(k=>!usable(k)),needsContext:options.microcyticContextConfirmed!==true&&increased,discordant});
   const evidence=comments.at(-1).evidence;
   if(iron!=="unknown")evidence.push({kind:"iron",key:iron});
   if(discordant)for(const direction of ["btt","ida"]){
