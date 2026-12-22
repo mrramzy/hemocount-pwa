@@ -18,7 +18,7 @@
   stale:["New offline version ready — restart when ready","نسخه آفلاین جدید آماده است؛ در فرصت مناسب باز کنید"]
  };
  function paint(){
-  const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m);
+  const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m)+" · "+tr("Build","بیلد")+" "+window.HemoBoot.build.split("-").at(-1);
   installStatus.textContent=offlineReady?tr("Offline files are ready on this device.","فایل‌های آفلاین روی این دستگاه آماده‌اند."):tr("You can count now. Keep this page open until offline files are ready.","اکنون می‌توانید بشمارید؛ تا آماده شدن فایل‌های آفلاین صفحه را باز نگه دارید.");
   checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");checkButton.title=checkButton.textContent;checkButton.setAttribute("aria-label",checkButton.textContent);
   checkButton.disabled=!supported||state==="checking"||applying;

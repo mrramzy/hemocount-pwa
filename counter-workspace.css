@@ -208,3 +208,12 @@ body main>.tabs{margin-bottom:12px}
 .miller-formula:empty{display:none}
 main .panel.active,.tabs{touch-action:pan-y pinch-zoom}
 main .panel.active :is(summary,.cell-card,.grouped-card),.tabs button{user-select:none;-webkit-user-select:none}
+
+/* Gesture feedback: no horizontal page scroll, tracking feels immediate, and
+   only the destination panel animates after a successful gesture. */
+html{overflow-x:clip}
+main .panel.swipe-tracking{transform:translate3d(var(--hemo-swipe-offset,0px),0,0);will-change:transform}
+main .panel.swipe-enter{animation:hemo-swipe-enter .16s cubic-bezier(.2,.75,.2,1) both}
+main .panel.swipe-enter.swipe-tracking{animation:none}
+@keyframes hemo-swipe-enter{from{transform:translate3d(var(--hemo-swipe-enter,0px),0,0);opacity:.9}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){main .panel.swipe-tracking{transform:none}main .panel.swipe-enter{animation:none}}

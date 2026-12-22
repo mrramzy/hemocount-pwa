@@ -753,11 +753,17 @@ function renderAll() {
 document.querySelectorAll(".tabs button").forEach(b => {
   b.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active","swipe-enter"));
     b.classList.add("active");
     if(b.dataset.tab!=="counter"){stopCountVoice();document.body.classList.remove("counter-focus");}
     document.getElementById(b.dataset.tab).classList.add("active");
-    renderAll();
+    // Navigating does not change locale, data or network state. Avoid rebuilding
+    // all hidden panels and broadcasting hemo-language on every swipe.
+    for(const tab of document.querySelectorAll(".tabs button"))tab.setAttribute("aria-pressed",String(tab===b));
+    if(b.dataset.tab==="counter")renderCounter();
+    else if(b.dataset.tab==="morphology")renderMorph();
+    else if(b.dataset.tab==="report")renderReport(false);
+    else if(b.dataset.tab==="history")renderProfileAndHistory();
   };
 });
 

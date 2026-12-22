@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261222e" />
+  <meta name="hemo-build" content="3.0.0-beta.2-20261222f" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-Q75VwqxsL8IwoaNLEaQOiNOVKrPzuNVz7wWiq9BT7pQ='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-WlY2MaYFc/AHmvM7YXgdZiVEuWWVscrHxDnYH4h4Yd4='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -245,6 +245,15 @@ body main>.tabs{margin-bottom:12px}
 .miller-formula:empty{display:none}
 main .panel.active,.tabs{touch-action:pan-y pinch-zoom}
 main .panel.active :is(summary,.cell-card,.grouped-card),.tabs button{user-select:none;-webkit-user-select:none}
+
+/* Gesture feedback: no horizontal page scroll, tracking feels immediate, and
+   only the destination panel animates after a successful gesture. */
+html{overflow-x:clip}
+main .panel.swipe-tracking{transform:translate3d(var(--hemo-swipe-offset,0px),0,0);will-change:transform}
+main .panel.swipe-enter{animation:hemo-swipe-enter .16s cubic-bezier(.2,.75,.2,1) both}
+main .panel.swipe-enter.swipe-tracking{animation:none}
+@keyframes hemo-swipe-enter{from{transform:translate3d(var(--hemo-swipe-enter,0px),0,0);opacity:.9}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){main .panel.swipe-tracking{transform:none}main .panel.swipe-enter{animation:none}}
 
 /* sre.css */
 /* Smart Review — isolated, theme-aware workspace. */
@@ -1046,61 +1055,116 @@ const HemoMobileShell=(()=>{
  return {syncTheme};
 })();
 
-// Pointer and trackpad navigation. Native touch-action preserves vertical scroll
-// and pinch zoom, while a deliberate horizontal drag (including on a cell card)
-// suppresses the following trusted click instead of accidentally counting a cell.
+// Separate native touch, mouse and trackpad navigation. iOS/WebKit can cancel a
+// pointer sequence when it claims scrolling; use cancelable touchmove for touch.
+// Only a clearly horizontal, single-contact gesture owns navigation.
 (()=>{
  const excluded='a,input,select,textarea,label,dialog,[contenteditable],[role="slider"],[role="listbox"],.counter-expand,.counter-alert-list,canvas';
- let start=null,suppressUntil=0,lastWheel=0,wheelTotal=0,wheelLocked=false;
- const clear=()=>{start=null;};
+ let pointer=null,touch=null,suppressUntil=0,lastWheel=0,wheelTotal=0,wheelLocked=false,dragPanel=null;
+ const activePanel=()=>document.querySelector('main .panel.active');
+ const tabButtons=()=>[...document.querySelectorAll('.tabs button[data-tab]')];
+ const blocked=()=>document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open');
  const allowed=el=>{
-   if(document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return false;
-   if(!(el instanceof Element)||!el.closest('main .panel.active,.tabs')||el.closest(excluded))return false;
+   if(blocked()||!(el instanceof Element)||!el.closest('main .panel.active,.tabs,main')||el.closest(excluded))return false;
    for(let n=el;n&&n!==document.body;n=n.parentElement){
      const style=getComputedStyle(n);
      if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return false;
    }
    return true;
  };
- function navigate(direction){
-   const buttons=[...document.querySelectorAll('.tabs button[data-tab]')],i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+direction];
-   if(i<0||!next)return false;
-   next.click();window.scrollTo({top:0,behavior:'auto'});return true;
+ const direction=(dx)=>dx<0?1:-1;
+ function canNavigate(dir){const buttons=tabButtons(),i=buttons.findIndex(b=>b.classList.contains('active'));return i>=0&&!!buttons[i+dir];}
+ function stopPreview(){if(dragPanel){dragPanel.classList.remove('swipe-tracking');dragPanel.style.removeProperty('--hemo-swipe-offset');dragPanel=null;}}
+ function preview(dx){
+   const panel=activePanel();if(!panel)return;
+   if(dragPanel!==panel){stopPreview();dragPanel=panel;}
+   // A restrained rubber-band preview avoids moving controls far from the finger.
+   const limit=canNavigate(direction(dx))?24:8;
+   panel.style.setProperty('--hemo-swipe-offset',Math.max(-limit,Math.min(limit,dx*.24))+'px');
+   panel.classList.add('swipe-tracking');
  }
+ function navigate(dir){
+   const buttons=tabButtons(),i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+dir];
+   if(i<0||!next)return false;
+   stopPreview();next.click();window.scrollTo({top:0,behavior:'auto'});
+   const panel=activePanel();if(panel){panel.classList.remove('swipe-enter');panel.style.setProperty('--hemo-swipe-enter',dir>0?'18px':'-18px');void panel.offsetWidth;panel.classList.add('swipe-enter');}
+   return true;
+ }
+ // Use a small direction lock; a normal vertical scroll and pinch remain native.
+ function classify(s,dx,dy){
+   if(s.axis)return s.axis;
+   const x=Math.abs(dx),y=Math.abs(dy);
+   if(x>=10&&x>=1.15*y)s.axis='x';
+   else if(y>=12&&y>=1.2*x)s.axis='y';
+   else if(Math.max(x,y)>=28)s.axis=x>y*1.08?'x':'y';
+   return s.axis;
+ }
+ function qualifies(s,dx,dy,now){
+   const x=Math.abs(dx),y=Math.abs(dy),elapsed=Math.max(1,now-s.time);
+   // 36–48 CSS px depending on viewport, or a deliberate short, quick flick.
+   const distance=Math.max(36,Math.min(48,innerWidth*.10));
+   return s.axis==='x'&&x>=y*1.08&&(x>=distance||(x>=25&&elapsed<=260&&x/elapsed>=.13));
+ }
+ function cancelTouch(){touch=null;stopPreview();}
+ document.addEventListener('touchstart',e=>{
+   cancelTouch();suppressUntil=0;
+   if(e.touches.length!==1||!allowed(e.target))return;
+   const p=e.touches[0];touch={id:p.identifier,x:p.clientX,y:p.clientY,time:performance.now(),axis:null};
+ },{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{
+   const s=touch;if(!s)return;
+   if(e.touches.length!==1||blocked()){cancelTouch();return;}
+   const p=e.touches[0];if(p.identifier!==s.id){cancelTouch();return;}
+   const dx=p.clientX-s.x,dy=p.clientY-s.y;
+   if(classify(s,dx,dy)!=='x')return;
+   // If native scroll already owns the motion, do not steal it mid-scroll.
+   if(!e.cancelable){cancelTouch();return;}
+   e.preventDefault();preview(dx);
+ },{capture:true,passive:false});
+ document.addEventListener('touchend',e=>{
+   const s=touch,p=e.changedTouches[0];cancelTouch();
+   if(!s||!p||p.identifier!==s.id||e.touches.length||e.changedTouches.length!==1||blocked())return;
+   const dx=p.clientX-s.x,dy=p.clientY-s.y,now=performance.now();
+   if(classify(s,dx,dy)!=='x')return;
+   // No count is allowed after even a partially completed horizontal drag.
+   if(Math.abs(dx)>=10){suppressUntil=now+550;if(e.cancelable)e.preventDefault();}
+   if(qualifies(s,dx,dy,now))navigate(direction(dx));
+ },{capture:true,passive:false});
+ document.addEventListener('touchcancel',cancelTouch,{capture:true,passive:true});
+ // Touch has its own event path: never process the same gesture twice.
  document.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary){clear();return;}
-   clear();suppressUntil=0;
-   if(e.button!==0||!allowed(e.target))return;
-   start={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),kind:e.pointerType,selection:String(window.getSelection()),horizontal:false,moved:false};
+   if(e.pointerType==='touch')return;
+   pointer=null;suppressUntil=0;
+   if(!e.isPrimary||e.button!==0||!allowed(e.target))return;
+   pointer={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),axis:null,selection:String(window.getSelection())};
  },true);
  document.addEventListener('pointermove',e=>{
-   if(!start||e.pointerId!==start.id)return;
-   const dx=Math.abs(e.clientX-start.x),dy=Math.abs(e.clientY-start.y);
-   if(dx>14||dy>14)start.moved=true;
-   if(!start.horizontal&&dy>22&&dy>dx){start.vertical=true;return;}
-   if(!start.vertical&&dx>18&&dx>1.5*dy){start.horizontal=true;if(e.cancelable)e.preventDefault();}
+   if(e.pointerType==='touch'||!pointer||e.pointerId!==pointer.id)return;
+   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+   if(classify(pointer,dx,dy)==='x'&&e.cancelable)e.preventDefault();
  },{capture:true,passive:false});
- document.addEventListener('pointercancel',clear,true);
+ document.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')pointer=null;},true);
  document.addEventListener('pointerup',e=>{
-   const s=start;clear();if(!s||e.pointerId!==s.id)return;
+   if(e.pointerType==='touch')return;
+   const s=pointer;pointer=null;if(!s||e.pointerId!==s.id||blocked())return;
    const dx=e.clientX-s.x,dy=e.clientY-s.y,now=performance.now();
-   if(s.moved||Math.abs(dx)>14||Math.abs(dy)>14)suppressUntil=now+550;
-   if(s.vertical||Math.abs(dx)<70||Math.abs(dx)<1.6*Math.abs(dy)||now-s.time>1200)return;
-   if(s.kind==='mouse'&&String(window.getSelection()).trim()&&String(window.getSelection())!==s.selection)return;
-   if(e.cancelable)e.preventDefault();navigate(dx<0?1:-1);
+   if(Math.hypot(dx,dy)>14)suppressUntil=now+550;
+   classify(s,dx,dy);if(!qualifies(s,dx,dy,now))return;
+   if(String(window.getSelection()).trim()&&String(window.getSelection())!==s.selection)return;
+   if(e.cancelable)e.preventDefault();navigate(direction(dx));
  },true);
  document.addEventListener('click',e=>{
    if(e.isTrusted&&e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}
  },true);
- // Horizontal two-finger trackpad gesture on desktop. One transition per
- // gesture burst; ordinary wheel scrolling and zoom gestures remain untouched.
  document.addEventListener('wheel',e=>{
    if(e.ctrlKey||e.metaKey||!allowed(e.target)||Math.abs(e.deltaX)<1.5*Math.abs(e.deltaY)||!e.deltaX)return;
    const now=performance.now();if(now-lastWheel>220){wheelTotal=0;wheelLocked=false;}lastWheel=now;
    if(e.cancelable)e.preventDefault();if(wheelLocked)return;
    wheelTotal+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1);
-   if(Math.abs(wheelTotal)>=65){wheelLocked=true;navigate(wheelTotal>0?1:-1);}
+   if(Math.abs(wheelTotal)>=45){wheelLocked=true;navigate(wheelTotal>0?1:-1);}
  },{passive:false,capture:true});
+ document.addEventListener('animationend',e=>{if(e.animationName==='hemo-swipe-enter'&&e.target instanceof Element)e.target.classList.remove('swipe-enter');},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelTouch();pointer=null;suppressUntil=0;}},true);
 })();
 
 ;
@@ -2052,11 +2116,17 @@ function renderAll() {
 document.querySelectorAll(".tabs button").forEach(b => {
   b.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active","swipe-enter"));
     b.classList.add("active");
     if(b.dataset.tab!=="counter"){stopCountVoice();document.body.classList.remove("counter-focus");}
     document.getElementById(b.dataset.tab).classList.add("active");
-    renderAll();
+    // Navigating does not change locale, data or network state. Avoid rebuilding
+    // all hidden panels and broadcasting hemo-language on every swipe.
+    for(const tab of document.querySelectorAll(".tabs button"))tab.setAttribute("aria-pressed",String(tab===b));
+    if(b.dataset.tab==="counter")renderCounter();
+    else if(b.dataset.tab==="morphology")renderMorph();
+    else if(b.dataset.tab==="report")renderReport(false);
+    else if(b.dataset.tab==="history")renderProfileAndHistory();
   };
 });
 
@@ -2636,7 +2706,7 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
   stale:["New offline version ready — restart when ready","نسخه آفلاین جدید آماده است؛ در فرصت مناسب باز کنید"]
  };
  function paint(){
-  const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m);
+  const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m)+" · "+tr("Build","بیلد")+" "+window.HemoBoot.build.split("-").at(-1);
   installStatus.textContent=offlineReady?tr("Offline files are ready on this device.","فایل‌های آفلاین روی این دستگاه آماده‌اند."):tr("You can count now. Keep this page open until offline files are ready.","اکنون می‌توانید بشمارید؛ تا آماده شدن فایل‌های آفلاین صفحه را باز نگه دارید.");
   checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");checkButton.title=checkButton.textContent;checkButton.setAttribute("aria-label",checkButton.textContent);
   checkButton.disabled=!supported||state==="checking"||applying;
