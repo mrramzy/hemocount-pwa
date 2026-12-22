@@ -67,7 +67,7 @@
   clearTimeout(fadeTimer);
   dock.classList.remove('assistant-idle');
   if(style==='assistant')fadeTimer=setTimeout(()=>{
-   if(!dock.matches(':hover')&&!dock.contains(document.activeElement)&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
+   const hoverCapable=matchMedia('(hover:hover)').matches; if((!hoverCapable||(!dock.matches(':hover')&&!dock.contains(document.activeElement)))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
   },2600);
  };
  ['pointerdown','pointermove','focusin','click'].forEach(type=>dock.addEventListener(type,scheduleFade,{passive:true}));

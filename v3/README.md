@@ -1,19 +1,27 @@
-# HemoCount 3.0.0-beta.2 • Oligosoft
+# HemoCount 3.0.0-beta.3 • Oligosoft
 
 Offline-first bilingual hematology counting, morphology, calculation, and review workspace.
 Designed by **Hooman Ramezany** • **Oligosoft**.
 
-**Beta — not validated for clinical deployment.** Previous version directories remain unchanged. See [release notes](v3/RELEASE_V3_BETA.md) (or `RELEASE_V3_BETA.md` in the v3 directory).
+**Beta — not validated for clinical deployment.** Previous version directories remain unchanged. The maintained release snapshot is `v3/`; see [release notes](RELEASE_V3_BETA.md).
+
+## Adaptive interface
+
+Mobile/tablet settings: Mini Dock / Picture-in-Picture, translucent Floating Assistant with idle fade, or compact hamburger menu. Responsive header includes pinnable Theme and Language shortcuts. Desktop retains its established controls layout.
+
+Background presets: Hematology Bokeh, Blood Film, Clinical Glass, Oligosoft Signature, and Plain / Performance. Background intensity is adjustable; light/dark mode is independent. Preferences are stored locally and do not reset count/profile/history data.
 
 ## Mobile installation and recovery
-Open https://hemo.oligosoft.ir/ online. On iOS use Safari → Share → Add to Home Screen (enable Open as Web App if offered); on Android use Install app or Add to Home screen. The app offers guidance once, and installation remains available in Settings. Installation is optional. Browser and installed-app storage may be separate: export existing records before switching.
-If an existing app is stuck at startup, retry online at https://hemo.oligosoft.ir/?hemo_recovery=1 in the same browser context. Do not clear site data or delete an installed app before securing local records. A cold first launch requires network access; offline use requires successful shell installation.
+
+Open https://hemo.oligosoft.ir/ online. On iOS use Safari → Share → Add to Home Screen (enable Open as Web App if offered); on Android use Install app or Add to Home screen. Browser and installed-app storage may be separate: export existing records before switching.
+If an existing app is stuck at startup, retry online at https://hemo.oligosoft.ir/?hemo_recovery=1 in the same browser context. Do not clear site data or delete an installed app before securing local records. Offline use requires successful shell installation.
 
 ## Local QA
-Serve root or v3 over localhost HTTPS/HTTP (localhost is a secure context for service workers). Run `node counter-core.test.js`, `node count-voice.test.js`, and browser regression scripts `qa-startup.cjs`, `qa-counter.cjs`, `qa-mobile-shell.cjs`, `qa-count-voice.cjs`, `qa-update.cjs`. Install playwright-core in your test environment, use Edge or set HEMO_QA_BROWSER to Chromium. The migration test requires the repository root with v2.3 preserved.
+
+Run `node build-shell.cjs` then `node build-shell.cjs --check`. Pure Node suites: `node --test counter-core.test.js count-voice.test.js qa-esr.test.js qa-swipe.test.js`. Browser suites include `qa-adaptive-ui.cjs`, `qa-locale-dock.cjs`, `qa-mobile-shell.cjs`, `qa-startup.cjs`, `qa-counter.cjs`, `qa-ux.cjs`, `qa-count-voice.cjs`, and `qa-update.cjs`. Install `playwright-core`; set `HEMO_QA_BROWSER` to a supported Chromium executable. WebKit browser download was blocked by network/DNS in this QA run; physical iOS/Android acceptance remains outstanding.
 
 ## Publication
-The version archive is `v3/`. The root is the deployment entry point. `publish.ps1 -Version v3` publishes the selected local version to GitHub main and replaces build placeholders in the root shell and service worker with one unique ID. Review and test before running this publishing command. Never commit patient data, secret keys or tokens. Local backups are plaintext; keep them private. Use the clinical application only according to local SOP after validation.
 
-## Single-request app shell (beta.2)
-Edit `index.source.html` and the original JavaScript/CSS files. **Do not edit generated `index.html`**. Run `node build-shell.cjs` after any source change, then `node build-shell.cjs --check`. For every public release, choose a fresh build identifier in the source template before building (the publisher does this automatically). The build embeds all local runtime JS/CSS and adds exact SHA-256 CSP hashes; the worker validates the entire script payload before activation. No cloud or CDN request is required for local counting.
+The maintained version archive is `v3/`; repository root is the deployment entry point. Run `./publish.ps1 -Version v3` only after release review. It clones the current GitHub `main`, copies the selected snapshot into the root and archive, generates a unique shell build ID, validates the offline shell, and pushes the release commit to `main`. Enzonic production follows the configured main-branch deployment. Review the deployment build and public URL before declaring release complete.
+
+Never commit patient data, secret keys or tokens. Local backups are plaintext; keep them private. Use the clinical application only according to local SOP after validation.

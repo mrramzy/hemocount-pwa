@@ -3,13 +3,13 @@
 Offline-first bilingual hematology counting, morphology, calculation, and review workspace.
 Designed by **Hooman Ramezany** • **Oligosoft**.
 
-**Beta — not validated for clinical deployment.** Historical version directories remain unchanged. See [release notes](RELEASE_V3_BETA.md).
+**Beta — not validated for clinical deployment.** Previous version directories remain unchanged. The maintained release snapshot is `v3/`; see [release notes](RELEASE_V3_BETA.md).
 
-## Adaptive interface (beta.3)
+## Adaptive interface
 
-Mobile and tablet users can select Mini Dock / Picture-in-Picture, a translucent Floating Assistant with idle fade, or a compact hamburger menu. Desktop retains its established settings layout. The responsive header supports pinned Theme and Language shortcuts and respects mobile safe-area insets.
+Mobile/tablet settings: Mini Dock / Picture-in-Picture, translucent Floating Assistant with idle fade, or compact hamburger menu. Responsive header includes pinnable Theme and Language shortcuts. Desktop retains its established controls layout.
 
-Background presets: Hematology Bokeh, Blood Film, Clinical Glass, Oligosoft Signature, and Plain / Performance. Light/dark mode is independent from the background. Intensity and preferences are stored locally on the current device; existing count/profile data is not reset.
+Background presets: Hematology Bokeh, Blood Film, Clinical Glass, Oligosoft Signature, and Plain / Performance. Background intensity is adjustable; light/dark mode is independent. Preferences are stored locally and do not reset count/profile/history data.
 
 ## Mobile installation and recovery
 
@@ -18,10 +18,10 @@ If an existing app is stuck at startup, retry online at https://hemo.oligosoft.i
 
 ## Local QA
 
-Run `node build-shell.cjs` then `node build-shell.cjs --check`. Pure Node regression suites: `node --test counter-core.test.js count-voice.test.js qa-esr.test.js qa-swipe.test.js`. Browser regression scripts require `playwright-core` and a supported installed browser; they were not executable in the current local environment because that dependency is not installed.
+Run `node build-shell.cjs` then `node build-shell.cjs --check`. Pure Node suites: `node --test counter-core.test.js count-voice.test.js qa-esr.test.js qa-swipe.test.js`. Browser suites include `qa-adaptive-ui.cjs`, `qa-locale-dock.cjs`, `qa-mobile-shell.cjs`, `qa-startup.cjs`, `qa-counter.cjs`, `qa-ux.cjs`, `qa-count-voice.cjs`, and `qa-update.cjs`. Install `playwright-core`; set `HEMO_QA_BROWSER` to a supported Chromium executable. WebKit browser download was blocked by network/DNS in this QA run; physical iOS/Android acceptance remains outstanding.
 
 ## Publication
 
-This work is isolated on branch `feature/adaptive-mobile-ui-20261223` in the `adaptive-ui/` Git worktree. The root of this worktree is a reproducible beta.3 source/build workspace. The original dirty desktop checkout and historical version folders were not overwritten. Do not run the public publish command until browser and physical iOS/Android acceptance tests pass and the feature is reviewed/merged.
+The maintained version archive is `v3/`; repository root is the deployment entry point. Run `./publish.ps1 -Version v3` only after release review. It clones the current GitHub `main`, copies the selected snapshot into the root and archive, generates a unique shell build ID, validates the offline shell, and pushes the release commit to `main`. Enzonic production follows the configured main-branch deployment. Review the deployment build and public URL before declaring release complete.
 
-Edit `index.source.html`, original JS modules, and CSS modules; do not edit generated `index.html` directly. Run `node build-shell.cjs` after source changes. The build embeds local JS/CSS, regenerates SHA-256 CSP hashes and service-worker cache metadata.
+Never commit patient data, secret keys or tokens. Local backups are plaintext; keep them private. Use the clinical application only according to local SOP after validation.

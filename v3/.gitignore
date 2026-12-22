@@ -1,8 +1,4 @@
-.env
-.env.*
-!.env.example
 node_modules/
+qa-output/
 playwright-report/
 test-results/
-dist/
-*.backup.json

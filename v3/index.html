@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261222d" />
+  <meta name="hemo-build" content="3.0.0-beta.3-20261223a" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-red7OVS4kKlTLuIYkOE0FHQ5I1aih+bn0SvRN2uS3cU='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-iSFhZ/ruv3tk+/pUakUoBJum1YLG7ySTLqgH7FNO5ds='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -246,6 +246,15 @@ body main>.tabs{margin-bottom:12px}
 main .panel.active,.tabs{touch-action:pan-y pinch-zoom}
 main .panel.active :is(summary,.cell-card,.grouped-card),.tabs button{user-select:none;-webkit-user-select:none}
 
+/* Gesture feedback: no horizontal page scroll, tracking feels immediate, and
+   only the destination panel animates after a successful gesture. */
+html{overflow-x:clip}
+main .panel.swipe-tracking{transform:translate3d(var(--hemo-swipe-offset,0px),0,0);will-change:transform}
+main .panel.swipe-enter{animation:hemo-swipe-enter .16s cubic-bezier(.2,.75,.2,1) both}
+main .panel.swipe-enter.swipe-tracking{animation:none}
+@keyframes hemo-swipe-enter{from{transform:translate3d(var(--hemo-swipe-enter,0px),0,0);opacity:.9}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){main .panel.swipe-tracking{transform:none}main .panel.swipe-enter{animation:none}}
+
 /* sre.css */
 /* Smart Review — isolated, theme-aware workspace. */
 #tabSmartReview{--tab-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3h8l3 3v15H5V3h3m8 0v4h4M8 13l3 3 5-6'/%3E%3C/svg%3E")}
@@ -336,6 +345,88 @@ main .panel.active :is(summary,.cell-card,.grouped-card),.tabs button{user-selec
 #smartReview .sre-reference .sre-muted{font-size:.72rem}
 #smartReview .sre-field-range{color:var(--muted);font-size:.65rem;line-height:1.35;overflow-wrap:anywhere}
 #smartReview :is(.sre-field-range,input)[data-state=low],#smartReview :is(.sre-field-range,input)[data-state=high]{color:var(--warn)}
+
+/* adaptive-ui.css */
+/* Adaptive mobile shell: PiP dock, translucent assistant, hamburger and visual themes. */
+:root{--hemo-bg-opacity:.34}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) calc(var(--hemo-bg-opacity)*100%),transparent),transparent 48%),radial-gradient(ellipse at 88% 90%,color-mix(in srgb,#a855f7 calc(var(--hemo-bg-opacity)*65%),transparent),transparent 52%),var(--bg);background-attachment:fixed}
+html[data-hemo-background="clinical"] body{background-image:radial-gradient(ellipse 7% 10% at 15% 25%,color-mix(in srgb,#fca5a5 calc(var(--hemo-bg-opacity)*100%),transparent) 0%,color-mix(in srgb,#fca5a5 calc(var(--hemo-bg-opacity)*55%),transparent) 34%,transparent 72%),radial-gradient(ellipse 6% 9% at 42% 58%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*90%),transparent) 0%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*45%),transparent) 36%,transparent 74%),radial-gradient(ellipse 8% 11% at 76% 28%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*90%),transparent) 0%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*40%),transparent) 35%,transparent 75%),radial-gradient(ellipse 5% 8% at 88% 76%,color-mix(in srgb,#f87171 calc(var(--hemo-bg-opacity)*80%),transparent) 0%,color-mix(in srgb,#f87171 calc(var(--hemo-bg-opacity)*35%),transparent) 38%,transparent 75%),radial-gradient(ellipse at 50% 50%,#0f172a33,#0f172aaa),radial-gradient(ellipse at 12% 8%,#0284c7aa,transparent 48%),var(--bg)}
+html[data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*80%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*70%),transparent),transparent 32%),radial-gradient(circle at 70% 25%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*35%),transparent),transparent 18%),linear-gradient(145deg,#240d1b,var(--bg) 62%)}
+html[data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*60%),transparent),transparent 48%),linear-gradient(135deg,#0c2235,var(--bg) 65%)}
+html[data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*75%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*70%),transparent),transparent 50%),linear-gradient(135deg,#0b1224,var(--bg) 62%)}
+html[data-hemo-background="plain"] body{background-image:none;background-color:var(--bg)}
+[data-theme="light"][data-hemo-background="clinical"] body{background-image:radial-gradient(circle at 12% 18%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 16%),radial-gradient(circle at 82% 24%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*45%),transparent),transparent 18%),radial-gradient(circle at 64% 78%,color-mix(in srgb,#38bdf8 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 20%),linear-gradient(135deg,#f8fafc,#eaf2f8)}
+[data-theme="light"][data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*45%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*45%),transparent),transparent 32%),linear-gradient(145deg,#fff1f2,#f8fafc 68%)}
+[data-theme="light"][data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*50%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*50%),transparent),transparent 48%),linear-gradient(135deg,#effaff,#f8fafc 65%)}
+[data-theme="light"][data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 50%),linear-gradient(135deg,#fff7f7,#f8fafc 62%)}
+body>header{background:color-mix(in srgb,var(--surface) 76%,transparent);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent);padding-top:calc(8px + var(--hemo-safe-top,0px))}
+.header-shortcuts{display:none;align-items:center;gap:5px;flex:none}
+.header-shortcuts button{display:grid;place-items:center;min-width:36px;min-height:36px;padding:5px;border:1px solid transparent;background:color-mix(in srgb,var(--surface-2) 72%,transparent);border-radius:12px;color:var(--text);font-size:17px}
+.header-shortcuts button[hidden],.header-shortcuts[hidden]{display:none!important}
+.header-shortcuts button:active{transform:scale(.94)}
+.adaptive-preferences{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.adaptive-pref-heading,.adaptive-pin-heading,.adaptive-pref-note{grid-column:1/-1}
+.adaptive-pref-heading,.adaptive-pin-heading{font-size:12px;font-weight:700;color:var(--text)}
+.adaptive-pref-field{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:11px}
+.adaptive-pref-field select{min-width:0;width:100%;font-size:12px;min-height:38px;padding:6px}
+.adaptive-intensity{grid-column:1/-1}
+.adaptive-intensity>span{display:flex;justify-content:space-between;gap:8px}
+.adaptive-intensity input{width:100%;min-height:28px;accent-color:var(--accent)}
+.adaptive-pin{display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 8px;border-radius:9px;background:var(--surface-2);font-size:12px}
+.adaptive-pin input{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.adaptive-pref-note{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:760px){
+ body>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px;padding:calc(5px + var(--hemo-safe-top,0px)) 8px 5px;min-height:calc(48px + var(--hemo-safe-top,0px));}
+ body>header .brand{min-width:0;gap:6px;font-size:13px}
+ body>header .brand-logo{width:25px;height:25px;flex:none}
+ body>header .controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;width:auto;gap:3px}
+ .header-shortcuts{display:flex}
+ .header-shortcuts button{min-width:34px;min-height:34px}
+ body>header .controls #accountButton{display:none!important}
+ body>header .controls #mobileTheme{display:none!important}
+ body>header .controls #mobileSettings{display:none!important}
+ body>header .controls #settingsMenu{display:none!important}
+ body>header #btnTheme{display:none!important}
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom,0px) + 58px)}
+ #mobileDock{position:fixed;z-index:40;left:auto;right:calc(var(--hemo-safe-right,0px) + 10px);top:auto;bottom:calc(var(--hemo-safe-bottom,0px) + 10px);max-width:calc(100vw - var(--hemo-safe-left,0px) - var(--hemo-safe-right,0px) - 20px);padding:4px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:19px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 12px 36px #0003;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .25s ease,border-radius .25s ease}
+ #mobileDock .controls{display:flex;align-items:center;gap:5px}
+ #mobileDock:not(.open) .controls>:not(#mobileSettings){display:none!important}
+ #mobileDock #mobileSettings{display:grid;place-items:center;width:56px;height:44px;min-width:56px;min-height:44px;padding:0;border:0;border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,var(--surface-2)),var(--surface-2));box-shadow:0 3px 10px #0002;color:var(--text)}
+ #mobileDock #mobileSettings .ui-icon{width:22px;height:22px}
+ #mobileDock.open{width:min(370px,calc(100vw - var(--hemo-safe-left,0px) - var(--hemo-safe-right,0px) - 20px));max-height:calc(100dvh - var(--hemo-safe-top,0px) - var(--hemo-safe-bottom,0px) - 24px);overflow:auto;padding:10px;border-radius:22px}
+ #mobileDock.open #settingsMenu{display:contents}
+ #mobileDock #btnTheme,#mobileDock #profileSelect,#mobileDock [hidden]{display:none!important}
+ #mobileDock .adaptive-preferences{grid-column:1/-1}
+ #mobileDock .controls{display:flex;flex-wrap:wrap}
+ #mobileDock.open .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #mobileDock.open .controls #settingsMenu{grid-column:1/-1}
+ #mobileDock.open .name-edit,#mobileDock.open #pwaStatus{grid-column:1/-1}
+ #mobileDock.open .name-edit{display:flex}
+ #mobileDock.open .name-edit input{min-width:0;width:100%;font-size:16px}
+ #mobileDock.open :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){display:grid;place-items:center;min-width:0;width:100%;min-height:42px;padding:4px}
+ #mobileDock.open #mobileSettings{display:none}
+ #mobileDock.open #btnInstall,#mobileDock.open #logoutQuick{grid-column:1/-1}
+ body[data-settings-style="assistant"] #mobileDock:not(.open){opacity:.48;transform:scale(.94)}
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle{opacity:.16;transform:scale(.86)}
+ body[data-settings-style="assistant"] #mobileDock:not(.open):is(:hover,:focus-within){opacity:1;transform:scale(1)}
+ body[data-settings-style="assistant"] #mobileDock:not(.open) #mobileSettings{width:48px;min-width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid color-mix(in srgb,var(--border) 75%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ body[data-settings-style="pip"] #mobileDock:not(.open){transform:translate3d(0,0,0)}
+ body[data-settings-style="pip"] #mobileDock.open{transform:translate3d(0,0,0);transform-origin:bottom right;animation:hemo-pip-open .26s cubic-bezier(.18,.9,.22,1) both}
+ body[data-settings-style="menu"] #mobileDock{top:calc(var(--hemo-safe-top,0px) + 7px);bottom:auto;right:calc(var(--hemo-safe-right,0px) + 8px);left:auto;border-radius:13px;padding:3px}
+ body[data-settings-style="menu"] #mobileDock:not(.open){background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings{width:38px;min-width:38px;height:38px;min-height:38px;border-radius:11px;background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid var(--border);box-shadow:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings .ui-icon{display:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings:before{content:"";width:17px;height:12px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;position:absolute}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings:after{content:"";width:17px;border-top:2px solid currentColor;position:absolute}
+ body[data-settings-style="menu"] #mobileDock.open{top:calc(var(--hemo-safe-top,0px) + 7px);right:calc(var(--hemo-safe-right,0px) + 8px);bottom:auto;transform-origin:top right;animation:hemo-menu-open .2s ease-out both}
+ body[data-settings-style="menu"] #mobileDock.open #mobileSettings{display:none}
+ body[data-settings-style="menu"] #mobileDock.open #settingsMenu{display:contents}
+ body[data-settings-style="menu"] #mobileDock.open .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+ @keyframes hemo-pip-open{from{opacity:.65;transform:translate3d(12px,8px,0) scale(.92)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+ @keyframes hemo-menu-open{from{opacity:0;transform:translateY(-7px) scale(.97)}to{opacity:1;transform:none}}
+}
+@media(min-width:761px){.adaptive-preferences{max-width:600px}}
+@media(prefers-reduced-motion:reduce){#mobileDock,.header-shortcuts button{transition:none!important;animation:none!important}}
 
 </style>
   <style>
@@ -677,7 +768,137 @@ header.settings-open{z-index:22}
 #installDialog::backdrop{background:#0f172a99;backdrop-filter:blur(3px)}.install-head{display:flex;gap:11px;align-items:center}.install-head img{border-radius:12px;flex:none}.install-head strong{font-size:17px}.install-head p{margin:4px 0;line-height:1.5}
 #installSteps{font-size:13px;line-height:1.6;padding-inline-start:22px}#installSteps li{margin-bottom:6px}#installBackup{font-size:11px;line-height:1.5}.install-actions{display:flex;gap:7px;flex-wrap:wrap}.install-actions button{min-height:42px;flex:1}
 @media print{#installDialog,#splash{display:none!important}}
-</style></head>
+/* Mobile settings dock — the same controls, never duplicate event handlers. */
+body>header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+#quickName[readonly]{font-size:13px}#quickName:not([readonly]){font-size:16px}
+#mobileDock[hidden]{display:none!important}
+@media(max-width:600px){
+ body>header{min-height:30px;padding:3px 8px;border-bottom-color:transparent}
+ body>header .brand{font-size:12px;gap:5px}body>header .brand-logo{width:21px;height:21px}
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom) + 54px)}
+ #mobileDock{position:fixed;z-index:34;right:calc(var(--hemo-safe-right) + 8px);bottom:calc(var(--hemo-safe-bottom) + 8px);max-width:calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px);border:1px solid var(--border);border-radius:16px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 6px 24px #0003;padding:3px}
+ #mobileDock .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:center}
+ #mobileDock:not(.open) .controls{display:flex}
+ #mobileDock:not(.open) .controls>:not(#mobileSettings){display:none!important}
+ #mobileDock.open{width:min(350px,calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px));padding:7px}
+ #mobileDock.open #settingsMenu{display:contents}
+ #mobileDock #btnTheme,#mobileDock #profileSelect,#mobileDock [hidden]{display:none!important}
+ #mobileDock .name-edit,#mobileDock #pwaStatus{grid-column:1/-1;min-width:0;order:-3}
+ #mobileDock .name-edit{display:flex;min-height:38px}
+ #mobileDock .name-edit input{width:100%;padding:5px 7px;font-size:13px;min-width:0}
+ #mobileDock .name-edit input:not([readonly]){font-size:16px}
+ #mobileDock #quickRename{min-width:44px;min-height:44px;background:transparent}
+ #mobileDock #pwaStatus{font-size:11px;line-height:1.35;white-space:normal;padding:2px 4px;color:var(--muted)}
+ #mobileDock #btnInstall,#mobileDock #logoutQuick{grid-column:1/-1;order:-2;font-size:12px;min-height:44px}
+ #mobileDock :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){display:grid;place-items:center;min-width:0;width:100%;min-height:44px;padding:4px;border-color:transparent;background:transparent;border-radius:9px}
+ #mobileDock:not(.open) #mobileSettings{width:44px;height:44px;background:var(--surface-2)}
+ #mobileDock #mobileTheme{font-size:20px}#mobileDock #mobileSettings{order:6}#mobileDock #btnLang{font-size:11px;font-weight:650}
+ #mobileDock #btnSound,#mobileDock #btnCheckUpdate{font-size:0}
+ #mobileDock #btnSound::before,#mobileDock #btnCheckUpdate::before{content:"";width:20px;height:20px;display:block;background:currentColor;mask:var(--dock-icon) center/contain no-repeat;-webkit-mask:var(--dock-icon) center/contain no-repeat}
+ #mobileDock #btnSound{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'/%3E%3C/svg%3E")}
+ #mobileDock #btnSound[aria-pressed=false]{color:var(--muted);--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6'/%3E%3C/svg%3E")}
+ #mobileDock #btnCheckUpdate{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5'/%3E%3C/svg%3E")}
+ #mobileDock.open #mobileSettings{color:var(--accent);background:var(--surface-2)}
+ #mobileDock.open #mobileSettings svg{transform:rotate(45deg);transition:transform .18s ease}
+ #mobileDock.open{animation:dock-enter .18s ease-out}
+ @keyframes dock-enter{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:none}}
+ #mobileDock #btnCheckUpdate:focus-visible,#mobileDock button:focus-visible{outline:2px solid var(--accent)}
+ body.counter-focus #mobileDock{display:none!important}body.counter-focus:has(#mobileDock:not([hidden])){padding-bottom:var(--hemo-safe-bottom)}
+ #updateBanner{bottom:calc(var(--hemo-safe-bottom) + 64px)}
+}
+@media(prefers-reduced-motion:reduce){#mobileDock.open,#mobileDock.open #mobileSettings svg{animation:none;transition:none}}
+@media print{#mobileDock{display:none!important}}
+
+/* Locale-aware prose without reversing the physical counter or tab order. */
+html[lang="fa"] :is(#calculators,#history,#pwaStatus,.rtl){direction:rtl;text-align:right;unicode-bidi:isolate}
+html[lang="fa"] :is(#calculatorGuide,#esrGuide,#calculators label,#calculators summary,#calculators p.sub,#history label,#history .sub){text-align:start}
+html[lang="fa"] :is(#counter .counter-alert-list,#counter .counter-mode-note,#morphology p.sub,#report .report-heading small,#updateBanner){direction:rtl;text-align:start;unicode-bidi:isolate}
+#calculators :is(input[type=number],.calc-formula,.miller-formula),#calculators .calc-value[dir=ltr],#calculators bdi[dir=ltr]{direction:ltr;unicode-bidi:isolate;text-align:left}
+#calculators input[type=number]{font-variant-numeric:tabular-nums;font-size:16px;min-width:0}
+#calculators output{display:block;color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums;margin:8px 0}
+#calculators .calc-note{font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+#calculators summary{cursor:pointer;font-weight:650}
+#esrGroup{margin-top:12px}
+#esrGroup[open]>summary{margin-bottom:8px}
+#esrCalculatorList{display:grid;gap:6px;margin-top:8px}
+#esrCalculatorList>.card{margin:0;padding:9px 10px;background:var(--surface-2);border-radius:10px}
+#esrCalculatorList>.card>summary{font-size:13px;font-weight:600}
+#csfCalculator .csf-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+#csfCalculator .csf-section h4{font-size:13px;margin:0 0 8px}
+#csfCalculator .csf-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+#csfCalculator .csf-fields label{font-size:12px;font-weight:550;min-width:0;display:grid;gap:4px}
+#csfCalculator .csf-fields input{width:100%;padding:8px;min-height:40px}
+#csfCalculator .csf-field-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px}
+#csfCalculator .csf-unit{font-size:11px;color:var(--muted);white-space:nowrap}
+#csfCalculator .csf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 0}
+#csfCalculator .csf-result{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px;display:grid;gap:4px}
+#csfCalculator .csf-result-label{font-size:11px;color:var(--muted);line-height:1.45}
+#csfCalculator output{margin:0;font-size:15px;direction:ltr;unicode-bidi:isolate;text-align:left}
+#csfCalculator output bdi{white-space:nowrap}
+#csfCalculator .csf-warning{color:var(--warn);font-size:12px;line-height:1.5;margin:6px 0}
+#csfCalculator .csf-warning[hidden]{display:none}
+@media(max-width:350px){#csfCalculator .csf-result{padding:7px 5px}#csfCalculator output{font-size:13px}}
+/* Consistent settings icon vocabulary and direct text entry. */
+#quickName{font-size:16px;min-width:0}
+#quickRename .ui-icon,#mobileTheme .ui-icon,#btnTheme .ui-icon,#mobileSettings .ui-icon,#accountButton .ui-icon{width:20px;height:20px}
+#dockSafeArea{position:fixed;visibility:hidden;pointer-events:none;inset:var(--hemo-safe-top) var(--hemo-safe-right) var(--hemo-safe-bottom) var(--hemo-safe-left)}
+@media(max-width:600px){
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom) + 35px)}
+ #mobileDock{left:var(--dock-x,auto);top:var(--dock-y,auto);right:var(--dock-right,8px);bottom:var(--dock-bottom,8px);padding:0;max-width:calc(100% - 12px);touch-action:auto}
+ #mobileDock:not(.open){width:52px;height:52px;border-radius:50%;transition:left .2s cubic-bezier(.2,.8,.2,1),top .2s cubic-bezier(.2,.8,.2,1);touch-action:none}
+ #mobileDock.dragging{transition:none!important}
+ #mobileDock:not(.open) #mobileSettings{width:50px;height:50px;min-width:50px;min-height:50px;border-radius:50%;border:0;background:transparent;touch-action:none;cursor:grab}
+ #mobileDock:not(.open)[data-edge=left] #mobileSettings{padding-left:12px}
+ #mobileDock:not(.open)[data-edge=right] #mobileSettings{padding-right:12px}
+ #mobileDock:not(.open)[data-edge=bottom] #mobileSettings{padding-bottom:12px}
+ #mobileDock.dragging #mobileSettings{padding:0!important;cursor:grabbing}
+ #mobileDock.open{border-radius:18px;padding:8px;animation:dock-fade .16s ease-out;max-height:var(--dock-max-height,calc(100dvh - 16px));overflow:auto;overscroll-behavior:contain}
+ #mobileDock.open .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;direction:ltr}
+ #mobileDock .name-edit{min-height:44px;background:var(--bg);border-radius:11px;gap:0;align-items:center}
+ #mobileDock .name-edit:focus-within{border-color:var(--accent)}
+ #mobileDock .name-edit input{font-size:16px!important;min-height:44px;padding:7px 9px;border:0;outline:none}
+ #mobileDock #quickRename{width:44px;height:44px;padding:0;display:grid;place-items:center;border:0}
+ #mobileDock :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){height:44px;min-height:44px;border-radius:10px}
+ #mobileDock #btnLang{font-size:0;--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h12M9 3v2M5 8c2 5 5 8 9 10M13 5c-1 6-4 10-10 13M14 21l4-10 4 10m-7-3h6'/%3E%3C/svg%3E")}
+ #mobileDock :is(#btnLang,#btnSound,#btnCheckUpdate)::before{content:"";width:20px;height:20px;display:block;background:currentColor;mask:var(--dock-icon) center/contain no-repeat;-webkit-mask:var(--dock-icon) center/contain no-repeat}
+ #mobileDock #pwaStatus{font-size:11px;max-width:none;line-height:1.5;padding:3px 5px}
+ #mobileDock #mobileSettings svg{transform:none!important}
+ #mobileDock.open #mobileSettings{background:var(--surface-2)}
+ @keyframes dock-fade{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){#mobileDock,#mobileDock.open{animation:none!important;transition:none!important}}
+
+</style><style id="adaptive-ui-final-overrides">
+@media(max-width:760px){
+ #mobileDock.open{position:fixed}
+ #mobileDock.open .controls{padding-top:42px}
+ #mobileDock.open #mobileSettings{display:grid!important;position:absolute;top:8px;right:8px;z-index:5;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+ #mobileDock.open #mobileSettings .ui-icon{display:none!important}
+ #mobileDock.open #mobileSettings:before,#mobileDock.open #mobileSettings:after{content:"";position:absolute;width:16px;height:2px;border-radius:2px;background:currentColor}
+ #mobileDock.open #mobileSettings:before{transform:rotate(45deg)}
+ #mobileDock.open #mobileSettings:after{transform:rotate(-45deg)}
+ #mobileDock.open .controls :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){width:100%!important;height:44px!important;min-width:0!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box}
+ #mobileDock.open .controls #mobileSettings{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-height:36px!important}
+ body[data-settings-style="menu"] #mobileDock.open #mobileSettings{top:6px;right:6px}
+}
+</style>
+<style id="adaptive-background-final-overrides">
+:root{--hemo-bg-opacity:.34}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) calc(var(--hemo-bg-opacity)*100%),transparent),transparent 48%),radial-gradient(ellipse at 88% 90%,color-mix(in srgb,#a855f7 calc(var(--hemo-bg-opacity)*65%),transparent),transparent 52%);background-attachment:fixed}
+html[data-hemo-background="clinical"] body{background-image:radial-gradient(ellipse 7% 10% at 15% 25%,color-mix(in srgb,#fca5a5 calc(var(--hemo-bg-opacity)*100%),transparent),transparent 72%),radial-gradient(ellipse 6% 9% at 42% 58%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*90%),transparent),transparent 74%),radial-gradient(ellipse 8% 11% at 76% 28%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*90%),transparent),transparent 75%),radial-gradient(ellipse 5% 8% at 88% 76%,color-mix(in srgb,#f87171 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 75%),radial-gradient(ellipse at 50% 50%,#0f172a33,#0f172aaa),radial-gradient(ellipse at 12% 8%,#0284c7aa,transparent 48%)}
+html[data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*80%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*70%),transparent),transparent 32%),radial-gradient(circle at 70% 25%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*35%),transparent),transparent 18%),linear-gradient(145deg,#240d1b,var(--bg) 62%)}
+html[data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*60%),transparent),transparent 48%),linear-gradient(135deg,#0c2235,var(--bg) 65%)}
+html[data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*75%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*70%),transparent),transparent 50%),linear-gradient(135deg,#0b1224,var(--bg) 62%)}
+html[data-hemo-background="plain"] body{background-image:none;background-color:var(--bg)}
+html[data-theme="light"][data-hemo-background="clinical"] body{background-image:radial-gradient(circle at 12% 18%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 16%),radial-gradient(circle at 82% 24%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*45%),transparent),transparent 18%),radial-gradient(circle at 64% 78%,color-mix(in srgb,#38bdf8 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 20%),linear-gradient(135deg,#f8fafc,#eaf2f8)}
+html[data-theme="light"][data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*45%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*45%),transparent),transparent 32%),linear-gradient(145deg,#fff1f2,#f8fafc 68%)}
+html[data-theme="light"][data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*50%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*50%),transparent),transparent 48%),linear-gradient(135deg,#effaff,#f8fafc 65%)}
+html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 50%),linear-gradient(135deg,#fff7f7,#f8fafc 62%)}
+</style>
+<style id="adaptive-assistant-touch-override">
+@media(hover:none){body[data-settings-style="assistant"] #mobileDock.assistant-idle:is(:hover,:focus-within){opacity:.16!important;transform:scale(.86)!important}}
+</style>
+</head>
 <body>
   <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.2 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
     <div id="bootRecovery"><p id="bootHelp">Startup unavailable. Retry online. Your saved counts are not deleted.</p><small id="bootCode" class="sub" aria-live="polite"></small><a id="bootRetry" href="./?hemo_recovery=1">Retry online</a><button type="button" id="bootExport" hidden>Export local recovery backup</button></div>
@@ -725,7 +946,7 @@ header.settings-open{z-index:22}
       <button id="accountButton" type="button" title="Profile" aria-label="Profile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
       <button id="mobileTheme" type="button" aria-label="Toggle theme">☾</button>
       <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></svg></button>
-      <div id="settingsMenu"><div class="name-edit"><input id="quickName" aria-label="Operator name" maxlength="100"><button id="quickRename" type="button" aria-label="Edit name">✎</button></div>
+      <div id="settingsMenu"><div class="name-edit"><input id="quickName" aria-label="Operator name" maxlength="100" type="text" inputmode="text" autocomplete="nickname" enterkeyhint="done" dir="auto"><button id="quickRename" type="button" aria-label="Edit name"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 12-12-4-4L5 15z"/></svg></button></div>
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
       <button id="btnSound">Sound: ON</button>
       <button id="btnLang">FA / EN</button>
@@ -736,6 +957,7 @@ header.settings-open{z-index:22}
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
     </div>
   </header>
+  <aside id="mobileDock" class="no-print" data-edge="right" hidden></aside><span id="dockSafeArea" aria-hidden="true"></span>
 
   <main>
     <div class="tabs no-print">
@@ -792,7 +1014,7 @@ header.settings-open{z-index:22}
       <div id="morphList"></div>
     </section>
 
-    <section id="calculators" class="panel"><div class="card"><strong id="calculatorTitle">Hematology Calculators</strong><p id="calculatorGuide" class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card esr-heading"><strong id="esrTitle">ESR methods</strong><p id="esrGuide" class="sub">Historical estimates; report the measured ESR using your validated method.</p></div><div id="esrCalculatorList"></div><div id="calculatorReferences"></div></section>
+    <section id="calculators" class="panel"><div class="card"><strong id="calculatorTitle">Hematology Calculators</strong><p id="calculatorGuide" class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><details id="esrGroup" class="card esr-heading"><summary id="esrTitle">ESR methods</summary><p id="esrGuide" class="sub">Historical estimates; report the measured ESR using your validated method.</p><div id="esrCalculatorList"></div></details><div id="calculatorReferences"></div></section>
     <section id="smartReview" class="panel no-print"></section>
     <section id="report" class="panel">
       <div class="card no-print report-workspace"><div class="report-heading"><strong>Report workspace</strong><small>Peripheral blood smear · Review before release</small></div>
@@ -839,7 +1061,7 @@ header.settings-open{z-index:22}
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount Version 3.0.0-beta.2</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 3.0.0-beta.3</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -1005,61 +1227,116 @@ const HemoMobileShell=(()=>{
  return {syncTheme};
 })();
 
-// Pointer and trackpad navigation. Native touch-action preserves vertical scroll
-// and pinch zoom, while a deliberate horizontal drag (including on a cell card)
-// suppresses the following trusted click instead of accidentally counting a cell.
+// Separate native touch, mouse and trackpad navigation. iOS/WebKit can cancel a
+// pointer sequence when it claims scrolling; use cancelable touchmove for touch.
+// Only a clearly horizontal, single-contact gesture owns navigation.
 (()=>{
  const excluded='a,input,select,textarea,label,dialog,[contenteditable],[role="slider"],[role="listbox"],.counter-expand,.counter-alert-list,canvas';
- let start=null,suppressUntil=0,lastWheel=0,wheelTotal=0,wheelLocked=false;
- const clear=()=>{start=null;};
+ let pointer=null,touch=null,suppressUntil=0,lastWheel=0,wheelTotal=0,wheelLocked=false,dragPanel=null;
+ const activePanel=()=>document.querySelector('main .panel.active');
+ const tabButtons=()=>[...document.querySelectorAll('.tabs button[data-tab]')];
+ const blocked=()=>document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open');
  const allowed=el=>{
-   if(document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return false;
-   if(!(el instanceof Element)||!el.closest('main .panel.active,.tabs')||el.closest(excluded))return false;
+   if(blocked()||!(el instanceof Element)||!el.closest('main .panel.active,.tabs,main')||el.closest(excluded))return false;
    for(let n=el;n&&n!==document.body;n=n.parentElement){
      const style=getComputedStyle(n);
      if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return false;
    }
    return true;
  };
- function navigate(direction){
-   const buttons=[...document.querySelectorAll('.tabs button[data-tab]')],i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+direction];
-   if(i<0||!next)return false;
-   next.click();window.scrollTo({top:0,behavior:'auto'});return true;
+ const direction=(dx)=>dx<0?1:-1;
+ function canNavigate(dir){const buttons=tabButtons(),i=buttons.findIndex(b=>b.classList.contains('active'));return i>=0&&!!buttons[i+dir];}
+ function stopPreview(){if(dragPanel){dragPanel.classList.remove('swipe-tracking');dragPanel.style.removeProperty('--hemo-swipe-offset');dragPanel=null;}}
+ function preview(dx){
+   const panel=activePanel();if(!panel)return;
+   if(dragPanel!==panel){stopPreview();dragPanel=panel;}
+   // A restrained rubber-band preview avoids moving controls far from the finger.
+   const limit=canNavigate(direction(dx))?24:8;
+   panel.style.setProperty('--hemo-swipe-offset',Math.max(-limit,Math.min(limit,dx*.24))+'px');
+   panel.classList.add('swipe-tracking');
  }
+ function navigate(dir){
+   const buttons=tabButtons(),i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+dir];
+   if(i<0||!next)return false;
+   stopPreview();next.click();window.scrollTo({top:0,behavior:'auto'});
+   const panel=activePanel();if(panel){panel.classList.remove('swipe-enter');panel.style.setProperty('--hemo-swipe-enter',dir>0?'18px':'-18px');void panel.offsetWidth;panel.classList.add('swipe-enter');}
+   return true;
+ }
+ // Use a small direction lock; a normal vertical scroll and pinch remain native.
+ function classify(s,dx,dy){
+   if(s.axis)return s.axis;
+   const x=Math.abs(dx),y=Math.abs(dy);
+   if(x>=10&&x>=1.15*y)s.axis='x';
+   else if(y>=12&&y>=1.2*x)s.axis='y';
+   else if(Math.max(x,y)>=28)s.axis=x>y*1.08?'x':'y';
+   return s.axis;
+ }
+ function qualifies(s,dx,dy,now){
+   const x=Math.abs(dx),y=Math.abs(dy),elapsed=Math.max(1,now-s.time);
+   // 36–48 CSS px depending on viewport, or a deliberate short, quick flick.
+   const distance=Math.max(36,Math.min(48,innerWidth*.10));
+   return s.axis==='x'&&x>=y*1.08&&(x>=distance||(x>=25&&elapsed<=260&&x/elapsed>=.13));
+ }
+ function cancelTouch(){touch=null;stopPreview();}
+ document.addEventListener('touchstart',e=>{
+   cancelTouch();suppressUntil=0;
+   if(e.touches.length!==1||!allowed(e.target))return;
+   const p=e.touches[0];touch={id:p.identifier,x:p.clientX,y:p.clientY,time:performance.now(),axis:null};
+ },{capture:true,passive:true});
+ document.addEventListener('touchmove',e=>{
+   const s=touch;if(!s)return;
+   if(e.touches.length!==1||blocked()){cancelTouch();return;}
+   const p=e.touches[0];if(p.identifier!==s.id){cancelTouch();return;}
+   const dx=p.clientX-s.x,dy=p.clientY-s.y;
+   if(classify(s,dx,dy)!=='x')return;
+   // If native scroll already owns the motion, do not steal it mid-scroll.
+   if(!e.cancelable){cancelTouch();return;}
+   e.preventDefault();preview(dx);
+ },{capture:true,passive:false});
+ document.addEventListener('touchend',e=>{
+   const s=touch,p=e.changedTouches[0];cancelTouch();
+   if(!s||!p||p.identifier!==s.id||e.touches.length||e.changedTouches.length!==1||blocked())return;
+   const dx=p.clientX-s.x,dy=p.clientY-s.y,now=performance.now();
+   if(classify(s,dx,dy)!=='x')return;
+   // No count is allowed after even a partially completed horizontal drag.
+   if(Math.abs(dx)>=10){suppressUntil=now+550;if(e.cancelable)e.preventDefault();}
+   if(qualifies(s,dx,dy,now))navigate(direction(dx));
+ },{capture:true,passive:false});
+ document.addEventListener('touchcancel',cancelTouch,{capture:true,passive:true});
+ // Touch has its own event path: never process the same gesture twice.
  document.addEventListener('pointerdown',e=>{
-   if(!e.isPrimary){clear();return;}
-   clear();suppressUntil=0;
-   if(e.button!==0||!allowed(e.target))return;
-   start={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),kind:e.pointerType,selection:String(window.getSelection()),horizontal:false,moved:false};
+   if(e.pointerType==='touch')return;
+   pointer=null;suppressUntil=0;
+   if(!e.isPrimary||e.button!==0||!allowed(e.target))return;
+   pointer={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),axis:null,selection:String(window.getSelection())};
  },true);
  document.addEventListener('pointermove',e=>{
-   if(!start||e.pointerId!==start.id)return;
-   const dx=Math.abs(e.clientX-start.x),dy=Math.abs(e.clientY-start.y);
-   if(dx>14||dy>14)start.moved=true;
-   if(!start.horizontal&&dy>22&&dy>dx){start.vertical=true;return;}
-   if(!start.vertical&&dx>18&&dx>1.5*dy){start.horizontal=true;if(e.cancelable)e.preventDefault();}
+   if(e.pointerType==='touch'||!pointer||e.pointerId!==pointer.id)return;
+   const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+   if(classify(pointer,dx,dy)==='x'&&e.cancelable)e.preventDefault();
  },{capture:true,passive:false});
- document.addEventListener('pointercancel',clear,true);
+ document.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')pointer=null;},true);
  document.addEventListener('pointerup',e=>{
-   const s=start;clear();if(!s||e.pointerId!==s.id)return;
+   if(e.pointerType==='touch')return;
+   const s=pointer;pointer=null;if(!s||e.pointerId!==s.id||blocked())return;
    const dx=e.clientX-s.x,dy=e.clientY-s.y,now=performance.now();
-   if(s.moved||Math.abs(dx)>14||Math.abs(dy)>14)suppressUntil=now+550;
-   if(s.vertical||Math.abs(dx)<70||Math.abs(dx)<1.6*Math.abs(dy)||now-s.time>1200)return;
-   if(s.kind==='mouse'&&String(window.getSelection()).trim()&&String(window.getSelection())!==s.selection)return;
-   if(e.cancelable)e.preventDefault();navigate(dx<0?1:-1);
+   if(Math.hypot(dx,dy)>14)suppressUntil=now+550;
+   classify(s,dx,dy);if(!qualifies(s,dx,dy,now))return;
+   if(String(window.getSelection()).trim()&&String(window.getSelection())!==s.selection)return;
+   if(e.cancelable)e.preventDefault();navigate(direction(dx));
  },true);
  document.addEventListener('click',e=>{
    if(e.isTrusted&&e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}
  },true);
- // Horizontal two-finger trackpad gesture on desktop. One transition per
- // gesture burst; ordinary wheel scrolling and zoom gestures remain untouched.
  document.addEventListener('wheel',e=>{
    if(e.ctrlKey||e.metaKey||!allowed(e.target)||Math.abs(e.deltaX)<1.5*Math.abs(e.deltaY)||!e.deltaX)return;
    const now=performance.now();if(now-lastWheel>220){wheelTotal=0;wheelLocked=false;}lastWheel=now;
    if(e.cancelable)e.preventDefault();if(wheelLocked)return;
    wheelTotal+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1);
-   if(Math.abs(wheelTotal)>=65){wheelLocked=true;navigate(wheelTotal>0?1:-1);}
+   if(Math.abs(wheelTotal)>=45){wheelLocked=true;navigate(wheelTotal>0?1:-1);}
  },{passive:false,capture:true});
+ document.addEventListener('animationend',e=>{if(e.animationName==='hemo-swipe-enter'&&e.target instanceof Element)e.target.classList.remove('swipe-enter');},true);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelTouch();pointer=null;suppressUntil=0;}},true);
 })();
 
 ;
@@ -1605,6 +1882,7 @@ function decrementCell(id) {
 
 function applyUiLanguage() {
   const tx = t(),fa=db.lang!=="en";
+  document.documentElement.lang=fa?"fa":"en";
   const label=(id,value)=>{const el=document.getElementById(id);el.title=value;el.setAttribute("aria-label",value);};
   label("accountButton",fa?"پروفایل":"Profile");
   label("mobileSettings",fa?"تنظیمات":"Settings");
@@ -1625,7 +1903,8 @@ function applyUiLanguage() {
   }
   const redo=document.getElementById("btnRedo");redo.title=db.lang==="en"?"Redo":"تکرار";redo.setAttribute("aria-label",redo.title);
   document.getElementById("btnLayout").textContent = activeProfile().counterPrefs.layout === "grouped" ? tx.layoutGrouped : tx.layoutGrid;
-  document.getElementById("btnSound").textContent = db.sound ? tx.soundOn : tx.soundOff;
+  const soundButton=document.getElementById("btnSound");soundButton.textContent = db.sound ? tx.soundOn : tx.soundOff;
+  soundButton.setAttribute("aria-pressed",String(db.sound));label("btnSound",soundButton.textContent);label("btnLang",fa?"تغییر زبان به انگلیسی":"Switch language to Persian");
   document.getElementById("morphSearch").placeholder = tx.searchPlaceholder;
   document.getElementById("pltEstLabel").textContent = tx.pltEst;
   document.querySelectorAll(".plt-btn").forEach(b => {
@@ -1919,7 +2198,7 @@ function renderProfileAndHistory() {
   const sel = document.getElementById("profileSelect");
   sel.innerHTML = db.profiles.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === db.activeProfileId ? "selected" : ""}>${escapeHtml(db.lang!=="en"&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name)}</option>`).join("");
   const p = activeProfile();
-  document.getElementById("quickName").value=p.name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":p.name;
+  const nameField=document.getElementById("quickName");if(document.activeElement!==nameField)nameField.value=p.name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":p.name;
   if(document.activeElement!==document.getElementById("profName"))document.getElementById("profName").value = fa&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name;
   document.getElementById("profCode").value = p.code;
   const consent=document.getElementById("syncConsent");
@@ -2010,11 +2289,17 @@ function renderAll() {
 document.querySelectorAll(".tabs button").forEach(b => {
   b.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active","swipe-enter"));
     b.classList.add("active");
     if(b.dataset.tab!=="counter"){stopCountVoice();document.body.classList.remove("counter-focus");}
     document.getElementById(b.dataset.tab).classList.add("active");
-    renderAll();
+    // Navigating does not change locale, data or network state. Avoid rebuilding
+    // all hidden panels and broadcasting hemo-language on every swipe.
+    for(const tab of document.querySelectorAll(".tabs button"))tab.setAttribute("aria-pressed",String(tab===b));
+    if(b.dataset.tab==="counter")renderCounter();
+    else if(b.dataset.tab==="morphology")renderMorph();
+    else if(b.dataset.tab==="report")renderReport(false);
+    else if(b.dataset.tab==="history")renderProfileAndHistory();
   };
 });
 
@@ -2197,27 +2482,114 @@ replaceSession(db.drafts[db.activeProfileId]);renderAll();
 let guestPreferred=false;try{guestPreferred=localStorage.getItem("hemo_guest_preference")==="1";}catch{}
 HemoBoot.afterInstall(()=>{if(!guestPreferred)showAuth();});
 const mobileTheme=document.getElementById("mobileTheme");
-function themeIcon(){const dark=document.documentElement.dataset.theme==="dark";HemoMobileShell.syncTheme();mobileTheme.textContent=dark?"☾":"☀";document.getElementById("btnTheme").textContent=mobileTheme.textContent;}
+const uiSvg=path=>'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+function themeIcon(){
+ const dark=document.documentElement.dataset.theme==="dark";HemoMobileShell.syncTheme();
+ const icon=uiSvg(dark?'<path d="M20.5 15.1A8.8 8.8 0 0 1 8.9 3.5 9 9 0 1 0 20.5 15.1Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>');
+ mobileTheme.innerHTML=icon;document.getElementById("btnTheme").innerHTML=icon;
+}
 mobileTheme.onclick=()=>document.getElementById("btnTheme").click();themeIcon();
-const quickName=document.getElementById("quickName");quickName.readOnly=true;
-document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;quickName.focus();quickName.select();};
-quickName.onchange=()=>{if(quickName.value.trim()){activeProfile().name=quickName.value.trim().slice(0,100);saveDb();renderProfileAndHistory();}quickName.readOnly=true;};
-quickName.onkeydown=e=>{if(e.key==="Enter")quickName.blur();};
+// The name field is a real editable text input from the first tap. On iOS
+// a programmatic focus after turning a readonly input writable can miss the keyboard.
+const quickName=document.getElementById("quickName"),renameButton=document.getElementById("quickRename");
+let nameBeforeEdit="";
+function saveQuickName(){
+ const value=quickName.value.trim().slice(0,100);
+ if(value&&value!==nameBeforeEdit){activeProfile().name=value;saveDb();}
+ quickName.value=activeProfile().name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":activeProfile().name;
+ nameBeforeEdit=quickName.value;
+}
+quickName.addEventListener("focus",()=>{nameBeforeEdit=quickName.value;});
+renameButton.onclick=()=>{quickName.focus({preventScroll:true});quickName.select();};
+quickName.addEventListener("blur",()=>{saveQuickName();renderProfileAndHistory();});
+quickName.addEventListener("keydown",e=>{
+ if(e.isComposing)return;
+ if(e.key==="Enter"){e.preventDefault();quickName.blur();}
+ if(e.key==="Escape"){e.preventDefault();e.stopPropagation();quickName.value=nameBeforeEdit;quickName.blur();}
+});
 const settingsButton=document.getElementById("mobileSettings");
-const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu");
-function setSettingsOpen(open){settingsHeader.classList.toggle("settings-open",open);settingsButton.setAttribute("aria-expanded",String(open));}
+const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:760px)");
+const dockSafeArea=document.getElementById("dockSafeArea"),dockSize=52,edgeInset=8;
+let dockAnchor={edge:"right",t:1},dockDrag=null,ignoreDockClickUntil=0;
+try{const p=JSON.parse(localStorage.getItem("hemo_dock_anchor")||"null");if(p&&["left","right","bottom"].includes(p.edge)&&Number.isFinite(p.t))dockAnchor={edge:p.edge,t:Math.max(0,Math.min(1,p.t))};}catch{}
+const clamp=(v,min,max)=>Math.min(Math.max(min,max),Math.max(min,v));
+function dockBounds(){
+ const r=dockSafeArea.getBoundingClientRect(),v=window.visualViewport;
+ const left=Math.max(r.left,v?.offsetLeft||0),top=Math.max(r.top,v?.offsetTop||0),right=Math.min(r.right,(v?.offsetLeft||0)+(v?.width||innerWidth)),bottom=Math.min(r.bottom,(v?.offsetTop||0)+(v?.height||innerHeight));
+ return {left,top,right,bottom};
+}
+function anchorPoint(b){
+ const t=dockAnchor.t;
+ return dockAnchor.edge==="bottom"?{x:b.left+(b.right-b.left-dockSize)*t,y:b.bottom-dockSize}:
+ {x:dockAnchor.edge==="left"?b.left:b.right-dockSize,y:b.top+8+Math.max(0,b.bottom-b.top-dockSize-16)*t};
+}
+function dockXY(x,y){
+ mobileDock.style.setProperty("--dock-x",Math.round(x)+"px");mobileDock.style.setProperty("--dock-y",Math.round(y)+"px");
+ mobileDock.style.setProperty("--dock-right","auto");mobileDock.style.setProperty("--dock-bottom","auto");
+}
+function positionDock(){
+ if(mobileDock.hidden||dockDrag)return;
+ const b=dockBounds(),point=anchorPoint(b);mobileDock.dataset.edge=dockAnchor.edge;
+ if(!mobileDock.classList.contains("open")){dockXY(point.x,point.y);return;}
+ const gap=8;mobileDock.style.setProperty("--dock-max-height",Math.max(80,b.bottom-b.top-2*gap)+"px");
+ mobileDock.style.width=Math.max(0,Math.min(350,b.right-b.left-2*gap))+"px";
+ const w=mobileDock.offsetWidth,h=mobileDock.offsetHeight;
+ const x=dockAnchor.edge==="left"?b.left+gap:dockAnchor.edge==="right"?b.right-gap-w:point.x+dockSize/2-w/2;
+ const y=dockAnchor.edge==="bottom"?b.bottom-gap-h:point.y+dockSize/2-h/2;
+ dockXY(clamp(x,b.left+gap,b.right-w-gap),clamp(y,b.top+gap,b.bottom-h-gap));
+}
+function setSettingsOpen(open){
+ if(!open&&document.activeElement===quickName)quickName.blur();
+ settingsHeader.classList.toggle("settings-open",open);mobileDock.classList.toggle("open",open);settingsButton.setAttribute("aria-expanded",String(open));
+ if(!open)mobileDock.style.removeProperty("width");positionDock();
+}
+function placeSettings(){setSettingsOpen(false);if(mobileDockQuery.matches){mobileDock.append(mainControls);mobileDock.hidden=false;positionDock();}else{settingsHeader.append(mainControls);mobileDock.hidden=true;}}
 settingsButton.setAttribute("aria-controls","settingsMenu");
-settingsButton.onclick=()=>setSettingsOpen(!settingsHeader.classList.contains("settings-open"));
+settingsButton.onclick=()=>{if(performance.now()<ignoreDockClickUntil)return;setSettingsOpen(!settingsHeader.classList.contains("settings-open"));};
+// Move the collapsed handle to either side or anywhere on the bottom edge.
+// A drag never toggles the settings and never enters the counter's swipe region.
+settingsButton.addEventListener("pointerdown",e=>{
+ if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||document.body.dataset.settingsStyle==="menu"||!e.isPrimary||e.button!==0)return;
+ const r=mobileDock.getBoundingClientRect();dockDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
+ try{settingsButton.setPointerCapture(e.pointerId);}catch{}
+});
+settingsButton.addEventListener("pointermove",e=>{
+ const d=dockDrag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ if(!d.moved&&Math.hypot(dx,dy)<7)return;
+ d.moved=true;mobileDock.classList.add("dragging");const b=dockBounds();
+ dockXY(clamp(d.left+dx,b.left,b.right-dockSize),clamp(d.top+dy,b.top,b.bottom-dockSize));
+ if(e.cancelable)e.preventDefault();
+});
+function endDockDrag(e,cancel=false){
+ const d=dockDrag;if(!d||e.pointerId!==d.id)return;dockDrag=null;mobileDock.classList.remove("dragging");
+ if(d.moved){
+  ignoreDockClickUntil=performance.now()+350;
+  if(!cancel){
+   const b=dockBounds(),r=mobileDock.getBoundingClientRect(),x=r.left+dockSize/2,y=r.top+dockSize/2;
+   let edge="left",distance=x-b.left;if(b.right-x<distance){edge="right";distance=b.right-x;}if(b.bottom-y<distance)edge="bottom";
+   const t=edge==="bottom"?(r.left-b.left)/Math.max(1,b.right-b.left-dockSize):(r.top-b.top-8)/Math.max(1,b.bottom-b.top-dockSize-16);
+   dockAnchor={edge,t:clamp(t,0,1)};try{localStorage.setItem("hemo_dock_anchor",JSON.stringify(dockAnchor));}catch{}
+  }
+ }
+ positionDock();
+}
+settingsButton.addEventListener("pointerup",e=>endDockDrag(e));
+settingsButton.addEventListener("pointercancel",e=>endDockDrag(e,true));
+settingsButton.addEventListener("lostpointercapture",e=>endDockDrag(e,true));
+window.addEventListener("resize",positionDock,{passive:true});
+window.visualViewport?.addEventListener("resize",positionDock,{passive:true});
+window.visualViewport?.addEventListener("scroll",positionDock,{passive:true});
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(mobileDock.classList.contains("open"))positionDock();}).observe(mobileDock);
 document.addEventListener("click",e=>{
-  if(!settingsHeader.classList.contains("settings-open"))return;
-  if(settingsMenu.contains(e.target)||settingsButton.contains(e.target))return;
-  const tab=e.target.closest?.(".tabs button");
-  setSettingsOpen(false);
-  if(!tab){e.preventDefault();e.stopImmediatePropagation();}
+ if(!settingsHeader.classList.contains("settings-open"))return;
+ if(mainControls.contains(e.target))return;
+ const tab=e.target.closest?.(".tabs button");
+ setSettingsOpen(false);
+ if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
-window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
-
+document.getElementById("accountButton").addEventListener("click",()=>setSettingsOpen(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")&&e.target!==quickName){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
+mobileDockQuery.addEventListener("change",placeSettings);placeSettings();
 
 // ODS unified glass — scroll-linked shape, continuous in both directions.
 (()=> {
@@ -2290,7 +2662,8 @@ function calculate(i,a){return !!specs[i]&&Array.isArray(a)&&a.every(nonnegative
 if(typeof module!=="undefined")module.exports={specs,calculate};
 if(typeof document==="undefined")return;
 const host=document.getElementById("calculatorList"),esrHost=document.getElementById("esrCalculatorList");
-function headings(){const fa=db.lang!=="en";document.getElementById("calculatorTitle").textContent=fa?"محاسبات هماتولوژی":"Hematology calculators";document.getElementById("calculatorGuide").textContent=fa?"ابزار محاسباتی؛ نتیجه را طبق روش معتبر آزمایشگاه بررسی کنید.":"Calculation support; verify with your laboratory SOP.";document.getElementById("esrTitle").textContent=fa?"روش‌های ESR":"ESR methods";document.getElementById("esrGuide").textContent=fa?"برآوردهای تاریخی و حد مرجع تخمینی؛ نتیجه اندازه‌گیری‌شده را طبق روش معتبر گزارش کنید.":"Historical estimates and estimated reference limits; report measured ESR with the validated method.";}
+function bidiText(s,fa){return fa?s.replace(/\([A-Za-z0-9µμ²³⁶/% .×+−-]+\)|[A-Za-z][A-Za-z0-9µμ²³⁶/%.-]*(?: [A-Za-z0-9][A-Za-z0-9µμ²³⁶/%.-]*)*/g,m=>"\u2066"+m+"\u2069"):s;}
+function headings(){const fa=db.lang!=="en";document.getElementById("calculatorTitle").textContent=fa?"محاسبات هماتولوژی":"Hematology calculators";document.getElementById("calculatorGuide").textContent=fa?"ابزار محاسباتی؛ نتیجه را طبق روش معتبر آزمایشگاه بررسی کنید.":"Calculation support; verify with your laboratory SOP.";document.getElementById("esrTitle").textContent=bidiText(fa?"روش‌های رسوب گلبول قرمز (ESR)":"ESR methods",fa);document.getElementById("esrGuide").textContent=fa?"برآوردهای تاریخی و حد مرجع تخمینی؛ نتیجه اندازه‌گیری‌شده را طبق روش معتبر گزارش کنید.":"Historical estimates and estimated reference limits; report measured ESR with the validated method.";}
 document.addEventListener("hemo-language",headings);headings();
 const faTitles=["تصحیح WBC","شمارش مطلق نوتروفیل","شمارش مطلق سلول","رتیکولوسیت تصحیح‌شده","شاخص تولید رتیکولوسیت","شمارش مطلق رتیکولوسیت","MCV","MCH","MCHC","شاخص منتزر","RDWI","Shine & Lal","تصحیح رقت پلاکت","IPF مطلق","نسبت میلوئید به اریتروئید","ESR — فابری (تصحیح تخمینی هماتوکریت)","ESR — میلر (حد بالای تخمینی مردان)","ESR — میلر (حد بالای تخمینی زنان غیر باردار)","ESR — تبدیل نمونه EDTA رقیق‌نشده (تاریخی)"];
 const labels={"WBC":"WBC","NRBC per 100 WBC":"NRBC در ۱۰۰ گلبول سفید","Neutrophils %":"درصد نوتروفیل سگمانته","Bands %":"درصد باند","Cell %":"درصد سلول","Reticulocytes %":"درصد رتیکولوسیت","Patient Hct %":"هماتوکریت بیمار (%)","Reference Hct %":"هماتوکریت مرجع (%)","Maturation factor":"ضریب بلوغ","Dilution factor":"ضریب رقت","Myeloid cells":"سلول میلوئید","Erythroid cells":"سلول اریتروئید"};
@@ -2300,27 +2673,27 @@ const faNotes=["فقط اگر شمارش دستگاه شامل NRBC باشد.","
 // and shown separately; it never changes the age-based formula.
 function renderMiller(){
  const d=document.createElement("details");d.className="card";d.id="millerESR";
- d.innerHTML='<summary></summary><p class="sub miller-note"></p><div class="row-inputs"><label><span id="millerAgeLabel"></span><input id="millerAge" type="number" inputmode="decimal" min="20" max="65" step="any"></label><label><span id="millerSexLabel"></span><select id="millerSex"><option value=""></option><option value="male"></option><option value="female"></option></select></label><label><span id="millerMeasuredLabel"></span><input id="millerMeasured" type="number" inputmode="decimal" min="0" step="any"></label></div><div class="miller-results"><div><span id="millerLimitLabel"></span><output id="millerLimit" aria-live="polite">—</output></div><div><span id="millerValueLabel"></span><output id="millerValue" aria-live="polite">—</output></div></div><p class="sub miller-formula"></p>';
+ d.innerHTML='<summary></summary><p class="sub miller-note"></p><div class="row-inputs"><label><span id="millerAgeLabel"></span><input id="millerAge" type="number" inputmode="decimal" min="20" max="65" step="any"></label><label><span id="millerSexLabel"></span><select id="millerSex"><option value=""></option><option value="male"></option><option value="female"></option></select></label><label><span id="millerMeasuredLabel"></span><input id="millerMeasured" type="number" inputmode="decimal" min="0" step="any"></label></div><div class="miller-results"><div><span id="millerLimitLabel"></span><output class="calc-value" id="millerLimit" aria-live="polite">—</output></div><div><span id="millerValueLabel"></span><output class="calc-value" id="millerValue" aria-live="polite">—</output></div></div><p class="sub miller-formula" dir="ltr"></p>';
  const q=id=>d.querySelector("#"+id);
  function show(){
   const fa=db.lang!=="en",age=q("millerAge").value===""?NaN:Number(q("millerAge").value),sex=q("millerSex").value;
   const measured=q("millerMeasured").value===""?NaN:Number(q("millerMeasured").value),r=sex==="male"?calculate(16,[age]):sex==="female"?calculate(17,[age]):NaN;
-  q("millerLimit").textContent=Number.isFinite(r)?r.toFixed(2)+" mm/h":(Number.isFinite(age)&&(age<20||age>65)?(fa?"خارج از محدوده روش":"Outside method range"):"—");
-  q("millerValue").textContent=nonnegative(measured)?Number(measured.toFixed(2))+" mm/h":"—";
+  q("millerLimit").dir=Number.isFinite(r)||!fa?"ltr":"rtl";q("millerLimit").textContent=Number.isFinite(r)?r.toFixed(2)+" mm/h":(Number.isFinite(age)&&(age<20||age>65)?(fa?"خارج از محدوده روش":"Outside method range"):"—");
+  q("millerValue").dir="ltr";q("millerValue").textContent=nonnegative(measured)?Number(measured.toFixed(2))+" mm/h":"—";
   d.querySelector(".miller-formula").textContent=sex==="male"?"Age / 2":sex==="female"?"(Age + 10) / 2":"";
  }
  function lang(){
   const fa=db.lang!=="en";
-  d.querySelector("summary").textContent=fa?"ESR — میلر (حد مرجع تخمینی)":"ESR — Miller (estimated upper reference limit)";
+  d.querySelector("summary").textContent=fa?"میلر (حد مرجع تخمینی)":"Miller (estimated upper reference limit)";
   d.querySelector(".miller-note").textContent=fa?"سن و جنس، حد بالای تخمینی را تعیین می‌کنند. ESR اندازه‌گیری‌شده اختیاری و فقط برای مقایسه است؛ تصحیح نتیجه یا محدوده مرجع معتبر آزمایشگاه نیست. سن ۲۰ تا ۶۵ سال.":"Age and sex estimate an upper limit. Optional measured ESR is for comparison only; this is not a correction or a validated laboratory reference interval. Age 20–65.";
   const names={millerAgeLabel:["Age (years)","سن (سال)"],millerSexLabel:["Sex","جنس"],millerMeasuredLabel:["Measured ESR (mm/h) · optional","ESR اندازه‌گیری‌شده (mm/h) · اختیاری"],millerLimitLabel:["Estimated upper limit","حد بالای تخمینی"],millerValueLabel:["Measured ESR","ESR اندازه‌گیری‌شده"]};
-  for(const [id,v] of Object.entries(names))q(id).textContent=v[+fa];
+  for(const [id,v] of Object.entries(names))q(id).textContent=bidiText(v[+fa],fa);
   const opt=q("millerSex").options;opt[0].textContent=fa?"انتخاب کنید":"Select";opt[1].textContent=fa?"مرد":"Male";opt[2].textContent=fa?"زن غیر باردار":"Nonpregnant female";
   show();
  }
  d.addEventListener("input",show);d.addEventListener("change",show);document.addEventListener("hemo-language",lang);lang();esrHost.append(d);
 }
-specs.forEach((s,i)=>{if(i===16){renderMiller();return;}if(i===17)return;const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[4]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output><p class="sub">'+s[5]+'</p>';function showResult(){const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=calculate(i,a);d.querySelector("output").textContent=Number.isFinite(r)?r.toFixed(2)+" "+s[3]:i>=15&&a.every(Number.isFinite)?(db.lang==="en"?"Outside method range":"خارج از محدوده روش"):"—";}d.oninput=showResult;(i>=15?esrHost:host).append(d);function lang(){const fa=db.lang!=="en";d.querySelector("summary").textContent=fa?faTitles[i]:s[0];d.querySelectorAll("p.sub")[1].textContent=fa?faNotes[i]:s[5];d.querySelectorAll("label").forEach((l,j)=>{const x=s[1].split(",")[j];l.firstChild.nodeValue=fa?(labels[x]||x):x;});showResult();}document.addEventListener("hemo-language",lang);lang();});
+specs.forEach((s,i)=>{if(i===16){renderMiller();return;}if(i===17)return;const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub calc-formula" dir="ltr">'+s[4]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output class="calc-value" aria-live="polite">—</output><p class="sub calc-note">'+s[5]+'</p>';function showResult(){const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=calculate(i,a);d.querySelector("output").dir=Number.isFinite(r)?"ltr":db.lang==="en"?"ltr":"rtl";d.querySelector("output").textContent=Number.isFinite(r)?r.toFixed(2)+" "+s[3]:i>=15&&a.every(Number.isFinite)?(db.lang==="en"?"Outside method range":"خارج از محدوده روش"):"—";}d.oninput=showResult;(i>=15?esrHost:host).append(d);function lang(){const fa=db.lang!=="en";d.querySelector("summary").textContent=bidiText(i>=15?(fa?faTitles[i]:s[0]).replace(/^ESR — /,""):(fa?faTitles[i]:s[0]),fa);d.querySelectorAll("p.sub")[1].textContent=bidiText(fa?faNotes[i]:s[5],fa);d.querySelectorAll("label").forEach((l,j)=>{const x=s[1].split(",")[j];l.firstChild.nodeValue=bidiText(fa?(labels[x]||x):x,fa);});showResult();}document.addEventListener("hemo-language",lang);lang();});
 })(globalThis);
 
 ;
@@ -2346,19 +2719,48 @@ const manualFa=[
 null,
 ["قطر میدان میکروسکوپ",["شماره میدان چشمی (mm)","بزرگنمایی عدسی شیئی","بزرگنمایی واسط"],"قطر میدان = شماره میدان چشمی ÷ (بزرگنمایی عدسی شیئی × بزرگنمایی واسط). کنترل مستقل اپتیکی؛ برآورد پلاکت را تغییر نمی‌دهد. تغییر اپتیک نیازمند اعتبارسنجی مجدد ضریب است."]
 ];
-function makeManualCard(s,i){const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[3]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output>';d.oninput=()=>{const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=i===4&&a[0]<=0?NaN:s[2](a);d.querySelector("output").textContent=Number.isFinite(r)?r.toLocaleString("en-US",{maximumFractionDigits:3})+(i===4?" mm":" /µL"):"—";};function lang(){const fa=db.lang!=="en",m=manualFa[i];d.querySelector("summary").textContent=fa?m[0]:s[0];d.querySelector("p").textContent=fa?m[2]:s[3];d.querySelectorAll("label").forEach((l,j)=>l.firstChild.nodeValue=fa?m[1][j]:s[1].split(",")[j]);}document.addEventListener("hemo-language",lang);lang();return d;}
+function makeManualCard(s,i){const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[3]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output dir="ltr" aria-live="polite">—</output>';d.oninput=()=>{const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=i===4&&a[0]<=0?NaN:s[2](a);d.querySelector("output").textContent=Number.isFinite(r)?r.toLocaleString("en-US",{maximumFractionDigits:3})+(i===4?" mm":" /µL"):"—";};function lang(){const fa=db.lang!=="en",m=manualFa[i];d.querySelector("summary").textContent=fa?m[0]:s[0];d.querySelector("p").textContent=fa?m[2]:s[3];d.querySelectorAll("label").forEach((l,j)=>l.firstChild.nodeValue=fa?m[1][j]:s[1].split(",")[j]);}document.addEventListener("hemo-language",lang);lang();return d;}
 methods.forEach((s,i)=>{if(i!==3)host.append(makeManualCard(s,i));});
 document.addEventListener("hemo-manual-platelet-cards",e=>{if(e.detail instanceof Element)methods.slice(0,3).forEach((s,i)=>e.detail.append(makeManualCard(s,i)));});
-const n=document.createElement("details");n.className="card";n.innerHTML='<summary>Neubauer / نئوبار</summary><label>Cell type / نوع سلول<select><option value="w">WBC</option><option value="r">RBC</option><option value="p">PLT</option><option value="c">CSF WBC / گلبول سفید</option><option value="cr">CSF RBC / گلبول قرمز</option></select></label><p class="sub" id="chGuide"></p><label>Cells / تعداد سلول<input type="number" min="0" step="1"></label><label>Dilution / ضریب رقت<input type="number" min="1" step="any"></label><label>Area / مساحت (mm²)<input type="number" min="0" step="any"></label><output></output>';host.append(n);n.dataset.counterMode="neub";
+const n=document.createElement("details");n.className="card";n.innerHTML='<summary>Neubauer / نئوبار</summary><label>Cell type / نوع سلول<select><option value="w">WBC</option><option value="r">RBC</option><option value="p">PLT</option><option value="c">CSF WBC / گلبول سفید</option><option value="cr">CSF RBC / گلبول قرمز</option></select></label><p class="sub" id="chGuide"></p><label>Cells / تعداد سلول<input type="number" min="0" step="1"></label><label>Dilution / ضریب رقت<input type="number" min="1" step="any"></label><label>Area / مساحت (mm²)<input type="number" min="0" step="any"></label><output dir="ltr"></output>';host.append(n);n.dataset.counterMode="neub";
 const sel=n.querySelector("select"),[count,dil,area]=n.querySelectorAll("input"),guide=n.querySelector("#chGuide");
 function preset(){const p={w:[20,4,"چهار مربع گوشه / 4 corner squares"],r:[200,.2,"پنج گروه مرکزی / 5 central groups"],p:[100,1,"مربع مرکزی / central square"],c:[1,9,"۹ مربع بزرگ، نمونه بدون رقت / 9 large squares, undiluted"],cr:[1,9,"۹ مربع بزرگ، شمارش RBC بدون رقت / 9 large squares, undiluted"]}[sel.value];dil.value=p[0];area.value=p[1];chGuide();calc();}
 function chGuide(){const fa=db.lang!=="en",field={w:["4 corner squares","چهار مربع گوشه"],r:["5 central groups","پنج گروه مرکزی"],p:["central square","مربع مرکزی"],c:["9 large squares, undiluted","۹ مربع بزرگ، بدون رقت"],cr:["9 large squares, undiluted RBC","۹ مربع بزرگ، شمارش RBC بدون رقت"]}[sel.value];guide.textContent=field[+fa]+(fa?" — مثال قابل تغییر طبق SOP آزمایشگاه؛ عمق 0.1 mm.":" — editable example; verify with laboratory SOP. Depth 0.1 mm.");}
 function chLang(){const fa=db.lang!=="en";n.querySelector("summary").textContent=fa?"نئوبار":"Neubauer";n.querySelectorAll("label").forEach((l,i)=>l.firstChild.nodeValue=(fa?["نوع سلول","تعداد سلول","ضریب رقت","مساحت (mm²)"]:["Cell type","Cells","Dilution factor","Area (mm²)"])[i]);[...sel.options].forEach((option,i)=>option.textContent=(fa?["WBC","RBC","PLT","گلبول سفید CSF","گلبول قرمز CSF"]:["WBC","RBC","PLT","CSF WBC","CSF RBC"])[i]);chGuide();}
 document.addEventListener("hemo-language",chLang);chLang();
 function calc(){const a=Number(area.value),d=Number(dil.value),v=count.value===""?NaN:chamber(Number(count.value),d,a,.1);n.querySelector("output").textContent=Number.isFinite(v)?v.toLocaleString("en-US")+" /µL | × "+(d/(a*.1)).toFixed(2):"—";}sel.onchange=preset;n.oninput=calc;preset();
-const csf=document.createElement("details");csf.className="card";csf.innerHTML='<summary>CSF — Chemistry & differential / شیمی و افتراق سلولی</summary><p class="sub" id="csfGuide"></p><div class="row-inputs"><label>Protein (mg/dL)<input type="number" min="0" step="any"></label><label>CSF glucose (mg/dL)<input type="number" min="0" step="any"></label><label>Blood glucose (mg/dL)<input type="number" min="0" step="any"></label><label>CSF WBC (/µL)<input type="number" min="0" step="any"></label><label>Neutrophils (%)<input type="number" min="0" max="100" step="any"></label><label>Lymphocytes (%)<input type="number" min="0" max="100" step="any"></label><label>Other cells (%)<input type="number" min="0" max="100" step="any"></label></div><output aria-live="polite"></output>';host.append(csf);
-const enLabels=["Protein (mg/dL)","CSF glucose (mg/dL)","Blood glucose (mg/dL)","CSF WBC (/µL)","Neutrophils (%)","Lymphocytes (%)","Other cells (%)"],faLabels=["پروتئین (mg/dL)","گلوکز CSF (mg/dL)","گلوکز خون (mg/dL)","گلبول سفید CSF (/µL)","نوتروفیل (%)","لنفوسیت (%)","سایر سلول‌ها (%)"];
-function csfRender(){const fa=typeof db!=="undefined"&&db.lang!=="en";csf.querySelector("summary").textContent=fa?"مایع مغزی نخاعی — شیمی و افتراق سلولی":"CSF — Chemistry & differential";csf.querySelectorAll("label").forEach((l,i)=>l.firstChild.nodeValue=(fa?faLabels:enLabels)[i]);csf.querySelector("#csfGuide").textContent=fa?"پروتئین و گلوکز با روش بیوشیمی معتبر اندازه‌گیری می‌شوند، نه نئوبار. گلوکز خون با زمان نمونه‌گیری مناسب و محدوده مرجع وابسته به سن بررسی شود. این کاربرگ فقط محاسبه می‌کند و وارد بازبینی CBC یا گزارش ذخیره‌شده نمی‌شود.":"Protein and glucose require validated chemistry assays, not a counting chamber. Use appropriately timed blood glucose and age-specific reference intervals. This worksheet calculates only; it does not feed CBC review or saved reports.";const a=[...csf.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value)),out=[];if(valid(a[0]))out.push((fa?"پروتئین: ":"Protein: ")+(a[0]/100).toFixed(3)+" g/L");if(valid(a[1],a[2])&&a[2]>0)out.push((fa?"نسبت گلوکز: ":"Glucose ratio: ")+(a[1]/a[2]).toFixed(3));if(valid(...a.slice(3))&&a.slice(4).every(x=>x<=100)&&Math.abs(a[4]+a[5]+a[6]-100)<.01)out.push(a.slice(4).map((v,i)=> (fa?faLabels:enLabels)[i+4]+": "+(a[3]*v/100).toFixed(2)+" /µL").join(" | "));if(a.slice(4).every(Number.isFinite)&&(a.slice(4).some(x=>x<0||x>100)||Math.abs(a[4]+a[5]+a[6]-100)>=.01))out.push(fa?"جمع افتراق باید ۱۰۰٪ باشد.":"Differential must total 100%.");csf.querySelector("output").textContent=out.join(" | ")||"—";}
+// CSF worksheet: present numeric data and units as isolated LTR values; do not
+// change any formula or connect this stand-alone worksheet to the CBC review.
+const csf=document.createElement("details");csf.className="card";csf.id="csfCalculator";
+const csfFields=[
+ ["Protein","پروتئین","mg/dL"],["CSF glucose","گلوکز مایع مغزی‌نخاعی","mg/dL"],
+ ["Blood glucose","گلوکز خون","mg/dL"],["CSF WBC","گلبول سفید مایع مغزی‌نخاعی","/µL"],
+ ["Neutrophils","نوتروفیل","%"],["Lymphocytes","لنفوسیت","%"],["Other cells","سایر سلول‌ها","%"]
+];
+const csfResults=[
+ ["Protein (converted)","پروتئین (تبدیل واحد)"],["CSF / blood glucose ratio","نسبت گلوکز مایع به خون"],
+ ["Absolute neutrophils","نوتروفیل مطلق"],["Absolute lymphocytes","لنفوسیت مطلق"],["Absolute other cells","سایر سلول‌های مطلق"]
+];
+const csfField=i=>'<label class="csf-field"><span class="csf-field-title"><span data-csf-label="'+i+'"></span> <bdi dir="ltr" class="csf-unit">('+csfFields[i][2]+')</bdi></span><input id="csfInput'+i+'" type="number" inputmode="decimal" min="0" '+(i>=4?'max="100" ':'')+'step="any"></label>';
+const csfResult=i=>'<div class="csf-result"><span class="csf-result-label" data-csf-result="'+i+'"></span><output id="csfResult'+i+'" aria-live="polite"><bdi dir="ltr">—</bdi></output></div>';
+csf.innerHTML='<summary></summary><p class="sub calc-note" id="csfGuide"></p><div class="csf-section"><h4 id="csfChemistryTitle"></h4><div class="row-inputs csf-fields">'+[0,1,2].map(csfField).join("")+'</div><div class="csf-results">'+[0,1].map(csfResult).join("")+'</div></div><div class="csf-section"><h4 id="csfDifferentialTitle"></h4><div class="row-inputs csf-fields">'+[3,4,5,6].map(csfField).join("")+'</div><p id="csfWarning" class="csf-warning" role="status" hidden></p><div class="csf-results">'+[2,3,4].map(csfResult).join("")+'</div></div>';
+host.append(csf);
+const cq=id=>csf.querySelector("#"+id);
+function csfRender(){
+ const fa=db.lang!=="en";
+ csf.querySelector("summary").textContent=fa?"مایع مغزی‌نخاعی — شیمی و افتراق سلولی":"CSF — Chemistry & differential";
+ cq("csfGuide").textContent=fa?"مقادیر اندازه‌گیری‌شده را وارد کنید تا تبدیل واحد پروتئین، نسبت گلوکز و تعداد مطلق سلول‌ها محاسبه شود. برای مقایسه گلوکز، نمونه خون با زمان نمونه‌گیری مناسب وارد شود. این کاربرگ مستقل است و به بازبینی CBC یا گزارش ذخیره‌شده منتقل نمی‌شود.":"Enter measured values to calculate protein unit conversion, glucose ratio and absolute differential counts. Use an appropriately timed blood glucose sample. This independent worksheet does not feed CBC review or saved reports.";
+ cq("csfChemistryTitle").textContent=fa?"بیوشیمی":"Chemistry";
+ cq("csfDifferentialTitle").textContent=fa?"افتراق سلولی":"Cell differential";
+ csf.querySelectorAll("[data-csf-label]").forEach(el=>el.textContent=csfFields[Number(el.dataset.csfLabel)][+fa]);
+ csf.querySelectorAll("[data-csf-result]").forEach(el=>el.textContent=csfResults[Number(el.dataset.csfResult)][+fa]);
+ const a=[...csf.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));
+ const percent=a.slice(4),complete=percent.every(Number.isFinite),sum=percent.reduce((x,y)=>x+y,0);
+ const differentialValid=complete&&percent.every(x=>x>=0&&x<=100)&&Math.abs(sum-100)<.01;
+ const values=[valid(a[0])?(a[0]/100).toFixed(3)+" g/L":"—",valid(a[1],a[2])&&a[2]>0?(a[1]/a[2]).toFixed(3):"—",...percent.map(v=>valid(a[3])&&differentialValid?(a[3]*v/100).toFixed(2)+" /µL":"—")];
+ values.forEach((v,i)=>{const el=cq("csfResult"+i).querySelector("bdi");if(el.textContent!==v)el.textContent=v;});
+ const warning=cq("csfWarning");warning.hidden=!complete||differentialValid;warning.textContent=fa?"درصد هر گروه باید بین صفر و ۱۰۰ و مجموع افتراق ۱۰۰٪ باشد.":"Each percentage must be between 0 and 100 and the differential must total 100%.";
+}
 csf.oninput=csfRender;document.addEventListener("hemo-language",csfRender);csfRender();
 const refs=document.createElement("p");refs.className="sub";refs.innerHTML='Reading: <a href="https://eclinpath.com/hematology/tests/platelet-count/" target="_blank" rel="noopener">eClinpath</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9506600/" target="_blank" rel="noopener">Platelet estimation study</a> · <a href="https://clsjournal.ascls.org/content/20/3/154" target="_blank" rel="noopener">Hb-based method</a>. Clinical source review pending.';document.getElementById("calculatorReferences").append(refs);function refLang(){const fa=db.lang!=="en";refs.firstChild.nodeValue=fa?"منابع: ":"Reading: ";refs.lastChild.nodeValue=fa?"؛ اعتبارسنجی بالینی محلی لازم است.":". Local clinical validation required.";}document.addEventListener("hemo-language",refLang);refLang();
 })();
@@ -2574,7 +2976,7 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
  const banner=document.getElementById("updateBanner"),apply=document.getElementById("applyUpdate"),checkButton=document.getElementById("btnCheckUpdate"),status=document.getElementById("pwaStatus"),installStatus=document.getElementById("installOfflineStatus");
  const supported="serviceWorker" in navigator&&window.isSecureContext;
  const sw=supported?navigator.serviceWorker:null;
- let registration,waiting,applying=false,activationTimer,lastCheck=0,inflight=null,state="preparing",offlineReady=false;
+ let registration,waiting,applying=false,activationTimer,lastCheck=0,inflight=null,state="preparing",offlineReady=false,controllerBuild=null,releaseBuild=null,recovery=false,pausedAt=0,announcedMismatch=null,verifySequence=0,controllerChanged=false;
  const watched=new WeakSet(),observed=new WeakSet();
  const fa=()=>db.lang!=="en",tr=(en,ir)=>fa()?ir:en;
  const messages={
@@ -2585,17 +2987,19 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
   offline:["Offline — updates resume when connected.","آفلاین؛ با اتصال مجدد به‌روزرسانی بررسی می‌شود."],
   unavailable:["Offline setup/update failed. Retry when connected.","آماده‌سازی آفلاین یا به‌روزرسانی ناموفق؛ پس از اتصال دوباره تلاش کنید."],
   unsupported:["Offline updates unavailable in this browser.","به‌روزرسانی آفلاین در این مرورگر در دسترس نیست."],
-  current:["Update check complete","بررسی به‌روزرسانی انجام شد"]
+  current:["Update check complete","بررسی به‌روزرسانی انجام شد"],
+  release:["New release detected — download pending","نسخه جدید شناسایی شد؛ دریافت در انتظار است"],
+  stale:["New offline version ready — restart when ready","نسخه آفلاین جدید آماده است؛ در فرصت مناسب باز کنید"]
  };
  function paint(){
-  const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m);
+  const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m)+" · "+tr("Build","بیلد")+" "+window.HemoBoot.build.split("-").at(-1);
   installStatus.textContent=offlineReady?tr("Offline files are ready on this device.","فایل‌های آفلاین روی این دستگاه آماده‌اند."):tr("You can count now. Keep this page open until offline files are ready.","اکنون می‌توانید بشمارید؛ تا آماده شدن فایل‌های آفلاین صفحه را باز نگه دارید.");
-  checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");
+  checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");checkButton.title=checkButton.textContent;checkButton.setAttribute("aria-label",checkButton.textContent);
   checkButton.disabled=!supported||state==="checking"||applying;
   banner.dir=fa()?"rtl":"ltr";banner.lang=fa()?"fa":"en";
   document.getElementById("updateTitle").textContent=tr("Update available","نسخه جدید آماده است");
-  document.getElementById("updateMessage").textContent=tr("Your active count is kept. Update when you are ready.","شمارش فعلی حفظ می‌شود. هر زمان آماده بودید به‌روزرسانی کنید.");
-  apply.textContent=applying?tr("Updating…","در حال به‌روزرسانی…"):tr("Update","به‌روزرسانی");
+  document.getElementById("updateMessage").textContent=recovery?tr("A new release was detected. Retry online; your active count is saved before reopening.","نسخه جدید شناسایی شد. آنلاین دوباره تلاش کنید؛ شمارش فعلی پیش از باز شدن ذخیره می‌شود."):tr("Your active count is kept. Update when you are ready.","شمارش فعلی حفظ می‌شود. هر زمان آماده بودید به‌روزرسانی کنید.");
+  apply.textContent=applying?tr("Updating…","در حال به‌روزرسانی…"):recovery?tr("Retry online","تلاش مجدد آنلاین"):tr("Update","به‌روزرسانی");
   document.getElementById("deferUpdate").textContent=tr("Later","بعداً");
  }
  function setState(next){state=next;paint();}
@@ -2605,29 +3009,50 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
   // assigned. Only an actual waiting worker distinct from the active controller
   // is an update; first installation must not offer a bogus restart.
   if(!worker||!sw?.controller||worker===sw.controller||worker.state==="activated"||worker.state==="redundant"||registration?.waiting!==worker)return;
-  const same=waiting===worker;waiting=worker;setState("waiting");if(!same||manual)banner.hidden=false;
+  const same=waiting===worker;waiting=worker;recovery=false;setState("waiting");if(!same||manual)banner.hidden=false;
  };
  function clearObsoleteWaiting(){
   if(waiting&&(waiting===sw?.controller||waiting.state==="activated"||waiting.state==="redundant"||registration&&!registration.waiting&&waiting.state!=="installed")){
    waiting=null;banner.hidden=true;if(!applying)setState(offlineReady?"ready":"preparing");
   }
  }
+ function notifyMismatch(manual=false){
+  if(waiting||applying)return;
+  // A newer activated controller can exist when a standalone PWA resumes an
+  // old in-memory page; reload locally, even without internet.
+  const pageBuild=window.HemoBoot.build;
+  // A recovery page can temporarily be newer than its OLD controller. Never
+  // offer a local reload back to an older cached shell in that case.
+  const ordered=b=>b?.match(/^3\.0\.0-beta\.(\d+)-(\d{8}[a-z])$/);
+  const active=ordered(controllerBuild),page=ordered(pageBuild);
+  const orderedNewer=active&&page&&(Number(active[1])>Number(page[1])||active[1]===page[1]&&active[2]>page[2]);
+  const mismatch=controllerBuild&&controllerBuild!==pageBuild&&releaseBuild!==pageBuild&&(controllerChanged||releaseBuild===controllerBuild||orderedNewer);
+  const detected=releaseBuild&&releaseBuild!==window.HemoBoot.build;
+  if(!mismatch&&!detected)return;
+  const next=mismatch?"stale":"release",key=(mismatch?controllerBuild:releaseBuild)+":"+next,show=announcedMismatch!==key||manual;
+  recovery=!mismatch;setState(next);if(show){announcedMismatch=key;banner.hidden=false;}
+ }
+ async function probeRelease(){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),4500);
+  try{const url=new URL("./release.json",location.href);url.searchParams.set("t",String(Date.now()));const response=await fetch(url.href,{cache:"no-store",signal:ac.signal});if(!response.ok)return;const v=await response.json();if(typeof v.build==="string"&&/^3\.0\.0-beta\.\d+-[A-Za-z0-9.-]+$/.test(v.build))releaseBuild=v.build;}catch{}finally{clearTimeout(timer);}
+ }
+ function limited(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Update timeout")),ms)})]).finally(()=>clearTimeout(timer));}
  function verifyController(){
-  const controller=sw?.controller;
+  const seq=++verifySequence,controller=sw?.controller;
   if(!controller||typeof MessageChannel==="undefined"){offlineReady=false;return;}
   const channel=new MessageChannel();let done=false;
-  const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();offlineReady=value;clearObsoleteWaiting();if(value&&state!=="waiting"&&state!=="checking")setState("ready");else paint();
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();if(seq!==verifySequence)return;offlineReady=value;clearObsoleteWaiting();if(value&&state!=="waiting"&&state!=="checking"&&state!=="release")setState("ready");else paint();notifyMismatch();
     if(value){const u=new URL(location.href);if(u.searchParams.has("hemo_recovery")){u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");try{history.replaceState(null,"",u.href);}catch{}}}
   };
   const timer=setTimeout(()=>finish(false),1500);
-  channel.port1.onmessage=e=>finish(e.data?.build===window.HemoBoot.build);
+  channel.port1.onmessage=e=>{if(seq!==verifySequence){finish(false);return;}controllerBuild=typeof e.data?.build==="string"?e.data.build:null;finish(controllerBuild===window.HemoBoot.build);};
   try{controller.postMessage({type:"GET_BUILD"},[channel.port2]);}catch{finish(false);}
  }
  function watch(worker){
   if(!worker||watched.has(worker))return;watched.add(worker);
   const changed=()=>{
    if(worker.state==="installed")setTimeout(()=>announce(registration?.waiting),100);
-   if(worker.state==="redundant"&&!registration?.waiting)setState("unavailable");
+   if(worker.state==="redundant"&&!registration?.waiting){setState("unavailable");notifyMismatch();}
    if(worker.state==="activated")verifyController();
   };
   worker.addEventListener("statechange",changed);changed();
@@ -2641,41 +3066,49 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
  }
  async function check(manual=false,force=false){
   if(!supported){setState("unsupported");return;}
-  if(!navigator.onLine){setState("offline");return;}
+  if(!navigator.onLine){setState("offline");verifyController();return;}
   if(registration?.waiting){announce(registration.waiting,manual);return;}
   if(inflight)return inflight;
   if(!manual&&!force&&Date.now()-lastCheck<15000)return;
   lastCheck=Date.now();
   if(manual)setState("checking");else if(!offlineReady)setState("preparing");
   inflight=(async()=>{
+   const probe=probeRelease();
    try{
-    const reg=await sw.getRegistration("./");
-    if(!reg){observe(await sw.register("./sw.js",{scope:"./",updateViaCache:"none"}));}
-    else{observe(reg);if(!reg.installing)await reg.update();}
+    const reg=await limited(sw.getRegistration("./"),5000);
+    if(!reg){observe(await limited(sw.register("./sw.js",{scope:"./",updateViaCache:"none"}),15000));}
+    else{observe(reg);if(!reg.installing)await limited(reg.update(),15000);}
     if(registration?.waiting)announce(registration.waiting,manual);
     else if(registration?.installing)setState("preparing");
     else setState(offlineReady?"ready":manual?"current":"preparing");
-   }catch{setState("unavailable");}
+   }catch{setState("unavailable");}finally{await probe;notifyMismatch(manual);}
   })().finally(()=>{inflight=null;});return inflight;
  }
  checkButton.onclick=()=>check(true,true);
  document.getElementById("deferUpdate").onclick=()=>{banner.hidden=true;};
  apply.onclick=()=>{
-  if(!waiting||applying)return;
+  if((!waiting&&!recovery&&state!=="stale")||applying)return;
   if(document.querySelector('#smartReview.active')&&!confirm(tr("Save/export any Smart Review draft before updating. Continue?","پیش از به‌روزرسانی پیش‌نویس بازبینی هوشمند را ذخیره کنید. ادامه می‌دهید؟")))return;
   if(!persistDraft())return;
+  if(!waiting){
+   if(recovery&&!navigator.onLine){setState("offline");return;}
+   const u=new URL(location.href);if(recovery){u.searchParams.set("hemo_recovery","1");u.searchParams.set("t",String(Date.now()));}else{u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");}
+   location.replace(u.href);return;
+  }
   applying=true;paint();apply.disabled=true;
   waiting.postMessage({type:"ACTIVATE_UPDATE"});
   activationTimer=setTimeout(()=>{applying=false;apply.disabled=false;paint();document.getElementById("updateMessage").textContent=tr("Activation is taking longer. Retry, or reopen the app later.","فعال‌سازی طول کشید. دوباره تلاش کنید یا برنامه را بعداً باز کنید.");},15000);
  };
  if(supported){
   sw.addEventListener("controllerchange",()=>{
+   controllerChanged=true;
    if(applying&&persistDraft()){clearTimeout(activationTimer);const u=new URL(location.href);u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");location.replace(u.href);}
    else{clearObsoleteWaiting();verifyController();if(registration?.waiting)announce(registration.waiting);}
   });
   window.addEventListener("online",()=>check(false,true));window.addEventListener("offline",()=>setState("offline"));
   window.addEventListener("pageshow",()=>check(false,false));window.addEventListener("focus",()=>check(false,false));
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)check(false,false);});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){pausedAt=Date.now();return;}verifyController();check(false,Date.now()-pausedAt>5000);});
+  window.addEventListener("resume",()=>{verifyController();check(false,true);});
   setInterval(()=>{if(!document.hidden)check(false,false);},60000);
  }
  window.HemoBoot.onReady(()=>{paint();check(false,true);});
@@ -3354,6 +3787,89 @@ $("tabSmartReview").addEventListener("click",()=>{checkSource();localize();});
 resetCase();localize();setStatus("ready");
 })();
 
+;
+/* HemoCount module: adaptive-ui.js */
+/* Adaptive mobile controls, header shortcuts and persistent visual themes. */
+(()=> {
+ const root=document.documentElement,body=document.body,header=document.querySelector('body>header');
+ const dock=document.getElementById('mobileDock'),settings=document.getElementById('settingsMenu');
+ const settingsButton=document.getElementById('mobileSettings');
+ if(!header||!dock||!settings||!settingsButton)return;
+ const tr=(en,fa)=>document.documentElement.lang==='fa'?fa:en;
+ const read=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
+ const write=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
+ const allowedStyles=['pip','assistant','menu'],allowedBackgrounds=['clinical','bloodfilm','glass','oligosoft','plain'];
+ let style=read('hemo_settings_style','pip'),background=read('hemo_background','clinical');
+ if(!allowedStyles.includes(style))style='pip';
+ if(!allowedBackgrounds.includes(background))background='clinical';
+ let intensity=Number(read('hemo_background_intensity','34'));
+ if(!Number.isFinite(intensity))intensity=34;
+ intensity=Math.min(65,Math.max(0,intensity));
+ const apply=()=>{
+  body.dataset.settingsStyle=style;
+  root.dataset.hemoBackground=background;
+  root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
+  dock.dataset.style=style;
+  settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
+  settingsButton.title=tr('Settings','تنظیمات');
+  settingsButton.dataset.controlStyle=style;
+ };
+ const shortcutBar=document.createElement('nav');
+ shortcutBar.className='header-shortcuts';
+ shortcutBar.setAttribute('aria-label','Quick settings');
+ shortcutBar.innerHTML='<button type="button" data-shortcut="theme" aria-label="Toggle theme" title="Theme"><span aria-hidden="true">◐</span></button><button type="button" data-shortcut="language" aria-label="Switch language" title="Language"><span aria-hidden="true">文</span></button>';
+ header.insertBefore(shortcutBar,header.querySelector('.controls'));
+ const pinned={theme:read('hemo_pin_theme','1')!=='0',language:read('hemo_pin_language','1')!=='0'};
+ const renderPins=()=>{
+  shortcutBar.querySelector('[data-shortcut="theme"]').hidden=!pinned.theme;
+  shortcutBar.querySelector('[data-shortcut="language"]').hidden=!pinned.language;
+  shortcutBar.hidden=!pinned.theme&&!pinned.language;
+  const t=settings.querySelector('#pinTheme'),l=settings.querySelector('#pinLanguage');
+  if(t)t.checked=pinned.theme;if(l)l.checked=pinned.language;
+ };
+ shortcutBar.addEventListener('click',e=>{
+  const b=e.target.closest('[data-shortcut]');if(!b)return;
+  if(b.dataset.shortcut==='theme')document.getElementById('mobileTheme')?.click();
+  if(b.dataset.shortcut==='language')document.getElementById('btnLang')?.click();
+ });
+ const prefs=document.createElement('section');
+ prefs.className='adaptive-preferences';
+ prefs.innerHTML=
+  '<div class="adaptive-pref-heading">'+tr('Interface preferences','شخصی‌سازی محیط')+'</div>'+
+  '<label class="adaptive-pref-field"><span>'+tr('Settings control','نحوه نمایش تنظیمات')+'</span><select id="adaptiveSettingsStyle"><option value="pip">'+tr('Mini Dock · Picture-in-Picture','مینی‌داک · پنجره شناور')+'</option><option value="assistant">'+tr('Floating Assistant','دستیار شناور')+'</option><option value="menu">'+tr('Minimal hamburger','منوی همبرگری')+'</option></select></label>'+
+  '<label class="adaptive-pref-field"><span>'+tr('Background theme','پس‌زمینه')+'</span><select id="adaptiveBackground"><option value="clinical">'+tr('Hematology Bokeh','بوکه هماتولوژی')+'</option><option value="bloodfilm">'+tr('Blood Film','اسمیر خون')+'</option><option value="glass">'+tr('Clinical Glass','شیشه‌ای بالینی')+'</option><option value="oligosoft">'+tr('Oligosoft Signature','امضای الیگوسافت')+'</option><option value="plain">'+tr('Plain / Performance','ساده / کم‌مصرف')+'</option></select></label>'+
+  '<label class="adaptive-pref-field adaptive-intensity"><span>'+tr('Background intensity','شدت پس‌زمینه')+' <output id="adaptiveIntensityValue"></output></span><input id="adaptiveIntensity" type="range" min="0" max="65" step="5"></label>'+
+  '<div class="adaptive-pin-heading">'+tr('Pin shortcuts to header','پین میانبرها در هدر')+'</div>'+
+  '<label class="adaptive-pin"><input id="pinTheme" type="checkbox"><span>'+tr('Theme','تم')+'</span></label>'+
+  '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span>'+tr('Language','زبان')+'</span></label>'+
+  '<p class="adaptive-pref-note">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p>';
+ settings.append(prefs);
+ const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
+ styleSelect.value=style;bgSelect.value=background;slider.value=String(intensity);value.value=intensity+'%';
+ styleSelect.addEventListener('change',()=>{style=styleSelect.value;write('hemo_settings_style',style);apply();});
+ bgSelect.addEventListener('change',()=>{background=bgSelect.value;write('hemo_background',background);apply();});
+ slider.addEventListener('input',()=>{intensity=Number(slider.value);value.value=intensity+'%';write('hemo_background_intensity',String(intensity));apply();});
+ prefs.querySelector('#pinTheme').addEventListener('change',e=>{pinned.theme=e.target.checked;write('hemo_pin_theme',pinned.theme?'1':'0');renderPins();});
+ prefs.querySelector('#pinLanguage').addEventListener('change',e=>{pinned.language=e.target.checked;write('hemo_pin_language',pinned.language?'1':'0');renderPins();});
+ apply();renderPins();
+ // The assistant fades only while idle; focus, hover and touch reveal it immediately.
+ let fadeTimer=0;
+ const scheduleFade=()=>{
+  clearTimeout(fadeTimer);
+  dock.classList.remove('assistant-idle');
+  if(style==='assistant')fadeTimer=setTimeout(()=>{
+   const hoverCapable=matchMedia('(hover:hover)').matches; if((!hoverCapable||(!dock.matches(':hover')&&!dock.contains(document.activeElement)))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
+  },2600);
+ };
+ ['pointerdown','pointermove','focusin','click'].forEach(type=>dock.addEventListener(type,scheduleFade,{passive:true}));
+ dock.addEventListener('focusout',()=>setTimeout(scheduleFade,100));
+ dock.addEventListener('pointerenter',()=>dock.classList.remove('assistant-idle'));
+ dock.addEventListener('pointerleave',scheduleFade);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFade();});
+ const languageObserver=new MutationObserver(()=>{prefs.querySelector('.adaptive-pref-heading').textContent=tr('Interface preferences','شخصی‌سازی محیط');});
+ languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
+ scheduleFade();
+})();
 ;
 
 window.HemoBoot.finish();

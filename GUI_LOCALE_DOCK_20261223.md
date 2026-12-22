@@ -48,3 +48,14 @@ These keys are separate from count/profile/history storage.
 ## Verification
 
 Build and build-integrity check passed. Four Node regression suites passed. Browser automation is blocked because `playwright-core` is absent. Native device QA is outstanding. No production deployment or main-branch merge has occurred.
+
+
+## Final QA run — 2026-12-23
+- PASS: `qa-adaptive-ui.cjs` — Pixel 7 and iPhone 13 Chromium emulation; all three settings modes, visible close control, idle fade, five backgrounds, intensity in light/dark, shortcut pinning, persistence, outside-tap close, 320 px and desktop layout.
+- PASS: `qa-locale-dock.cjs` — Pixel 7 and iPhone 13; ESR/CSF arithmetic, Persian/English bidi, editable operator name, icon sizing, dock drag/snap, persistence and count retention.
+- PASS: `qa-mobile-shell.cjs` — theme/safe-area, rapid WBC/PLT taps, no zoom, swipe safety, offline shell and draft retention.
+- PASS: `qa-ux.cjs` — mobile swipe and protected counting, history filters, language, ESR input guards, 320 px fit, desktop drag and horizontal wheel.
+- PASS: `qa-startup.cjs` — first install, restricted-network startup, recovery, storage preservation, beta.1 → beta.3 worker migration and offline boot.
+- PASS: `qa-counter.cjs`, `qa-count-voice.cjs`, `qa-update.cjs`, `qa-standalone-update.cjs` — counting/calculators, voice, service-worker update and standalone offline continuity.
+- PASS: 4 Node regression suites; 22 JavaScript syntax checks; generated shell integrity; Git diff whitespace check.
+- BLOCKED: Playwright WebKit browser download failed after CDN connection reset and DNS failures on fallback hosts. Physical iOS/Android device acceptance remains outstanding. This is not a clinical validation claim.

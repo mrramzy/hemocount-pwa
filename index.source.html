@@ -452,7 +452,37 @@ html[lang="fa"] :is(#counter .counter-alert-list,#counter .counter-mode-note,#mo
 }
 @media(prefers-reduced-motion:reduce){#mobileDock,#mobileDock.open{animation:none!important;transition:none!important}}
 
-</style></head>
+</style><style id="adaptive-ui-final-overrides">
+@media(max-width:760px){
+ #mobileDock.open{position:fixed}
+ #mobileDock.open .controls{padding-top:42px}
+ #mobileDock.open #mobileSettings{display:grid!important;position:absolute;top:8px;right:8px;z-index:5;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+ #mobileDock.open #mobileSettings .ui-icon{display:none!important}
+ #mobileDock.open #mobileSettings:before,#mobileDock.open #mobileSettings:after{content:"";position:absolute;width:16px;height:2px;border-radius:2px;background:currentColor}
+ #mobileDock.open #mobileSettings:before{transform:rotate(45deg)}
+ #mobileDock.open #mobileSettings:after{transform:rotate(-45deg)}
+ #mobileDock.open .controls :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){width:100%!important;height:44px!important;min-width:0!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box}
+ #mobileDock.open .controls #mobileSettings{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-height:36px!important}
+ body[data-settings-style="menu"] #mobileDock.open #mobileSettings{top:6px;right:6px}
+}
+</style>
+<style id="adaptive-background-final-overrides">
+:root{--hemo-bg-opacity:.34}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) calc(var(--hemo-bg-opacity)*100%),transparent),transparent 48%),radial-gradient(ellipse at 88% 90%,color-mix(in srgb,#a855f7 calc(var(--hemo-bg-opacity)*65%),transparent),transparent 52%);background-attachment:fixed}
+html[data-hemo-background="clinical"] body{background-image:radial-gradient(ellipse 7% 10% at 15% 25%,color-mix(in srgb,#fca5a5 calc(var(--hemo-bg-opacity)*100%),transparent),transparent 72%),radial-gradient(ellipse 6% 9% at 42% 58%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*90%),transparent),transparent 74%),radial-gradient(ellipse 8% 11% at 76% 28%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*90%),transparent),transparent 75%),radial-gradient(ellipse 5% 8% at 88% 76%,color-mix(in srgb,#f87171 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 75%),radial-gradient(ellipse at 50% 50%,#0f172a33,#0f172aaa),radial-gradient(ellipse at 12% 8%,#0284c7aa,transparent 48%)}
+html[data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*80%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*70%),transparent),transparent 32%),radial-gradient(circle at 70% 25%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*35%),transparent),transparent 18%),linear-gradient(145deg,#240d1b,var(--bg) 62%)}
+html[data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*60%),transparent),transparent 48%),linear-gradient(135deg,#0c2235,var(--bg) 65%)}
+html[data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*75%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*70%),transparent),transparent 50%),linear-gradient(135deg,#0b1224,var(--bg) 62%)}
+html[data-hemo-background="plain"] body{background-image:none;background-color:var(--bg)}
+html[data-theme="light"][data-hemo-background="clinical"] body{background-image:radial-gradient(circle at 12% 18%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 16%),radial-gradient(circle at 82% 24%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*45%),transparent),transparent 18%),radial-gradient(circle at 64% 78%,color-mix(in srgb,#38bdf8 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 20%),linear-gradient(135deg,#f8fafc,#eaf2f8)}
+html[data-theme="light"][data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*45%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*45%),transparent),transparent 32%),linear-gradient(145deg,#fff1f2,#f8fafc 68%)}
+html[data-theme="light"][data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*50%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*50%),transparent),transparent 48%),linear-gradient(135deg,#effaff,#f8fafc 65%)}
+html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 50%),linear-gradient(135deg,#fff7f7,#f8fafc 62%)}
+</style>
+<style id="adaptive-assistant-touch-override">
+@media(hover:none){body[data-settings-style="assistant"] #mobileDock.assistant-idle:is(:hover,:focus-within){opacity:.16!important;transform:scale(.86)!important}}
+</style>
+</head>
 <body>
   <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.2 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
     <div id="bootRecovery"><p id="bootHelp">Startup unavailable. Retry online. Your saved counts are not deleted.</p><small id="bootCode" class="sub" aria-live="polite"></small><a id="bootRetry" href="./?hemo_recovery=1">Retry online</a><button type="button" id="bootExport" hidden>Export local recovery backup</button></div>
@@ -615,7 +645,7 @@ html[lang="fa"] :is(#counter .counter-alert-list,#counter .counter-mode-note,#mo
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount Version 3.0.0-beta.2</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 3.0.0-beta.3</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
