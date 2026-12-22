@@ -36,37 +36,59 @@ const HemoMobileShell=(()=>{
  return {syncTheme};
 })();
 
-// Swipe between pages using non-interactive surfaces only; never interpret
-// a swipe on a counting cell, form or scrollable widget as navigation.
+// Pointer and trackpad navigation. Native touch-action preserves vertical scroll
+// and pinch zoom, while a deliberate horizontal drag (including on a cell card)
+// suppresses the following trusted click instead of accidentally counting a cell.
 (()=>{
- const excluded='button,a,input,select,textarea,label,summary,dialog,[contenteditable],[role="button"],[role="slider"],[role="listbox"],.cell-card,.grouped-card,.manual-tally-grid,.manual-count-entry,.counter-expand,.counter-alert-list,svg,canvas';
- const tabs=()=>Array.from(document.querySelectorAll('.tabs button[data-tab]'));
- let from=null;
- const clear=()=>{from=null;};
- document.addEventListener('touchstart',e=>{
-   clear();if(e.touches.length!==1||document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return;
-   const el=e.target instanceof Element?e.target:null;
-   if(!el||!el.closest('main .panel.active')||el.closest(excluded))return;
+ const excluded='a,input,select,textarea,label,dialog,[contenteditable],[role="slider"],[role="listbox"],.counter-expand,.counter-alert-list,canvas';
+ let start=null,suppressUntil=0,lastWheel=0,wheelTotal=0,wheelLocked=false;
+ const clear=()=>{start=null;};
+ const allowed=el=>{
+   if(document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return false;
+   if(!(el instanceof Element)||!el.closest('main .panel.active,.tabs')||el.closest(excluded))return false;
    for(let n=el;n&&n!==document.body;n=n.parentElement){
      const style=getComputedStyle(n);
-     if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return;
+     if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return false;
    }
-   const t=e.touches[0];from={id:t.identifier,x:t.clientX,y:t.clientY,time:performance.now()};
- },{passive:true});
- document.addEventListener('touchmove',e=>{
-   if(!from)return;
-   if(e.touches.length!==1){clear();return;}
-   const t=e.touches[0],dx=Math.abs(t.clientX-from.x),dy=Math.abs(t.clientY-from.y);
-   if(t.identifier!==from.id||(dy>20&&dy>dx)){clear();}
- },{passive:true});
- document.addEventListener('touchcancel',clear,{passive:true});
- document.addEventListener('touchend',e=>{
-   const s=from;clear();const t=e.changedTouches[0];
-   if(!s||!t||e.touches.length||e.changedTouches.length!==1||t.identifier!==s.id||performance.now()-s.time>800||String(window.getSelection()).trim())return;
-   const dx=t.clientX-s.x,dy=t.clientY-s.y;
-   if(Math.abs(dx)<75||Math.abs(dx)<1.6*Math.abs(dy))return;
-   const buttons=tabs(),i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+(dx<0?1:-1)];
-   if(i<0||!next||!e.cancelable)return;
-   e.preventDefault();next.click();window.scrollTo({top:0,behavior:'auto'});
- },{passive:false});
+   return true;
+ };
+ function navigate(direction){
+   const buttons=[...document.querySelectorAll('.tabs button[data-tab]')],i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+direction];
+   if(i<0||!next)return false;
+   next.click();window.scrollTo({top:0,behavior:'auto'});return true;
+ }
+ document.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary){clear();return;}
+   clear();suppressUntil=0;
+   if(e.button!==0||!allowed(e.target))return;
+   start={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),kind:e.pointerType,selection:String(window.getSelection()),horizontal:false,moved:false};
+ },true);
+ document.addEventListener('pointermove',e=>{
+   if(!start||e.pointerId!==start.id)return;
+   const dx=Math.abs(e.clientX-start.x),dy=Math.abs(e.clientY-start.y);
+   if(dx>14||dy>14)start.moved=true;
+   if(!start.horizontal&&dy>22&&dy>dx){start.vertical=true;return;}
+   if(!start.vertical&&dx>18&&dx>1.5*dy){start.horizontal=true;if(e.cancelable)e.preventDefault();}
+ },{capture:true,passive:false});
+ document.addEventListener('pointercancel',clear,true);
+ document.addEventListener('pointerup',e=>{
+   const s=start;clear();if(!s||e.pointerId!==s.id)return;
+   const dx=e.clientX-s.x,dy=e.clientY-s.y,now=performance.now();
+   if(s.moved||Math.abs(dx)>14||Math.abs(dy)>14)suppressUntil=now+550;
+   if(s.vertical||Math.abs(dx)<70||Math.abs(dx)<1.6*Math.abs(dy)||now-s.time>1200)return;
+   if(s.kind==='mouse'&&String(window.getSelection()).trim()&&String(window.getSelection())!==s.selection)return;
+   if(e.cancelable)e.preventDefault();navigate(dx<0?1:-1);
+ },true);
+ document.addEventListener('click',e=>{
+   if(e.isTrusted&&e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}
+ },true);
+ // Horizontal two-finger trackpad gesture on desktop. One transition per
+ // gesture burst; ordinary wheel scrolling and zoom gestures remain untouched.
+ document.addEventListener('wheel',e=>{
+   if(e.ctrlKey||e.metaKey||!allowed(e.target)||Math.abs(e.deltaX)<1.5*Math.abs(e.deltaY)||!e.deltaX)return;
+   const now=performance.now();if(now-lastWheel>220){wheelTotal=0;wheelLocked=false;}lastWheel=now;
+   if(e.cancelable)e.preventDefault();if(wheelLocked)return;
+   wheelTotal+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1);
+   if(Math.abs(wheelTotal)>=65){wheelLocked=true;navigate(wheelTotal>0?1:-1);}
+ },{passive:false,capture:true});
 })();

@@ -12,17 +12,30 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
    await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.waitForFunction(()=>!document.querySelector('#splash')||document.querySelector('#splash').hidden);
    const click=id=>page.locator('#'+id).click(),txt=id=>page.locator('#'+id).textContent();
    await page.locator('.cell-card').first().tap();assert.equal(await txt('totalLabel'),'1 / 100');
+   const active=()=>page.locator('.panel.active').getAttribute('id');
    const swipe=async(selector,dx,dy)=>page.locator(selector).first().evaluate((el,[dx,dy])=>{
     const r=el.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2);
-    // Synthetic touch stream is used consistently on both engines. Physical gesture behavior remains device QA.
-    const touch=(cx,cy)=>({identifier:1,clientX:cx,clientY:cy,target:el});
-    const dispatch=(type,touches,changed)=>{const e=new Event(type,{bubbles:true,cancelable:true});Object.defineProperties(e,{touches:{value:touches},changedTouches:{value:changed}});el.dispatchEvent(e);};
-    dispatch('touchstart',[touch(x,y)],[touch(x,y)]);dispatch('touchmove',[touch(x+dx,y+dy)],[touch(x+dx,y+dy)]);dispatch('touchend',[],[touch(x+dx,y+dy)]);
+    const dispatch=(type,cx,cy)=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:17,pointerType:'touch',isPrimary:true,button:0,clientX:cx,clientY:cy}));
+    dispatch('pointerdown',x,y);dispatch('pointermove',x+dx,y+dy);dispatch('pointerup',x+dx,y+dy);
    },[dx,dy]);
-   await swipe('.cell-card',-100,0);assert.equal(await txt('totalLabel'),'1 / 100');assert.equal(await page.locator('.panel.active').getAttribute('id'),'counter');
-   await swipe('#totalLabel',-5,110);assert.equal(await page.locator('.panel.active').getAttribute('id'),'counter');
-   await swipe('#totalLabel',-100,5);assert.equal(await page.locator('.panel.active').getAttribute('id'),'morphology');
-   await swipe('#morphology',100,0);assert.equal(await page.locator('.panel.active').getAttribute('id'),'counter');
+   await swipe('.cell-card',-100,0);assert.equal(await txt('totalLabel'),'1 / 100');assert.equal(await active(),'morphology');
+   await swipe('#morphology',100,0);assert.equal(await active(),'counter');
+   await swipe('#totalLabel',-5,110);assert.equal(await active(),'counter');
+   // Real Chromium touch gesture, not a forged DOM event.
+   if(engine===chromium){
+    const cdp=await ctx.newCDPSession(page),box=await page.locator('.cell-card').nth(1).boundingBox(),x=Math.round(box.x+box.width*.75),y=Math.round(box.y+box.height/2);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for(let d=20;d<=100;d+=20)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-d,y}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    assert.equal(await active(),'morphology');assert.equal(await txt('totalLabel'),'1 / 100');
+    await click('tabCounter');
+   }
+   // Native mouse drag from a cell; no accidental count.
+   const box=await page.locator('.cell-card').nth(1).boundingBox();
+   await page.mouse.move(box.x+box.width*.75,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width*.75-100,box.y+box.height/2,{steps:8});await page.mouse.up();
+   assert.equal(await active(),'morphology');assert.equal(await txt('totalLabel'),'1 / 100');
+   const nav=await page.locator('#tabMorph').boundingBox();await page.mouse.move(nav.x+nav.width/2,nav.y+nav.height/2);await page.mouse.wheel(-110,0);await page.waitForFunction(()=>document.querySelector('.panel.active')?.id==='counter');
+   assert.equal(await txt('totalLabel'),'1 / 100');
    await click('tabReport');await page.locator('#sampleId').fill('QA-001');await page.locator('#patientName').fill('QA Synthetic');await click('btnSaveCase');
    await click('tabHistory');assert.equal(await txt('historyCount'),'1');assert.match(await txt('historyList'),/QA-001/);
    await page.locator('#historySearch').fill('QA Synthetic');assert.equal(await txt('historyCount'),'1');
@@ -31,10 +44,19 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
    await page.locator('#history .history-settings').first().locator('summary').click();assert.doesNotMatch(await txt('syncStatus'),/Local|Pending/);
    await page.locator('#btnLang').evaluate(e=>e.click());assert.match(await txt('syncStatus'),/Local-only guest/);assert.doesNotMatch(await txt('historyCardTitle'),/[\u0600-\u06ff]/);
    assert.equal(await page.locator('#accountButton svg').count(),1);
-   await click('tabCalculators');assert.ok(await page.locator('#calculatorList summary').filter({hasText:'Platelets — oil immersion'}).count());const esr=page.locator('#esrCalculatorList details');assert.equal(await esr.count(),4);
+   await click('tabCalculators');assert.ok(await page.locator('#calculatorList summary').filter({hasText:'Platelets — oil immersion'}).count());const esr=page.locator('#esrCalculatorList details');assert.equal(await esr.count(),3);
+   assert.equal(await page.locator('#accountButton').evaluate(e=>getComputedStyle(e,'::before').content),'none');
+   assert.ok(await page.locator('#calculatorReferences').evaluate(e=>e.previousElementSibling.id==='esrCalculatorList'));
+   assert.doesNotMatch(await page.locator('footer').innerText(),/Designed by Hooman/);
+   const logo=page.locator('.brand-theme-logo');assert.equal(await logo.count(),1);const oldColor=await logo.evaluate(e=>getComputedStyle(e).color);await page.locator('#mobileTheme').click();assert.notEqual(await logo.evaluate(e=>getComputedStyle(e).color),oldColor);await page.locator('#mobileTheme').click();
    await esr.first().locator('summary').click();const inputs=esr.first().locator('input');await inputs.nth(0).fill('80');await inputs.nth(1).fill('25.8');assert.equal(await esr.first().locator('output').innerText(),'41.10 mm/h');
    await inputs.nth(1).fill('55');assert.equal(await esr.first().locator('output').innerText(),'Outside method range');
-   await page.locator('#btnLang').evaluate(e=>e.click());assert.equal(await esr.first().locator('output').innerText(),'خارج از محدوده روش');
+   await page.locator('#millerESR summary').click();await page.locator('#millerAge').fill('60');await page.locator('#millerSex').selectOption('male');await page.locator('#millerMeasured').fill('45');
+   assert.equal(await txt('millerLimit'),'30.00 mm/h');assert.equal(await txt('millerValue'),'45 mm/h');
+   await page.locator('#millerMeasured').fill('90');assert.equal(await txt('millerLimit'),'30.00 mm/h');assert.equal(await txt('millerValue'),'90 mm/h');
+   await page.locator('#millerSex').selectOption('female');assert.equal(await txt('millerLimit'),'35.00 mm/h');
+   await page.locator('#millerAge').fill('70');assert.equal(await txt('millerLimit'),'Outside method range');
+   await page.locator('#btnLang').evaluate(e=>e.click());assert.equal(await esr.first().locator('output').innerText(),'خارج از محدوده روش');assert.equal(await txt('millerLimit'),'خارج از محدوده روش');
    for(const tab of ['tabCounter','tabHistory','tabCalculators']){await page.setViewportSize({width:320,height:740});await click(tab);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab+' overflow');}
    assert.deepEqual(errors,[]);console.log('PASS '+engine.name()+' '+device+': swipe and protected counting, history filters, FA/EN, ESR input guards, 320px fit');
   }finally{await browser.close();}

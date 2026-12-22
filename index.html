@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261222c" />
+  <meta name="hemo-build" content="3.0.0-beta.2-20261222d" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-0sOxKRse0Kwpt8dEpFqepCcjzsamba8SJE3B5r8oKuU='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-red7OVS4kKlTLuIYkOE0FHQ5I1aih+bn0SvRN2uS3cU='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -229,6 +229,22 @@ body main>.tabs{margin-bottom:12px}
 }
 @media(max-width:340px){#counter .counter-toolbar{column-gap:4px}#counter .counter-prefs-toggle{min-height:40px}}
 @media(max-width:600px){header.settings-open #settingsMenu #logoutQuick:not([hidden]){min-height:38px;font-size:13px;color:var(--danger)}}
+
+/* Targeted UX corrections: one profile icon, original theme-adaptive brand,
+   clear Miller worksheet and horizontal tab gestures without losing vertical scroll. */
+#accountButton::before{content:none;display:none}
+.brand-logo{color:#f2f5f8;background:var(--bg)}
+[data-theme=light] .brand-logo{color:#101419}
+.brand-theme-logo{width:88%;height:88%;display:block;flex:none}
+#calculatorReferences{margin-top:12px}
+#calculatorReferences .sub{margin:0 2px 8px;overflow-wrap:anywhere}
+.miller-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.miller-results>div{background:var(--surface-2);border-radius:8px;padding:8px;min-width:0}
+.miller-results span{display:block;font-size:11px;color:var(--muted)}
+#esrCalculatorList .miller-results output{margin:3px 0 0;overflow-wrap:anywhere}
+.miller-formula:empty{display:none}
+main .panel.active,.tabs{touch-action:pan-y pinch-zoom}
+main .panel.active :is(summary,.cell-card,.grouped-card),.tabs button{user-select:none;-webkit-user-select:none}
 
 /* sre.css */
 /* Smart Review — isolated, theme-aware workspace. */
@@ -498,7 +514,6 @@ body main>.tabs{margin-bottom:12px}
       #morphList .grades button {flex:1}
       #calculatorList summary {cursor:pointer;font-weight:600;padding:6px}
     }
-    #accountButton::before {content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:currentColor;clip-path:polygon(35% 0,65% 0,78% 25%,65% 48%,35% 48%,22% 25%,35% 0,0 100%,0 78%,22% 58%,78% 58%,100% 78%,100% 100%,0 100%)}
     @media (max-width:600px) {
       header {padding:6px 8px;gap:4px;position:static}
       .brand {font-size:12px;gap:5px}
@@ -697,7 +712,7 @@ header.settings-open{z-index:22}
   <header>
     <div class="brand">
       <span class="brand-logo" title="Oligosoft">
-        <img src="./assets/logo.png" alt="Oligosoft" style="width:100%;height:100%;object-fit:contain;border-radius:6px;" />
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" class="brand-theme-logo" role="img" aria-label="Oligosoft"><g color="currentColor"><path d="M44 34 V466 H350" fill="none" stroke="#C71935" stroke-width="12"/><path d="M150 34 H456 V466" fill="none" stroke="currentColor" stroke-width="12"/><g transform="translate(160 145)" fill="none" stroke="#1054A4" stroke-width="24"><path d="M 42 -42 A 59 59 0 1 0 59 0 H 18" stroke-linejoin="miter"/></g><path d="M254 215 L324 75 L394 215 H366 L324 130 L282 215Z" fill="#C71935"/><circle cx="160" cy="325" r="58" fill="none" stroke="#C71935" stroke-width="26"/><path d="M201 284 A58 58 0 0 1 201 366" fill="none" stroke="currentColor" stroke-width="26"/><path d="M267 278 L293 252 H367 V278 H350 V395 H324 V278Z" fill="#C71935"/><path d="M267 278 L293 252 H350 V395 H324 V278Z" fill="currentColor"/></g></svg>
         <svg style="display:none" width="20" height="20" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="HemoCount">
           <circle cx="64" cy="64" r="42" stroke="#38bdf8" stroke-width="12"/>
           <circle cx="64" cy="64" r="14" fill="#f87171"/>
@@ -777,7 +792,7 @@ header.settings-open{z-index:22}
       <div id="morphList"></div>
     </section>
 
-    <section id="calculators" class="panel"><div class="card"><strong id="calculatorTitle">Hematology Calculators</strong><p id="calculatorGuide" class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card esr-heading"><strong id="esrTitle">ESR methods</strong><p id="esrGuide" class="sub">Historical estimates; report the measured ESR using your validated method.</p></div><div id="esrCalculatorList"></div></section>
+    <section id="calculators" class="panel"><div class="card"><strong id="calculatorTitle">Hematology Calculators</strong><p id="calculatorGuide" class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card esr-heading"><strong id="esrTitle">ESR methods</strong><p id="esrGuide" class="sub">Historical estimates; report the measured ESR using your validated method.</p></div><div id="esrCalculatorList"></div><div id="calculatorReferences"></div></section>
     <section id="smartReview" class="panel no-print"></section>
     <section id="report" class="panel">
       <div class="card no-print report-workspace"><div class="report-heading"><strong>Report workspace</strong><small>Peripheral blood smear · Review before release</small></div>
@@ -824,7 +839,7 @@ header.settings-open{z-index:22}
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount Version 3.0.0-beta.2</strong> • Designed by <strong>Hooman Ramezany</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 3.0.0-beta.2</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -990,39 +1005,61 @@ const HemoMobileShell=(()=>{
  return {syncTheme};
 })();
 
-// Swipe between pages using non-interactive surfaces only; never interpret
-// a swipe on a counting cell, form or scrollable widget as navigation.
+// Pointer and trackpad navigation. Native touch-action preserves vertical scroll
+// and pinch zoom, while a deliberate horizontal drag (including on a cell card)
+// suppresses the following trusted click instead of accidentally counting a cell.
 (()=>{
- const excluded='button,a,input,select,textarea,label,summary,dialog,[contenteditable],[role="button"],[role="slider"],[role="listbox"],.cell-card,.grouped-card,.manual-tally-grid,.manual-count-entry,.counter-expand,.counter-alert-list,svg,canvas';
- const tabs=()=>Array.from(document.querySelectorAll('.tabs button[data-tab]'));
- let from=null;
- const clear=()=>{from=null;};
- document.addEventListener('touchstart',e=>{
-   clear();if(e.touches.length!==1||document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return;
-   const el=e.target instanceof Element?e.target:null;
-   if(!el||!el.closest('main .panel.active')||el.closest(excluded))return;
+ const excluded='a,input,select,textarea,label,dialog,[contenteditable],[role="slider"],[role="listbox"],.counter-expand,.counter-alert-list,canvas';
+ let start=null,suppressUntil=0,lastWheel=0,wheelTotal=0,wheelLocked=false;
+ const clear=()=>{start=null;};
+ const allowed=el=>{
+   if(document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return false;
+   if(!(el instanceof Element)||!el.closest('main .panel.active,.tabs')||el.closest(excluded))return false;
    for(let n=el;n&&n!==document.body;n=n.parentElement){
      const style=getComputedStyle(n);
-     if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return;
+     if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return false;
    }
-   const t=e.touches[0];from={id:t.identifier,x:t.clientX,y:t.clientY,time:performance.now()};
- },{passive:true});
- document.addEventListener('touchmove',e=>{
-   if(!from)return;
-   if(e.touches.length!==1){clear();return;}
-   const t=e.touches[0],dx=Math.abs(t.clientX-from.x),dy=Math.abs(t.clientY-from.y);
-   if(t.identifier!==from.id||(dy>20&&dy>dx)){clear();}
- },{passive:true});
- document.addEventListener('touchcancel',clear,{passive:true});
- document.addEventListener('touchend',e=>{
-   const s=from;clear();const t=e.changedTouches[0];
-   if(!s||!t||e.touches.length||e.changedTouches.length!==1||t.identifier!==s.id||performance.now()-s.time>800||String(window.getSelection()).trim())return;
-   const dx=t.clientX-s.x,dy=t.clientY-s.y;
-   if(Math.abs(dx)<75||Math.abs(dx)<1.6*Math.abs(dy))return;
-   const buttons=tabs(),i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+(dx<0?1:-1)];
-   if(i<0||!next||!e.cancelable)return;
-   e.preventDefault();next.click();window.scrollTo({top:0,behavior:'auto'});
- },{passive:false});
+   return true;
+ };
+ function navigate(direction){
+   const buttons=[...document.querySelectorAll('.tabs button[data-tab]')],i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+direction];
+   if(i<0||!next)return false;
+   next.click();window.scrollTo({top:0,behavior:'auto'});return true;
+ }
+ document.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary){clear();return;}
+   clear();suppressUntil=0;
+   if(e.button!==0||!allowed(e.target))return;
+   start={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now(),kind:e.pointerType,selection:String(window.getSelection()),horizontal:false,moved:false};
+ },true);
+ document.addEventListener('pointermove',e=>{
+   if(!start||e.pointerId!==start.id)return;
+   const dx=Math.abs(e.clientX-start.x),dy=Math.abs(e.clientY-start.y);
+   if(dx>14||dy>14)start.moved=true;
+   if(!start.horizontal&&dy>22&&dy>dx){start.vertical=true;return;}
+   if(!start.vertical&&dx>18&&dx>1.5*dy){start.horizontal=true;if(e.cancelable)e.preventDefault();}
+ },{capture:true,passive:false});
+ document.addEventListener('pointercancel',clear,true);
+ document.addEventListener('pointerup',e=>{
+   const s=start;clear();if(!s||e.pointerId!==s.id)return;
+   const dx=e.clientX-s.x,dy=e.clientY-s.y,now=performance.now();
+   if(s.moved||Math.abs(dx)>14||Math.abs(dy)>14)suppressUntil=now+550;
+   if(s.vertical||Math.abs(dx)<70||Math.abs(dx)<1.6*Math.abs(dy)||now-s.time>1200)return;
+   if(s.kind==='mouse'&&String(window.getSelection()).trim()&&String(window.getSelection())!==s.selection)return;
+   if(e.cancelable)e.preventDefault();navigate(dx<0?1:-1);
+ },true);
+ document.addEventListener('click',e=>{
+   if(e.isTrusted&&e.detail!==0&&performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0;}
+ },true);
+ // Horizontal two-finger trackpad gesture on desktop. One transition per
+ // gesture burst; ordinary wheel scrolling and zoom gestures remain untouched.
+ document.addEventListener('wheel',e=>{
+   if(e.ctrlKey||e.metaKey||!allowed(e.target)||Math.abs(e.deltaX)<1.5*Math.abs(e.deltaY)||!e.deltaX)return;
+   const now=performance.now();if(now-lastWheel>220){wheelTotal=0;wheelLocked=false;}lastWheel=now;
+   if(e.cancelable)e.preventDefault();if(wheelLocked)return;
+   wheelTotal+=e.deltaX*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1);
+   if(Math.abs(wheelTotal)>=65){wheelLocked=true;navigate(wheelTotal>0?1:-1);}
+ },{passive:false,capture:true});
 })();
 
 ;
@@ -2259,7 +2296,31 @@ const faTitles=["تصحیح WBC","شمارش مطلق نوتروفیل","شما�
 const labels={"WBC":"WBC","NRBC per 100 WBC":"NRBC در ۱۰۰ گلبول سفید","Neutrophils %":"درصد نوتروفیل سگمانته","Bands %":"درصد باند","Cell %":"درصد سلول","Reticulocytes %":"درصد رتیکولوسیت","Patient Hct %":"هماتوکریت بیمار (%)","Reference Hct %":"هماتوکریت مرجع (%)","Maturation factor":"ضریب بلوغ","Dilution factor":"ضریب رقت","Myeloid cells":"سلول میلوئید","Erythroid cells":"سلول اریتروئید"};
 Object.assign(labels,{"WBC (10³/µL)":"گلبول سفید (10³/µL)","RBC (10⁶/µL)":"گلبول قرمز (10⁶/µL)","Hct %":"هماتوکریت (%)","Hb (g/dL)":"هموگلوبین (g/dL)","RDW-CV %":"RDW-CV (%)","Measured PLT (10³/µL)":"پلاکت اندازه‌گیری‌شده (10³/µL)","PLT (10³/µL)":"پلاکت (10³/µL)","IPF %":"درصد پلاکت نابالغ","Measured ESR (mm/h)":"ESR اندازه‌گیری‌شده (mm/h)","Undiluted ESR (mm/h)":"ESR رقیق‌نشده (mm/h)","Age (years)":"سن (سال)"});
 const faNotes=["فقط اگر شمارش دستگاه شامل NRBC باشد.","در صورت نیاز از WBC تصحیح‌شده استفاده کنید.","برای لنفوسیت و سایر جمعیت‌های افتراقی کاربرد دارد.","هماتوکریت مرجع باید متناسب با بیمار باشد.","از ضریب بلوغ معتبر آزمایشگاه استفاده کنید؛ بدون آستانه تشخیصی خودکار.","شمارش مطلق رتیکولوسیت.","فلگ‌های دستگاه را بررسی کنید.","فلگ‌های دستگاه را بررسی کنید.","فلگ‌های دستگاه را بررسی کنید.","صرفاً شاخص غربالگری، نه تشخیص.","صرفاً شاخص غربالگری.","صرفاً شاخص غربالگری.","فقط اگر دستگاه قبلاً رقت را تصحیح نکرده باشد.","با محدوده مرجع اختصاصی دستگاه تفسیر شود.","افتراق مغز استخوان؛ معیارهای شمارش آزمایشگاه رعایت شود.","تصحیح تجربی تاریخی در هماتوکریت ۱۰ تا ۵۰٪؛ تصحیح بالینی عمومی و معتبر برای همه موارد نیست. ESR اندازه‌گیری‌شده حفظ شود.","حد بالای مرجع تخمینی تاریخی برای ۲۰ تا ۶۵ سال؛ تصحیح نتیجه اندازه‌گیری‌شده نیست و محدوده مرجع عمومی محسوب نمی‌شود.","حد بالای مرجع تخمینی تاریخی برای زنان غیر باردار ۲۰ تا ۶۵ سال؛ تصحیح نتیجه اندازه‌گیری‌شده نیست.","روش تاریخی ICSH 1993 با هماتوکریت حداکثر ۳۵٪؛ برای هر دستگاه یا روش رقت کاربرد ندارد. جواب منفی نامعتبر است؛ با روش معتبر آزمایشگاه گزارش کنید."];
-specs.forEach((s,i)=>{const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[4]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output><p class="sub">'+s[5]+'</p>';function showResult(){const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=calculate(i,a);d.querySelector("output").textContent=Number.isFinite(r)?r.toFixed(2)+" "+s[3]:i>=15&&a.every(Number.isFinite)?(db.lang==="en"?"Outside method range":"خارج از محدوده روش"):"—";}d.oninput=showResult;(i>=15?esrHost:host).append(d);function lang(){const fa=db.lang!=="en";d.querySelector("summary").textContent=fa?faTitles[i]:s[0];d.querySelectorAll("p.sub")[1].textContent=fa?faNotes[i]:s[5];d.querySelectorAll("label").forEach((l,j)=>{const x=s[1].split(",")[j];l.firstChild.nodeValue=fa?(labels[x]||x):x;});showResult();}document.addEventListener("hemo-language",lang);lang();});
+// Miller estimates a reference limit. The measured ESR is deliberately optional
+// and shown separately; it never changes the age-based formula.
+function renderMiller(){
+ const d=document.createElement("details");d.className="card";d.id="millerESR";
+ d.innerHTML='<summary></summary><p class="sub miller-note"></p><div class="row-inputs"><label><span id="millerAgeLabel"></span><input id="millerAge" type="number" inputmode="decimal" min="20" max="65" step="any"></label><label><span id="millerSexLabel"></span><select id="millerSex"><option value=""></option><option value="male"></option><option value="female"></option></select></label><label><span id="millerMeasuredLabel"></span><input id="millerMeasured" type="number" inputmode="decimal" min="0" step="any"></label></div><div class="miller-results"><div><span id="millerLimitLabel"></span><output id="millerLimit" aria-live="polite">—</output></div><div><span id="millerValueLabel"></span><output id="millerValue" aria-live="polite">—</output></div></div><p class="sub miller-formula"></p>';
+ const q=id=>d.querySelector("#"+id);
+ function show(){
+  const fa=db.lang!=="en",age=q("millerAge").value===""?NaN:Number(q("millerAge").value),sex=q("millerSex").value;
+  const measured=q("millerMeasured").value===""?NaN:Number(q("millerMeasured").value),r=sex==="male"?calculate(16,[age]):sex==="female"?calculate(17,[age]):NaN;
+  q("millerLimit").textContent=Number.isFinite(r)?r.toFixed(2)+" mm/h":(Number.isFinite(age)&&(age<20||age>65)?(fa?"خارج از محدوده روش":"Outside method range"):"—");
+  q("millerValue").textContent=nonnegative(measured)?Number(measured.toFixed(2))+" mm/h":"—";
+  d.querySelector(".miller-formula").textContent=sex==="male"?"Age / 2":sex==="female"?"(Age + 10) / 2":"";
+ }
+ function lang(){
+  const fa=db.lang!=="en";
+  d.querySelector("summary").textContent=fa?"ESR — میلر (حد مرجع تخمینی)":"ESR — Miller (estimated upper reference limit)";
+  d.querySelector(".miller-note").textContent=fa?"سن و جنس، حد بالای تخمینی را تعیین می‌کنند. ESR اندازه‌گیری‌شده اختیاری و فقط برای مقایسه است؛ تصحیح نتیجه یا محدوده مرجع معتبر آزمایشگاه نیست. سن ۲۰ تا ۶۵ سال.":"Age and sex estimate an upper limit. Optional measured ESR is for comparison only; this is not a correction or a validated laboratory reference interval. Age 20–65.";
+  const names={millerAgeLabel:["Age (years)","سن (سال)"],millerSexLabel:["Sex","جنس"],millerMeasuredLabel:["Measured ESR (mm/h) · optional","ESR اندازه‌گیری‌شده (mm/h) · اختیاری"],millerLimitLabel:["Estimated upper limit","حد بالای تخمینی"],millerValueLabel:["Measured ESR","ESR اندازه‌گیری‌شده"]};
+  for(const [id,v] of Object.entries(names))q(id).textContent=v[+fa];
+  const opt=q("millerSex").options;opt[0].textContent=fa?"انتخاب کنید":"Select";opt[1].textContent=fa?"مرد":"Male";opt[2].textContent=fa?"زن غیر باردار":"Nonpregnant female";
+  show();
+ }
+ d.addEventListener("input",show);d.addEventListener("change",show);document.addEventListener("hemo-language",lang);lang();esrHost.append(d);
+}
+specs.forEach((s,i)=>{if(i===16){renderMiller();return;}if(i===17)return;const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[4]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output><p class="sub">'+s[5]+'</p>';function showResult(){const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=calculate(i,a);d.querySelector("output").textContent=Number.isFinite(r)?r.toFixed(2)+" "+s[3]:i>=15&&a.every(Number.isFinite)?(db.lang==="en"?"Outside method range":"خارج از محدوده روش"):"—";}d.oninput=showResult;(i>=15?esrHost:host).append(d);function lang(){const fa=db.lang!=="en";d.querySelector("summary").textContent=fa?faTitles[i]:s[0];d.querySelectorAll("p.sub")[1].textContent=fa?faNotes[i]:s[5];d.querySelectorAll("label").forEach((l,j)=>{const x=s[1].split(",")[j];l.firstChild.nodeValue=fa?(labels[x]||x):x;});showResult();}document.addEventListener("hemo-language",lang);lang();});
 })(globalThis);
 
 ;
@@ -2299,7 +2360,7 @@ const csf=document.createElement("details");csf.className="card";csf.innerHTML='
 const enLabels=["Protein (mg/dL)","CSF glucose (mg/dL)","Blood glucose (mg/dL)","CSF WBC (/µL)","Neutrophils (%)","Lymphocytes (%)","Other cells (%)"],faLabels=["پروتئین (mg/dL)","گلوکز CSF (mg/dL)","گلوکز خون (mg/dL)","گلبول سفید CSF (/µL)","نوتروفیل (%)","لنفوسیت (%)","سایر سلول‌ها (%)"];
 function csfRender(){const fa=typeof db!=="undefined"&&db.lang!=="en";csf.querySelector("summary").textContent=fa?"مایع مغزی نخاعی — شیمی و افتراق سلولی":"CSF — Chemistry & differential";csf.querySelectorAll("label").forEach((l,i)=>l.firstChild.nodeValue=(fa?faLabels:enLabels)[i]);csf.querySelector("#csfGuide").textContent=fa?"پروتئین و گلوکز با روش بیوشیمی معتبر اندازه‌گیری می‌شوند، نه نئوبار. گلوکز خون با زمان نمونه‌گیری مناسب و محدوده مرجع وابسته به سن بررسی شود. این کاربرگ فقط محاسبه می‌کند و وارد بازبینی CBC یا گزارش ذخیره‌شده نمی‌شود.":"Protein and glucose require validated chemistry assays, not a counting chamber. Use appropriately timed blood glucose and age-specific reference intervals. This worksheet calculates only; it does not feed CBC review or saved reports.";const a=[...csf.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value)),out=[];if(valid(a[0]))out.push((fa?"پروتئین: ":"Protein: ")+(a[0]/100).toFixed(3)+" g/L");if(valid(a[1],a[2])&&a[2]>0)out.push((fa?"نسبت گلوکز: ":"Glucose ratio: ")+(a[1]/a[2]).toFixed(3));if(valid(...a.slice(3))&&a.slice(4).every(x=>x<=100)&&Math.abs(a[4]+a[5]+a[6]-100)<.01)out.push(a.slice(4).map((v,i)=> (fa?faLabels:enLabels)[i+4]+": "+(a[3]*v/100).toFixed(2)+" /µL").join(" | "));if(a.slice(4).every(Number.isFinite)&&(a.slice(4).some(x=>x<0||x>100)||Math.abs(a[4]+a[5]+a[6]-100)>=.01))out.push(fa?"جمع افتراق باید ۱۰۰٪ باشد.":"Differential must total 100%.");csf.querySelector("output").textContent=out.join(" | ")||"—";}
 csf.oninput=csfRender;document.addEventListener("hemo-language",csfRender);csfRender();
-const refs=document.createElement("p");refs.className="sub";refs.innerHTML='Reading: <a href="https://eclinpath.com/hematology/tests/platelet-count/" target="_blank" rel="noopener">eClinpath</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9506600/" target="_blank" rel="noopener">Platelet estimation study</a> · <a href="https://clsjournal.ascls.org/content/20/3/154" target="_blank" rel="noopener">Hb-based method</a>. Clinical source review pending.';host.append(refs);function refLang(){const fa=db.lang!=="en";refs.firstChild.nodeValue=fa?"منابع: ":"Reading: ";refs.lastChild.nodeValue=fa?"؛ اعتبارسنجی بالینی محلی لازم است.":". Local clinical validation required.";}document.addEventListener("hemo-language",refLang);refLang();
+const refs=document.createElement("p");refs.className="sub";refs.innerHTML='Reading: <a href="https://eclinpath.com/hematology/tests/platelet-count/" target="_blank" rel="noopener">eClinpath</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9506600/" target="_blank" rel="noopener">Platelet estimation study</a> · <a href="https://clsjournal.ascls.org/content/20/3/154" target="_blank" rel="noopener">Hb-based method</a>. Clinical source review pending.';document.getElementById("calculatorReferences").append(refs);function refLang(){const fa=db.lang!=="en";refs.firstChild.nodeValue=fa?"منابع: ":"Reading: ";refs.lastChild.nodeValue=fa?"؛ اعتبارسنجی بالینی محلی لازم است.":". Local clinical validation required.";}document.addEventListener("hemo-language",refLang);refLang();
 })();
 ;
 /* HemoCount module: field-counter.js */

@@ -192,3 +192,19 @@ body main>.tabs{margin-bottom:12px}
 }
 @media(max-width:340px){#counter .counter-toolbar{column-gap:4px}#counter .counter-prefs-toggle{min-height:40px}}
 @media(max-width:600px){header.settings-open #settingsMenu #logoutQuick:not([hidden]){min-height:38px;font-size:13px;color:var(--danger)}}
+
+/* Targeted UX corrections: one profile icon, original theme-adaptive brand,
+   clear Miller worksheet and horizontal tab gestures without losing vertical scroll. */
+#accountButton::before{content:none;display:none}
+.brand-logo{color:#f2f5f8;background:var(--bg)}
+[data-theme=light] .brand-logo{color:#101419}
+.brand-theme-logo{width:88%;height:88%;display:block;flex:none}
+#calculatorReferences{margin-top:12px}
+#calculatorReferences .sub{margin:0 2px 8px;overflow-wrap:anywhere}
+.miller-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.miller-results>div{background:var(--surface-2);border-radius:8px;padding:8px;min-width:0}
+.miller-results span{display:block;font-size:11px;color:var(--muted)}
+#esrCalculatorList .miller-results output{margin:3px 0 0;overflow-wrap:anywhere}
+.miller-formula:empty{display:none}
+main .panel.active,.tabs{touch-action:pan-y pinch-zoom}
+main .panel.active :is(summary,.cell-card,.grouped-card),.tabs button{user-select:none;-webkit-user-select:none}
