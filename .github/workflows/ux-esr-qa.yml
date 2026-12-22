@@ -1,0 +1,26 @@
+name: HemoCount UX candidate QA
+on:
+  push:
+    branches:
+      - qa/ux-esr-20261222c
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build-shell.cjs --check
+      - run: node --test counter-core.test.js count-voice.test.js qa-esr.test.js qa-swipe.test.js
+      - run: npm install --no-save --no-package-lock playwright-core@1.55.0
+      - run: npx playwright-core install --with-deps chromium webkit
+      - run: node qa-ux.cjs
+      - run: |
+          export HEMO_QA_BROWSER="$(node -p "require('playwright-core').chromium.executablePath()")"
+          node qa-counter.cjs
+          node qa-mobile-shell.cjs
+          node qa-update.cjs
