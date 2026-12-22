@@ -1,0 +1,80 @@
+/* Adaptive mobile shell: PiP dock, translucent assistant, hamburger and visual themes. */
+:root{--hemo-bg-opacity:.34}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) calc(var(--hemo-bg-opacity)*100%),transparent),transparent 48%),radial-gradient(ellipse at 88% 90%,color-mix(in srgb,#a855f7 calc(var(--hemo-bg-opacity)*65%),transparent),transparent 52%),var(--bg);background-attachment:fixed}
+html[data-hemo-background="clinical"] body{background-image:radial-gradient(circle at 12% 18%,#f87171 calc(var(--hemo-bg-opacity)*.20),transparent 15%),radial-gradient(circle at 82% 24%,#fb7185 calc(var(--hemo-bg-opacity)*.16),transparent 17%),radial-gradient(circle at 64% 78%,#38bdf8 calc(var(--hemo-bg-opacity)*.17),transparent 19%),radial-gradient(ellipse at 50% 50%,#0f172a00,#0f172a88),radial-gradient(ellipse at 12% 8%,#0284c7aa,transparent 48%),var(--bg)}
+html[data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,#991b1b88,transparent 30%),radial-gradient(ellipse at 82% 75%,#be123c77,transparent 32%),radial-gradient(circle at 70% 25%,#fb718522,transparent 18%),linear-gradient(145deg,#240d1b,var(--bg) 62%)}
+html[data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,#0ea5e955,transparent 42%),radial-gradient(ellipse at 100% 100%,#22d3ee33,transparent 48%),linear-gradient(135deg,#0c2235,var(--bg) 65%)}
+html[data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,#c7193533,transparent 48%),radial-gradient(ellipse at 100% 100%,#1054a433,transparent 50%),linear-gradient(135deg,#0b1224,var(--bg) 62%)}
+html[data-hemo-background="plain"] body{background-image:none;background-color:var(--bg)}
+[data-theme="light"][data-hemo-background="clinical"] body{background-image:radial-gradient(circle at 12% 18%,#fb71851c,transparent 16%),radial-gradient(circle at 82% 24%,#fda4af1c,transparent 18%),radial-gradient(circle at 64% 78%,#38bdf81c,transparent 20%),linear-gradient(135deg,#f8fafc,#eaf2f8)}
+[data-theme="light"][data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,#be123c18,transparent 30%),radial-gradient(ellipse at 82% 75%,#991b1b18,transparent 32%),linear-gradient(145deg,#fff1f2,#f8fafc 68%)}
+[data-theme="light"][data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,#0ea5e91b,transparent 42%),radial-gradient(ellipse at 100% 100%,#22d3ee1b,transparent 48%),linear-gradient(135deg,#effaff,#f8fafc 65%)}
+[data-theme="light"][data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,#c7193515,transparent 48%),radial-gradient(ellipse at 100% 100%,#1054a415,transparent 50%),linear-gradient(135deg,#fff7f7,#f8fafc 62%)}
+body>header{background:color-mix(in srgb,var(--surface) 76%,transparent);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent);padding-top:calc(8px + var(--hemo-safe-top,0px))}
+.header-shortcuts{display:none;align-items:center;gap:5px;flex:none}
+.header-shortcuts button{display:grid;place-items:center;min-width:36px;min-height:36px;padding:5px;border:1px solid transparent;background:color-mix(in srgb,var(--surface-2) 72%,transparent);border-radius:12px;color:var(--text);font-size:17px}
+.header-shortcuts button[hidden],.header-shortcuts[hidden]{display:none!important}
+.header-shortcuts button:active{transform:scale(.94)}
+.adaptive-preferences{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.adaptive-pref-heading,.adaptive-pin-heading,.adaptive-pref-note{grid-column:1/-1}
+.adaptive-pref-heading,.adaptive-pin-heading{font-size:12px;font-weight:700;color:var(--text)}
+.adaptive-pref-field{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:11px}
+.adaptive-pref-field select{min-width:0;width:100%;font-size:12px;min-height:38px;padding:6px}
+.adaptive-intensity{grid-column:1/-1}
+.adaptive-intensity>span{display:flex;justify-content:space-between;gap:8px}
+.adaptive-intensity input{width:100%;min-height:28px;accent-color:var(--accent)}
+.adaptive-pin{display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 8px;border-radius:9px;background:var(--surface-2);font-size:12px}
+.adaptive-pin input{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.adaptive-pref-note{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:760px){
+ body>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px;padding:calc(5px + var(--hemo-safe-top,0px)) 8px 5px;min-height:calc(48px + var(--hemo-safe-top,0px));}
+ body>header .brand{min-width:0;gap:6px;font-size:13px}
+ body>header .brand-logo{width:25px;height:25px;flex:none}
+ body>header .controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;width:auto;gap:3px}
+ .header-shortcuts{display:flex}
+ .header-shortcuts button{min-width:34px;min-height:34px}
+ body>header .controls #accountButton{display:none!important}
+ body>header .controls #mobileTheme{display:none!important}
+ body>header .controls #mobileSettings{display:none!important}
+ body>header .controls #settingsMenu{display:none!important}
+ body>header #btnTheme{display:none!important}
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom,0px) + 58px)}
+ #mobileDock{position:fixed;z-index:40;left:auto;right:calc(var(--hemo-safe-right,0px) + 10px);top:auto;bottom:calc(var(--hemo-safe-bottom,0px) + 10px);max-width:calc(100vw - var(--hemo-safe-left,0px) - var(--hemo-safe-right,0px) - 20px);padding:4px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:19px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 12px 36px #0003;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .25s ease,border-radius .25s ease}
+ #mobileDock .controls{display:flex;align-items:center;gap:5px}
+ #mobileDock:not(.open) .controls>:not(#mobileSettings){display:none!important}
+ #mobileDock #mobileSettings{display:grid;place-items:center;width:56px;height:44px;min-width:56px;min-height:44px;padding:0;border:0;border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,var(--surface-2)),var(--surface-2));box-shadow:0 3px 10px #0002;color:var(--text)}
+ #mobileDock #mobileSettings .ui-icon{width:22px;height:22px}
+ #mobileDock.open{width:min(370px,calc(100vw - var(--hemo-safe-left,0px) - var(--hemo-safe-right,0px) - 20px));max-height:calc(100dvh - var(--hemo-safe-top,0px) - var(--hemo-safe-bottom,0px) - 24px);overflow:auto;padding:10px;border-radius:22px}
+ #mobileDock.open #settingsMenu{display:contents}
+ #mobileDock #btnTheme,#mobileDock #profileSelect,#mobileDock [hidden]{display:none!important}
+ #mobileDock .adaptive-preferences{grid-column:1/-1}
+ #mobileDock .controls{display:flex;flex-wrap:wrap}
+ #mobileDock.open .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #mobileDock.open .controls #settingsMenu{grid-column:1/-1}
+ #mobileDock.open .name-edit,#mobileDock.open #pwaStatus{grid-column:1/-1}
+ #mobileDock.open .name-edit{display:flex}
+ #mobileDock.open .name-edit input{min-width:0;width:100%;font-size:16px}
+ #mobileDock.open :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){display:grid;place-items:center;min-width:0;width:100%;min-height:42px;padding:4px}
+ #mobileDock.open #mobileSettings{display:none}
+ #mobileDock.open #btnInstall,#mobileDock.open #logoutQuick{grid-column:1/-1}
+ body[data-settings-style="assistant"] #mobileDock:not(.open){opacity:.48;transform:scale(.94)}
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle{opacity:.16;transform:scale(.86)}
+ body[data-settings-style="assistant"] #mobileDock:not(.open):is(:hover,:focus-within){opacity:1;transform:scale(1)}
+ body[data-settings-style="assistant"] #mobileDock:not(.open) #mobileSettings{width:48px;min-width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid color-mix(in srgb,var(--border) 75%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ body[data-settings-style="pip"] #mobileDock:not(.open){transform:translate3d(0,0,0)}
+ body[data-settings-style="pip"] #mobileDock.open{transform:translate3d(0,0,0);transform-origin:bottom right;animation:hemo-pip-open .26s cubic-bezier(.18,.9,.22,1) both}
+ body[data-settings-style="menu"] #mobileDock{top:calc(var(--hemo-safe-top,0px) + 7px);bottom:auto;right:calc(var(--hemo-safe-right,0px) + 8px);left:auto;border-radius:13px;padding:3px}
+ body[data-settings-style="menu"] #mobileDock:not(.open){background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings{width:38px;min-width:38px;height:38px;min-height:38px;border-radius:11px;background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid var(--border);box-shadow:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings .ui-icon{display:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings:before{content:"";width:17px;height:12px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;position:absolute}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings:after{content:"";width:17px;border-top:2px solid currentColor;position:absolute}
+ body[data-settings-style="menu"] #mobileDock.open{top:calc(var(--hemo-safe-top,0px) + 7px);right:calc(var(--hemo-safe-right,0px) + 8px);bottom:auto;transform-origin:top right;animation:hemo-menu-open .2s ease-out both}
+ body[data-settings-style="menu"] #mobileDock.open #mobileSettings{display:none}
+ body[data-settings-style="menu"] #mobileDock.open #settingsMenu{display:contents}
+ body[data-settings-style="menu"] #mobileDock.open .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+ @keyframes hemo-pip-open{from{opacity:.65;transform:translate3d(12px,8px,0) scale(.92)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+ @keyframes hemo-menu-open{from{opacity:0;transform:translateY(-7px) scale(.97)}to{opacity:1;transform:none}}
+}
+@media(min-width:761px){.adaptive-preferences{max-width:600px}}
+@media(prefers-reduced-motion:reduce){#mobileDock,.header-shortcuts button{transition:none!important;animation:none!important}}
