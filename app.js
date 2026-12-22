@@ -973,7 +973,7 @@ quickName.addEventListener("keydown",e=>{
  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();quickName.value=nameBeforeEdit;quickName.blur();}
 });
 const settingsButton=document.getElementById("mobileSettings");
-const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:600px)");
+const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:760px)");
 const dockSafeArea=document.getElementById("dockSafeArea"),dockSize=52,edgeInset=8;
 let dockAnchor={edge:"right",t:1},dockDrag=null,ignoreDockClickUntil=0;
 try{const p=JSON.parse(localStorage.getItem("hemo_dock_anchor")||"null");if(p&&["left","right","bottom"].includes(p.edge)&&Number.isFinite(p.t))dockAnchor={edge:p.edge,t:Math.max(0,Math.min(1,p.t))};}catch{}
@@ -1014,7 +1014,7 @@ settingsButton.onclick=()=>{if(performance.now()<ignoreDockClickUntil)return;set
 // Move the collapsed handle to either side or anywhere on the bottom edge.
 // A drag never toggles the settings and never enters the counter's swipe region.
 settingsButton.addEventListener("pointerdown",e=>{
- if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||!e.isPrimary||e.button!==0)return;
+ if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||document.body.dataset.settingsStyle==="menu"||!e.isPrimary||e.button!==0)return;
  const r=mobileDock.getBoundingClientRect();dockDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
  try{settingsButton.setPointerCapture(e.pointerId);}catch{}
 });
