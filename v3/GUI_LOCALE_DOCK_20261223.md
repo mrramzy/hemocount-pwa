@@ -68,3 +68,15 @@ Build and build-integrity check passed. Four Node regression suites passed. Brow
 - Verified `https://hemo.oligosoft.ir/`, `release.json`, and `sw.js` return the same beta.3 build identifier (HTTP 200).
 - Production Chromium smoke PASS: guest startup, activated matching service worker/cache, settings controls, background selection/intensity, outside-tap close, 320 px layout, desktop layout, and offline cold reload.
 - WebKit download and physical iOS/Android acceptance remain outstanding; this is a beta UI release, not clinical validation.
+
+## Beta.4 follow-up — dock and responsive header correction
+- Root cause: competing legacy dock rules in the inline shell overrode adaptive dock geometry; header grid reserved a third column while controls were reparented, causing pinned shortcut collisions.
+- Desktop/fullscreen settings now use a compact 40px trigger and anchored popover; checked at 1366px and 1920px with no control overlap.
+- Mini Dock now uses a recessed edge tab (approximately 16–20px visible), no bottom padding or lost work area, opens inward and exposes a dedicated close affordance. Side and bottom docking remain draggable and persistent.
+- Floating Assistant appearance retained; hamburger menu is compact and moved below the header to avoid pinned shortcuts.
+- Theme/Language shortcuts are compact, non-overlapping; Language now uses a globe SVG.
+- PASS: qa-dock-header-fix.cjs on Pixel 7 and iPhone 13 Chromium emulation, plus desktop 1366/1920.
+- PASS: qa-adaptive-ui.cjs on Pixel 7/iPhone 13; qa-locale-dock.cjs on Pixel 7/iPhone 13 including dock drag/snap/persistence; qa-mobile-shell.cjs; qa-startup.cjs beta.1→beta.4 migration; qa-counter.cjs; qa-count-voice.cjs; qa-update.cjs; qa-standalone-update.cjs; qa-ux.cjs Chromium path.
+- PASS: 4/4 Node regression suites, shell integrity and JavaScript syntax checks.
+- WebKit browser is not installed in this environment; WebKit/Safari and physical device acceptance remain pending.
+- Release candidate: 3.0.0-beta.4. This is a UI beta patch, not clinical validation.

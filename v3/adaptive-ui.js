@@ -26,7 +26,7 @@
  const shortcutBar=document.createElement('nav');
  shortcutBar.className='header-shortcuts';
  shortcutBar.setAttribute('aria-label','Quick settings');
- shortcutBar.innerHTML='<button type="button" data-shortcut="theme" aria-label="Toggle theme" title="Theme"><span aria-hidden="true">◐</span></button><button type="button" data-shortcut="language" aria-label="Switch language" title="Language"><span aria-hidden="true">文</span></button>';
+ shortcutBar.innerHTML='<button type="button" data-shortcut="theme" aria-label="Toggle theme" title="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"/><path d="M16.5 3v4m-2-2h4"/></svg></button><button type="button" data-shortcut="language" aria-label="Switch language" title="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5.6 6.5h12.8M5.6 17.5h12.8"/></svg></button>';
  header.insertBefore(shortcutBar,header.querySelector('.controls'));
  const pinned={theme:read('hemo_pin_theme','1')!=='0',language:read('hemo_pin_language','1')!=='0'};
  const renderPins=()=>{

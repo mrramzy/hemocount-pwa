@@ -1,4 +1,4 @@
-# HemoCount 3.0.0-beta.3 • Oligosoft
+# HemoCount 3.0.0-beta.4 • Oligosoft
 
 Offline-first bilingual hematology counting, morphology, calculation, and review workspace.
 Designed by **Hooman Ramezany** • **Oligosoft**.
@@ -7,7 +7,7 @@ Designed by **Hooman Ramezany** • **Oligosoft**.
 
 ## Adaptive interface
 
-Mobile/tablet settings: Mini Dock / Picture-in-Picture, translucent Floating Assistant with idle fade, or compact hamburger menu. Responsive header includes pinnable Theme and Language shortcuts. Desktop retains its established controls layout.
+Mobile/tablet settings: a recessed edge Mini Dock, translucent Floating Assistant with idle fade, or compact hamburger menu below the header. Responsive header includes compact, non-overlapping Theme and Language shortcuts with a globe icon. Desktop settings use a compact anchored popover, including fullscreen layouts.
 
 Background presets: Hematology Bokeh, Blood Film, Clinical Glass, Oligosoft Signature, and Plain / Performance. Background intensity is adjustable; light/dark mode is independent. Preferences are stored locally and do not reset count/profile/history data.
 

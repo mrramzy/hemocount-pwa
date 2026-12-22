@@ -78,3 +78,116 @@ body>header{background:color-mix(in srgb,var(--surface) 76%,transparent);backdro
 }
 @media(min-width:761px){.adaptive-preferences{max-width:600px}}
 @media(prefers-reduced-motion:reduce){#mobileDock,.header-shortcuts button{transition:none!important;animation:none!important}}
+
+/* Final adaptive dock + header correction, beta.3 follow-up */
+@media (min-width:761px){
+ body>header{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:12px!important;min-width:0}
+ body>header>.brand{flex:0 0 auto;min-width:180px}
+ body>header>.controls{display:flex!important;flex:1 1 auto;min-width:0;align-items:center;justify-content:flex-end;flex-wrap:nowrap!important;gap:8px!important;position:relative}
+ body>header .controls>#mobileSettings{display:grid!important;place-items:center;flex:0 0 40px;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border-radius:12px}
+ body>header .controls>#mobileSettings .ui-icon{width:19px;height:19px}
+ body>header .controls>#mobileTheme{display:none!important}
+ body>header .controls>#settingsMenu{display:none;position:absolute;top:calc(100% + 10px);right:0;z-index:60;width:min(360px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:12px;gap:9px;flex-direction:column;align-items:stretch;flex-wrap:nowrap;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 16px 42px #0004;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+ body>header.settings-open .controls>#settingsMenu{display:flex!important}
+ body>header .controls>#settingsMenu .name-edit{width:100%;min-width:0}
+ body>header .controls>#settingsMenu .name-edit input{width:100%;flex:1 1 auto;min-width:0;min-height:42px}
+ body>header .controls>#settingsMenu>button{width:100%;min-height:42px;text-align:start}
+ body>header .controls>#settingsMenu #pwaStatus{max-width:none}
+ body>header .controls>#btnTheme{display:grid!important;place-items:center;flex:0 0 40px;width:40px;height:40px;min-width:40px;min-height:40px;padding:0}
+}
+@media (min-width:761px) and (max-width:1080px){
+ body>header{flex-wrap:wrap!important}
+ body>header>.brand{flex:1 1 auto}
+ body>header>.controls{flex:0 0 100%;justify-content:flex-end}
+}
+@media (max-width:760px){
+ body>header{display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;gap:6px!important;padding-inline:8px!important}
+ body>header>.brand{flex:1 1 auto;min-width:0;overflow:hidden}
+ body>header>.brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ body>header>.header-shortcuts{display:flex!important;flex:0 0 auto;align-items:center;justify-content:flex-end;gap:4px!important;min-width:0}
+ body>header>.header-shortcuts button{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;padding:0!important;border-radius:12px!important;flex:0 0 40px;font-size:0!important}
+ body>header>.header-shortcuts button svg{width:19px;height:19px;display:block}
+ body>header>.controls{display:none!important}
+ body:has(#mobileDock:not([hidden])){padding-bottom:0!important}
+ /* Mini Dock: a true recessed edge handle, not a floating 52px button. */
+ body[data-settings-style="pip"] #mobileDock:not(.open){width:54px!important;height:66px!important;min-width:54px;max-width:54px;padding:0!important;overflow:hidden;border:1px solid color-mix(in srgb,var(--border) 85%,transparent);background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:0 5px 22px #0004;border-radius:17px 0 0 17px!important;transform:translateX(66%)!important;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease!important;z-index:45}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="left"]{border-radius:0 17px 17px 0!important;transform:translateX(-66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="bottom"]{width:68px!important;height:48px!important;border-radius:17px 17px 0 0!important;transform:translateY(66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open):is(:hover,:focus-within){transform:translate(0,0)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open) .controls{display:flex!important;width:100%;height:100%;align-items:center;justify-content:center;overflow:visible}
+ body[data-settings-style="pip"] #mobileDock:not(.open) #mobileSettings{display:flex!important;align-items:center;justify-content:flex-start;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;padding:0 0 0 7px!important;border:0!important;border-radius:inherit!important;background:transparent!important;box-shadow:none!important;touch-action:pan-y}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="left"] #mobileSettings{justify-content:flex-end;padding:0 7px 0 0!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="bottom"] #mobileSettings{justify-content:center;align-items:flex-start;padding:7px 0 0!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open) #mobileSettings .ui-icon{display:none!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open) #mobileSettings:before{content:"";display:block;width:13px;height:23px;background:linear-gradient(var(--text),var(--text)) 0 3px/13px 1.5px no-repeat,linear-gradient(var(--text),var(--text)) 0 11px/13px 1.5px no-repeat,linear-gradient(var(--text),var(--text)) 0 19px/13px 1.5px no-repeat;opacity:.9}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="bottom"] #mobileSettings:before{width:24px;height:13px;background:linear-gradient(var(--text),var(--text)) 3px 0/18px 1.5px no-repeat,linear-gradient(var(--text),var(--text)) 3px 6px/18px 1.5px no-repeat,linear-gradient(var(--text),var(--text)) 3px 12px/18px 1.5px no-repeat}
+ body[data-settings-style="pip"] #mobileDock.open{width:min(370px,calc(100vw - var(--hemo-safe-left,0px) - var(--hemo-safe-right,0px) - 20px))!important;max-width:calc(100vw - 20px);transform:none!important;border-radius:20px!important;overflow:auto}
+ body[data-settings-style="pip"] #mobileDock.open #mobileSettings{display:none!important}
+ body[data-settings-style="pip"] #mobileDock.dragging{transition:none!important}
+ /* Compact, non-overlapping pinned shortcuts. */
+ .header-shortcuts{gap:4px!important}
+ .header-shortcuts button{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex:0 0 40px}
+}
+@media(prefers-reduced-motion:reduce){
+ body[data-settings-style="pip"] #mobileDock:not(.open){transition:none!important}
+}
+
+@media(max-width:760px){
+ body[data-settings-style="menu"] #mobileDock{top:calc(var(--hemo-safe-top,0px) + 54px)!important;right:8px!important;left:auto!important;bottom:auto!important;width:38px!important;height:38px!important;padding:0!important}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:10px!important}
+ body[data-settings-style="menu"] #mobileDock.open{top:calc(var(--hemo-safe-top,0px) + 54px)!important;width:min(340px,calc(100vw - 16px))!important;height:auto!important;max-height:calc(100dvh - var(--hemo-safe-top,0px) - 66px)!important;padding:9px!important}
+ body[data-settings-style="menu"] #mobileDock.open .controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px!important}
+ body[data-settings-style="menu"] #mobileDock.open :is(#accountButton,#mobileTheme,#btnSound,#btnLang,#btnCheckUpdate){min-height:40px!important;height:40px!important}
+}
+
+@media(max-width:760px){
+ body[data-settings-style="pip"] #mobileDock.open .controls,
+ body[data-settings-style="menu"] #mobileDock.open .controls{position:relative;padding-top:42px}
+ body[data-settings-style="pip"] #mobileDock.open .controls #mobileSettings,
+ body[data-settings-style="menu"] #mobileDock.open .controls #mobileSettings{display:grid!important;position:absolute!important;top:5px!important;right:5px!important;z-index:8;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;border-radius:50%!important;background:var(--surface-2)!important;border:1px solid var(--border)!important;color:var(--text)!important}
+ body[data-settings-style="pip"] #mobileDock.open .controls #mobileSettings .ui-icon,
+ body[data-settings-style="menu"] #mobileDock.open .controls #mobileSettings .ui-icon{display:none!important}
+ body[data-settings-style="pip"] #mobileDock.open .controls #mobileSettings:before,
+ body[data-settings-style="pip"] #mobileDock.open .controls #mobileSettings:after,
+ body[data-settings-style="menu"] #mobileDock.open .controls #mobileSettings:before,
+ body[data-settings-style="menu"] #mobileDock.open .controls #mobileSettings:after{content:"";position:absolute;width:15px;height:2px;border-radius:2px;background:currentColor}
+ body[data-settings-style="pip"] #mobileDock.open .controls #mobileSettings:before,
+ body[data-settings-style="menu"] #mobileDock.open .controls #mobileSettings:before{transform:rotate(45deg)}
+ body[data-settings-style="pip"] #mobileDock.open .controls #mobileSettings:after,
+ body[data-settings-style="menu"] #mobileDock.open .controls #mobileSettings:after{transform:rotate(-45deg)}
+}
+
+@media(max-width:760px){
+ body[data-settings-style="pip"] #mobileDock:not(.open):is(:hover,:focus-within){transform:translate(0,0)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open){transform:translateX(66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="left"]{transform:translateX(-66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="bottom"]{transform:translateY(60%)!important}
+}
+@media(max-width:760px) and (hover:hover){
+ body[data-settings-style="pip"] #mobileDock:not(.open):hover{transform:translate(0,0)!important}
+}
+@media(max-width:760px){
+ body[data-settings-style="pip"] #mobileDock:not(.open):focus-within:not(:has(:focus:not(:focus-visible))){transform:translate(0,0)!important}
+}
+
+@media(max-width:760px){
+ body[data-settings-style="pip"] #mobileDock:not(.open):focus-within:has(:focus:not(:focus-visible)){transform:translateX(66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="left"]:focus-within:has(:focus:not(:focus-visible)){transform:translateX(-66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="bottom"]:focus-within:has(:focus:not(:focus-visible)){transform:translateY(60%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open):focus-within:has(:focus-visible){transform:translate(0,0)!important}
+}
+
+@media(max-width:760px) and (hover:none){
+ body[data-settings-style="pip"] #mobileDock:not(.open):focus-within{transform:translateX(66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="left"]:focus-within{transform:translateX(-66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="bottom"]:focus-within{transform:translateY(60%)!important}
+}
+@media(max-width:760px) and (hover:hover){
+ body[data-settings-style="pip"] #mobileDock:not(.open):hover{transform:translate(0,0)!important}
+}
+
+@media(max-width:760px) and (hover:none){
+ body[data-settings-style="pip"] #mobileDock:not(.open):focus-within:has(:focus-visible){transform:translateX(66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="left"]:focus-within:has(:focus-visible){transform:translateX(-66%)!important}
+ body[data-settings-style="pip"] #mobileDock:not(.open)[data-edge="bottom"]:focus-within:has(:focus-visible){transform:translateY(60%)!important}
+}
