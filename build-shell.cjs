@@ -5,10 +5,10 @@ const root=__dirname,read=n=>fs.readFileSync(path.join(root,n),'utf8').replace(/
 const template=read('index.source.html');
 const build=template.match(/name="hemo-build" content="([^"]+)"/)?.[1];
 if(!build||!/^[A-Za-z0-9.-]+$/.test(build))throw Error('Invalid build identifier');
-const modules=['mobile-shell.js','auth-config.js','cloud.js','counter-core.js','count-voice.js','app.js','calculators.js','manual-count.js','field-counter.js','atlas-reference.js','visual-report.js','updates.js','sre-patterns.js','sre-engine.js','sre-ui.js'];
+const modules=['mobile-shell.js','auth-config.js','cloud.js','counter-core.js','count-voice.js','app.js','calculators.js','manual-count.js','field-counter.js','atlas-reference.js','visual-report.js','updates.js','sre-patterns.js','sre-engine.js','sre-ui.js','adaptive-ui.js'];
 const boot='\n'+read('boot.js')+'\n';
 const app='\n'+modules.map(n=>'/* HemoCount module: '+n+' */\n'+read(n)+'\n;\n').join('')+'\nwindow.HemoBoot.finish();\n';
-const css='\n'+['auth.css','counter-workspace.css','sre.css'].map(n=>'/* '+n+' */\n'+read(n)).join('\n')+'\n';
+const css='\n'+['auth.css','counter-workspace.css','sre.css','adaptive-ui.css'].map(n=>'/* '+n+' */\n'+read(n)).join('\n')+'\n';
 if(/<\/script/i.test(boot+app)||/<\/style/i.test(css))throw Error('Unsafe inline closing tag');
 const hash=s=>crypto.createHash('sha256').update(s,'utf8').digest('base64');
 const bh=hash(boot),ah=hash(app);

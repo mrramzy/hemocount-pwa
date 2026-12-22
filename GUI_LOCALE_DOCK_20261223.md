@@ -1,9 +1,61 @@
-# HemoCount 3.0.0-beta.2-20261223g
+# HemoCount GUI / UI / UX — Adaptive UI increment (2026-12-23)
 
-- ESR is one collapsed parent section, with Fabry, Miller, and historical EDTA conversion as children. The existing calculations and method restrictions are preserved.
-- Persian calculator/history UI uses RTL; formulas, numeric outputs, Latin units and acronyms use LTR isolation. CSF chemistry and differential results are separate, labelled cards, not an inline sentence.
-- The mobile settings handle is a compact circular edge dock, with pointer-based dragging, left/right/bottom snapping, persistent location, safe-area/keyboard-aware panel placement, and tap-to-open. Controls share a consistent size; direct text input opens the mobile keyboard on tap.
-- Existing count and profile data are not reset. Build files are regenerated through build-shell.cjs.
-- Added QA coverage for the grouped ESR, CSF sample arithmetic and direction, missing/invalid inputs, name editing, equal icons, touch drag, placement persistence and counter retention. Actual iOS keyboard and native installed PWA behavior still require physical-device checks.
+## Decision
 
-Browser QA: the first run passed the locale/dock and UX suites on Chromium and WebKit, plus standalone update/offline on Chromium. WebKit's Linux runner aborted reload with its internal navigation error under context offline emulation. The follow-up tests a disconnected origin socket instead, preserving the service worker and testing recall from its cache; this is not a substitute for real iPhone airplane-mode testing.
+Implement all three user-requested settings-control patterns as selectable modes, with one shared control system:
+
+1. **Mini Dock / Picture-in-Picture** — default on mobile; expands from a compact floating handle.
+2. **Floating Assistant** — translucent floating control that fades while idle and becomes visible on interaction.
+3. **Minimal hamburger** — compact top-corner menu.
+
+Tablet uses the same selectable modes; the default presentation is Floating Assistant. Desktop retains the established header/control layout.
+
+## Header and quick actions
+
+- Responsive header retains Oligosoft brand identity.
+- Theme and Language shortcuts are independently pinnable.
+- Safe-area-aware top spacing is applied for mobile browser chrome and notches.
+- The desktop layout remains unchanged.
+
+## Background theme engine
+
+- Hematology Bokeh: stylized, soft-focus red-cell-inspired field.
+- Blood Film: subdued burgundy / red smear-inspired background.
+- Clinical Glass: cool cyan / blue glass palette.
+- Oligosoft Signature: brand red / blue accents.
+- Plain / Performance: no decorative background.
+
+Background intensity is adjustable and persisted. Existing light/dark theme is independent. A user can select Plain / Performance to reduce visual effects on lower-powered devices.
+
+## Persistence
+
+- `hemo_settings_style`
+- `hemo_background`
+- `hemo_background_intensity`
+- `hemo_pin_theme`
+- `hemo_pin_language`
+
+These keys are separate from count/profile/history storage.
+
+## Implementation
+
+- `adaptive-ui.js`: creates preferences, pins shortcuts, applies stored choices and idle assistant behavior.
+- `adaptive-ui.css`: responsive dock modes, header layout and backgrounds.
+- `app.js`: tablet breakpoint extended to 760 px; dragging disabled for hamburger mode.
+- `build-shell.cjs`: embeds new JS/CSS in the generated offline shell.
+- `publish.ps1`: includes adaptive source assets in release archives.
+
+## Verification
+
+Build and build-integrity check passed. Four Node regression suites passed. Browser automation is blocked because `playwright-core` is absent. Native device QA is outstanding. No production deployment or main-branch merge has occurred.
+
+
+## Final QA run — 2026-12-23
+- PASS: `qa-adaptive-ui.cjs` — Pixel 7 and iPhone 13 Chromium emulation; all three settings modes, visible close control, idle fade, five backgrounds, intensity in light/dark, shortcut pinning, persistence, outside-tap close, 320 px and desktop layout.
+- PASS: `qa-locale-dock.cjs` — Pixel 7 and iPhone 13; ESR/CSF arithmetic, Persian/English bidi, editable operator name, icon sizing, dock drag/snap, persistence and count retention.
+- PASS: `qa-mobile-shell.cjs` — theme/safe-area, rapid WBC/PLT taps, no zoom, swipe safety, offline shell and draft retention.
+- PASS: `qa-ux.cjs` — mobile swipe and protected counting, history filters, language, ESR input guards, 320 px fit, desktop drag and horizontal wheel.
+- PASS: `qa-startup.cjs` — first install, restricted-network startup, recovery, storage preservation, beta.1 → beta.3 worker migration and offline boot.
+- PASS: `qa-counter.cjs`, `qa-count-voice.cjs`, `qa-update.cjs`, `qa-standalone-update.cjs` — counting/calculators, voice, service-worker update and standalone offline continuity.
+- PASS: 4 Node regression suites; 22 JavaScript syntax checks; generated shell integrity; Git diff whitespace check.
+- BLOCKED: Playwright WebKit browser download failed after CDN connection reset and DNS failures on fallback hosts. Physical iOS/Android device acceptance remains outstanding. This is not a clinical validation claim.

@@ -973,7 +973,7 @@ quickName.addEventListener("keydown",e=>{
  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();quickName.value=nameBeforeEdit;quickName.blur();}
 });
 const settingsButton=document.getElementById("mobileSettings");
-const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:600px)");
+const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:760px)");
 const dockSafeArea=document.getElementById("dockSafeArea"),dockSize=52,edgeInset=8;
 let dockAnchor={edge:"right",t:1},dockDrag=null,ignoreDockClickUntil=0;
 try{const p=JSON.parse(localStorage.getItem("hemo_dock_anchor")||"null");if(p&&["left","right","bottom"].includes(p.edge)&&Number.isFinite(p.t))dockAnchor={edge:p.edge,t:Math.max(0,Math.min(1,p.t))};}catch{}
@@ -985,8 +985,8 @@ function dockBounds(){
 }
 function anchorPoint(b){
  const t=dockAnchor.t;
- return dockAnchor.edge==="bottom"?{x:b.left+(b.right-b.left-dockSize)*t,y:b.bottom-dockSize+edgeInset}:
- {x:dockAnchor.edge==="left"?b.left-edgeInset:b.right-dockSize+edgeInset,y:b.top+8+Math.max(0,b.bottom-b.top-dockSize-16)*t};
+ return dockAnchor.edge==="bottom"?{x:b.left+(b.right-b.left-dockSize)*t,y:b.bottom-dockSize}:
+ {x:dockAnchor.edge==="left"?b.left:b.right-dockSize,y:b.top+8+Math.max(0,b.bottom-b.top-dockSize-16)*t};
 }
 function dockXY(x,y){
  mobileDock.style.setProperty("--dock-x",Math.round(x)+"px");mobileDock.style.setProperty("--dock-y",Math.round(y)+"px");
@@ -1014,7 +1014,7 @@ settingsButton.onclick=()=>{if(performance.now()<ignoreDockClickUntil)return;set
 // Move the collapsed handle to either side or anywhere on the bottom edge.
 // A drag never toggles the settings and never enters the counter's swipe region.
 settingsButton.addEventListener("pointerdown",e=>{
- if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||!e.isPrimary||e.button!==0)return;
+ if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||document.body.dataset.settingsStyle==="menu"||!e.isPrimary||e.button!==0)return;
  const r=mobileDock.getBoundingClientRect();dockDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
  try{settingsButton.setPointerCapture(e.pointerId);}catch{}
 });
@@ -1022,7 +1022,7 @@ settingsButton.addEventListener("pointermove",e=>{
  const d=dockDrag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
  if(!d.moved&&Math.hypot(dx,dy)<7)return;
  d.moved=true;mobileDock.classList.add("dragging");const b=dockBounds();
- dockXY(clamp(d.left+dx,b.left-edgeInset,b.right-dockSize+edgeInset),clamp(d.top+dy,b.top,b.bottom-dockSize+edgeInset));
+ dockXY(clamp(d.left+dx,b.left,b.right-dockSize),clamp(d.top+dy,b.top,b.bottom-dockSize));
  if(e.cancelable)e.preventDefault();
 });
 function endDockDrag(e,cancel=false){

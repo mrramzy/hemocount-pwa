@@ -91,7 +91,7 @@ const guestSeed=()=>{localStorage.setItem('hemo_guest_preference','1');localStor
  }
  await p.locator('#updateBanner').waitFor({state:'visible',timeout:40000});await total(p,4);
  assert.match(await p.locator('footer').innerText(),/3\.0\.0-beta\.1/);
- await p.locator('#applyUpdate').click();await p.waitForFunction(()=>document.querySelector('meta[name=hemo-build]')?.content.includes('beta.2'),{},{timeout:40000});await ready(p);await total(p,4);assert.match(await p.locator('footer').innerText(),/3\.0\.0-beta\.2/);await offlineReady(p);
+ await p.locator('#applyUpdate').click();await p.waitForFunction(()=>document.querySelector('meta[name=hemo-build]')?.content.includes('beta.3'),{},{timeout:40000});await ready(p);await total(p,4);assert.match(await p.locator('footer').innerText(),/3\.0\.0-beta\.3/);await offlineReady(p);
  await ctx.setOffline(true);await p.reload({waitUntil:'commit'});await ready(p);await total(p,4);await ctx.close();
- console.log('PASS beta.1 → beta.2 actual worker migration, damaged bundle rejected, explicit activation, persisted count and offline boot');
+ console.log('PASS beta.1 → beta.3 actual worker migration, damaged bundle rejected, explicit activation, persisted count and offline boot');
  }catch(e){console.error(e);process.exitCode=1;}finally{if(browser)await browser.close();server.closeAllConnections?.();server.close();}})();

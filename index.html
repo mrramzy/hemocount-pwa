@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261223g" />
+  <meta name="hemo-build" content="3.0.0-beta.3-20261223a" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-EPFvIxjKbt9An0vvvOWHU4qMU4l1NQ+4k/8HRRjHa8E='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-iSFhZ/ruv3tk+/pUakUoBJum1YLG7ySTLqgH7FNO5ds='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -345,6 +345,88 @@ main .panel.swipe-enter.swipe-tracking{animation:none}
 #smartReview .sre-reference .sre-muted{font-size:.72rem}
 #smartReview .sre-field-range{color:var(--muted);font-size:.65rem;line-height:1.35;overflow-wrap:anywhere}
 #smartReview :is(.sre-field-range,input)[data-state=low],#smartReview :is(.sre-field-range,input)[data-state=high]{color:var(--warn)}
+
+/* adaptive-ui.css */
+/* Adaptive mobile shell: PiP dock, translucent assistant, hamburger and visual themes. */
+:root{--hemo-bg-opacity:.34}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) calc(var(--hemo-bg-opacity)*100%),transparent),transparent 48%),radial-gradient(ellipse at 88% 90%,color-mix(in srgb,#a855f7 calc(var(--hemo-bg-opacity)*65%),transparent),transparent 52%),var(--bg);background-attachment:fixed}
+html[data-hemo-background="clinical"] body{background-image:radial-gradient(ellipse 7% 10% at 15% 25%,color-mix(in srgb,#fca5a5 calc(var(--hemo-bg-opacity)*100%),transparent) 0%,color-mix(in srgb,#fca5a5 calc(var(--hemo-bg-opacity)*55%),transparent) 34%,transparent 72%),radial-gradient(ellipse 6% 9% at 42% 58%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*90%),transparent) 0%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*45%),transparent) 36%,transparent 74%),radial-gradient(ellipse 8% 11% at 76% 28%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*90%),transparent) 0%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*40%),transparent) 35%,transparent 75%),radial-gradient(ellipse 5% 8% at 88% 76%,color-mix(in srgb,#f87171 calc(var(--hemo-bg-opacity)*80%),transparent) 0%,color-mix(in srgb,#f87171 calc(var(--hemo-bg-opacity)*35%),transparent) 38%,transparent 75%),radial-gradient(ellipse at 50% 50%,#0f172a33,#0f172aaa),radial-gradient(ellipse at 12% 8%,#0284c7aa,transparent 48%),var(--bg)}
+html[data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*80%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*70%),transparent),transparent 32%),radial-gradient(circle at 70% 25%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*35%),transparent),transparent 18%),linear-gradient(145deg,#240d1b,var(--bg) 62%)}
+html[data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*60%),transparent),transparent 48%),linear-gradient(135deg,#0c2235,var(--bg) 65%)}
+html[data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*75%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*70%),transparent),transparent 50%),linear-gradient(135deg,#0b1224,var(--bg) 62%)}
+html[data-hemo-background="plain"] body{background-image:none;background-color:var(--bg)}
+[data-theme="light"][data-hemo-background="clinical"] body{background-image:radial-gradient(circle at 12% 18%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 16%),radial-gradient(circle at 82% 24%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*45%),transparent),transparent 18%),radial-gradient(circle at 64% 78%,color-mix(in srgb,#38bdf8 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 20%),linear-gradient(135deg,#f8fafc,#eaf2f8)}
+[data-theme="light"][data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*45%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*45%),transparent),transparent 32%),linear-gradient(145deg,#fff1f2,#f8fafc 68%)}
+[data-theme="light"][data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*50%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*50%),transparent),transparent 48%),linear-gradient(135deg,#effaff,#f8fafc 65%)}
+[data-theme="light"][data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 50%),linear-gradient(135deg,#fff7f7,#f8fafc 62%)}
+body>header{background:color-mix(in srgb,var(--surface) 76%,transparent);backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent);padding-top:calc(8px + var(--hemo-safe-top,0px))}
+.header-shortcuts{display:none;align-items:center;gap:5px;flex:none}
+.header-shortcuts button{display:grid;place-items:center;min-width:36px;min-height:36px;padding:5px;border:1px solid transparent;background:color-mix(in srgb,var(--surface-2) 72%,transparent);border-radius:12px;color:var(--text);font-size:17px}
+.header-shortcuts button[hidden],.header-shortcuts[hidden]{display:none!important}
+.header-shortcuts button:active{transform:scale(.94)}
+.adaptive-preferences{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.adaptive-pref-heading,.adaptive-pin-heading,.adaptive-pref-note{grid-column:1/-1}
+.adaptive-pref-heading,.adaptive-pin-heading{font-size:12px;font-weight:700;color:var(--text)}
+.adaptive-pref-field{display:grid;gap:5px;min-width:0;color:var(--muted);font-size:11px}
+.adaptive-pref-field select{min-width:0;width:100%;font-size:12px;min-height:38px;padding:6px}
+.adaptive-intensity{grid-column:1/-1}
+.adaptive-intensity>span{display:flex;justify-content:space-between;gap:8px}
+.adaptive-intensity input{width:100%;min-height:28px;accent-color:var(--accent)}
+.adaptive-pin{display:flex;align-items:center;gap:7px;min-height:34px;padding:5px 8px;border-radius:9px;background:var(--surface-2);font-size:12px}
+.adaptive-pin input{width:16px;height:16px;flex:none;accent-color:var(--accent)}
+.adaptive-pref-note{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(max-width:760px){
+ body>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:5px;padding:calc(5px + var(--hemo-safe-top,0px)) 8px 5px;min-height:calc(48px + var(--hemo-safe-top,0px));}
+ body>header .brand{min-width:0;gap:6px;font-size:13px}
+ body>header .brand-logo{width:25px;height:25px;flex:none}
+ body>header .controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;width:auto;gap:3px}
+ .header-shortcuts{display:flex}
+ .header-shortcuts button{min-width:34px;min-height:34px}
+ body>header .controls #accountButton{display:none!important}
+ body>header .controls #mobileTheme{display:none!important}
+ body>header .controls #mobileSettings{display:none!important}
+ body>header .controls #settingsMenu{display:none!important}
+ body>header #btnTheme{display:none!important}
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom,0px) + 58px)}
+ #mobileDock{position:fixed;z-index:40;left:auto;right:calc(var(--hemo-safe-right,0px) + 10px);top:auto;bottom:calc(var(--hemo-safe-bottom,0px) + 10px);max-width:calc(100vw - var(--hemo-safe-left,0px) - var(--hemo-safe-right,0px) - 20px);padding:4px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);border-radius:19px;background:color-mix(in srgb,var(--surface) 78%,transparent);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 12px 36px #0003;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .25s ease,border-radius .25s ease}
+ #mobileDock .controls{display:flex;align-items:center;gap:5px}
+ #mobileDock:not(.open) .controls>:not(#mobileSettings){display:none!important}
+ #mobileDock #mobileSettings{display:grid;place-items:center;width:56px;height:44px;min-width:56px;min-height:44px;padding:0;border:0;border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 20%,var(--surface-2)),var(--surface-2));box-shadow:0 3px 10px #0002;color:var(--text)}
+ #mobileDock #mobileSettings .ui-icon{width:22px;height:22px}
+ #mobileDock.open{width:min(370px,calc(100vw - var(--hemo-safe-left,0px) - var(--hemo-safe-right,0px) - 20px));max-height:calc(100dvh - var(--hemo-safe-top,0px) - var(--hemo-safe-bottom,0px) - 24px);overflow:auto;padding:10px;border-radius:22px}
+ #mobileDock.open #settingsMenu{display:contents}
+ #mobileDock #btnTheme,#mobileDock #profileSelect,#mobileDock [hidden]{display:none!important}
+ #mobileDock .adaptive-preferences{grid-column:1/-1}
+ #mobileDock .controls{display:flex;flex-wrap:wrap}
+ #mobileDock.open .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ #mobileDock.open .controls #settingsMenu{grid-column:1/-1}
+ #mobileDock.open .name-edit,#mobileDock.open #pwaStatus{grid-column:1/-1}
+ #mobileDock.open .name-edit{display:flex}
+ #mobileDock.open .name-edit input{min-width:0;width:100%;font-size:16px}
+ #mobileDock.open :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){display:grid;place-items:center;min-width:0;width:100%;min-height:42px;padding:4px}
+ #mobileDock.open #mobileSettings{display:none}
+ #mobileDock.open #btnInstall,#mobileDock.open #logoutQuick{grid-column:1/-1}
+ body[data-settings-style="assistant"] #mobileDock:not(.open){opacity:.48;transform:scale(.94)}
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle{opacity:.16;transform:scale(.86)}
+ body[data-settings-style="assistant"] #mobileDock:not(.open):is(:hover,:focus-within){opacity:1;transform:scale(1)}
+ body[data-settings-style="assistant"] #mobileDock:not(.open) #mobileSettings{width:48px;min-width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid color-mix(in srgb,var(--border) 75%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ body[data-settings-style="pip"] #mobileDock:not(.open){transform:translate3d(0,0,0)}
+ body[data-settings-style="pip"] #mobileDock.open{transform:translate3d(0,0,0);transform-origin:bottom right;animation:hemo-pip-open .26s cubic-bezier(.18,.9,.22,1) both}
+ body[data-settings-style="menu"] #mobileDock{top:calc(var(--hemo-safe-top,0px) + 7px);bottom:auto;right:calc(var(--hemo-safe-right,0px) + 8px);left:auto;border-radius:13px;padding:3px}
+ body[data-settings-style="menu"] #mobileDock:not(.open){background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings{width:38px;min-width:38px;height:38px;min-height:38px;border-radius:11px;background:color-mix(in srgb,var(--surface) 72%,transparent);border:1px solid var(--border);box-shadow:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings .ui-icon{display:none}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings:before{content:"";width:17px;height:12px;border-top:2px solid currentColor;border-bottom:2px solid currentColor;position:absolute}
+ body[data-settings-style="menu"] #mobileDock:not(.open) #mobileSettings:after{content:"";width:17px;border-top:2px solid currentColor;position:absolute}
+ body[data-settings-style="menu"] #mobileDock.open{top:calc(var(--hemo-safe-top,0px) + 7px);right:calc(var(--hemo-safe-right,0px) + 8px);bottom:auto;transform-origin:top right;animation:hemo-menu-open .2s ease-out both}
+ body[data-settings-style="menu"] #mobileDock.open #mobileSettings{display:none}
+ body[data-settings-style="menu"] #mobileDock.open #settingsMenu{display:contents}
+ body[data-settings-style="menu"] #mobileDock.open .controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+ @keyframes hemo-pip-open{from{opacity:.65;transform:translate3d(12px,8px,0) scale(.92)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+ @keyframes hemo-menu-open{from{opacity:0;transform:translateY(-7px) scale(.97)}to{opacity:1;transform:none}}
+}
+@media(min-width:761px){.adaptive-preferences{max-width:600px}}
+@media(prefers-reduced-motion:reduce){#mobileDock,.header-shortcuts button{transition:none!important;animation:none!important}}
 
 </style>
   <style>
@@ -786,7 +868,37 @@ html[lang="fa"] :is(#counter .counter-alert-list,#counter .counter-mode-note,#mo
 }
 @media(prefers-reduced-motion:reduce){#mobileDock,#mobileDock.open{animation:none!important;transition:none!important}}
 
-</style></head>
+</style><style id="adaptive-ui-final-overrides">
+@media(max-width:760px){
+ #mobileDock.open{position:fixed}
+ #mobileDock.open .controls{padding-top:42px}
+ #mobileDock.open #mobileSettings{display:grid!important;position:absolute;top:8px;right:8px;z-index:5;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%;background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+ #mobileDock.open #mobileSettings .ui-icon{display:none!important}
+ #mobileDock.open #mobileSettings:before,#mobileDock.open #mobileSettings:after{content:"";position:absolute;width:16px;height:2px;border-radius:2px;background:currentColor}
+ #mobileDock.open #mobileSettings:before{transform:rotate(45deg)}
+ #mobileDock.open #mobileSettings:after{transform:rotate(-45deg)}
+ #mobileDock.open .controls :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){width:100%!important;height:44px!important;min-width:0!important;min-height:44px!important;max-height:44px!important;box-sizing:border-box}
+ #mobileDock.open .controls #mobileSettings{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-height:36px!important}
+ body[data-settings-style="menu"] #mobileDock.open #mobileSettings{top:6px;right:6px}
+}
+</style>
+<style id="adaptive-background-final-overrides">
+:root{--hemo-bg-opacity:.34}
+body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% 8%,color-mix(in srgb,var(--accent) calc(var(--hemo-bg-opacity)*100%),transparent),transparent 48%),radial-gradient(ellipse at 88% 90%,color-mix(in srgb,#a855f7 calc(var(--hemo-bg-opacity)*65%),transparent),transparent 52%);background-attachment:fixed}
+html[data-hemo-background="clinical"] body{background-image:radial-gradient(ellipse 7% 10% at 15% 25%,color-mix(in srgb,#fca5a5 calc(var(--hemo-bg-opacity)*100%),transparent),transparent 72%),radial-gradient(ellipse 6% 9% at 42% 58%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*90%),transparent),transparent 74%),radial-gradient(ellipse 8% 11% at 76% 28%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*90%),transparent),transparent 75%),radial-gradient(ellipse 5% 8% at 88% 76%,color-mix(in srgb,#f87171 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 75%),radial-gradient(ellipse at 50% 50%,#0f172a33,#0f172aaa),radial-gradient(ellipse at 12% 8%,#0284c7aa,transparent 48%)}
+html[data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*80%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*70%),transparent),transparent 32%),radial-gradient(circle at 70% 25%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*35%),transparent),transparent 18%),linear-gradient(145deg,#240d1b,var(--bg) 62%)}
+html[data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*80%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*60%),transparent),transparent 48%),linear-gradient(135deg,#0c2235,var(--bg) 65%)}
+html[data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*75%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*70%),transparent),transparent 50%),linear-gradient(135deg,#0b1224,var(--bg) 62%)}
+html[data-hemo-background="plain"] body{background-image:none;background-color:var(--bg)}
+html[data-theme="light"][data-hemo-background="clinical"] body{background-image:radial-gradient(circle at 12% 18%,color-mix(in srgb,#fb7185 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 16%),radial-gradient(circle at 82% 24%,color-mix(in srgb,#fda4af calc(var(--hemo-bg-opacity)*45%),transparent),transparent 18%),radial-gradient(circle at 64% 78%,color-mix(in srgb,#38bdf8 calc(var(--hemo-bg-opacity)*45%),transparent),transparent 20%),linear-gradient(135deg,#f8fafc,#eaf2f8)}
+html[data-theme="light"][data-hemo-background="bloodfilm"] body{background-image:radial-gradient(ellipse at 18% 20%,color-mix(in srgb,#be123c calc(var(--hemo-bg-opacity)*45%),transparent),transparent 30%),radial-gradient(ellipse at 82% 75%,color-mix(in srgb,#991b1b calc(var(--hemo-bg-opacity)*45%),transparent),transparent 32%),linear-gradient(145deg,#fff1f2,#f8fafc 68%)}
+html[data-theme="light"][data-hemo-background="glass"] body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,#0ea5e9 calc(var(--hemo-bg-opacity)*50%),transparent),transparent 42%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#22d3ee calc(var(--hemo-bg-opacity)*50%),transparent),transparent 48%),linear-gradient(135deg,#effaff,#f8fafc 65%)}
+html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,#c71935 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 48%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,#1054a4 calc(var(--hemo-bg-opacity)*40%),transparent),transparent 50%),linear-gradient(135deg,#fff7f7,#f8fafc 62%)}
+</style>
+<style id="adaptive-assistant-touch-override">
+@media(hover:none){body[data-settings-style="assistant"] #mobileDock.assistant-idle:is(:hover,:focus-within){opacity:.16!important;transform:scale(.86)!important}}
+</style>
+</head>
 <body>
   <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.2 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
     <div id="bootRecovery"><p id="bootHelp">Startup unavailable. Retry online. Your saved counts are not deleted.</p><small id="bootCode" class="sub" aria-live="polite"></small><a id="bootRetry" href="./?hemo_recovery=1">Retry online</a><button type="button" id="bootExport" hidden>Export local recovery backup</button></div>
@@ -949,7 +1061,7 @@ html[lang="fa"] :is(#counter .counter-alert-list,#counter .counter-mode-note,#mo
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount Version 3.0.0-beta.2</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 3.0.0-beta.3</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -2396,7 +2508,7 @@ quickName.addEventListener("keydown",e=>{
  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();quickName.value=nameBeforeEdit;quickName.blur();}
 });
 const settingsButton=document.getElementById("mobileSettings");
-const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:600px)");
+const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:760px)");
 const dockSafeArea=document.getElementById("dockSafeArea"),dockSize=52,edgeInset=8;
 let dockAnchor={edge:"right",t:1},dockDrag=null,ignoreDockClickUntil=0;
 try{const p=JSON.parse(localStorage.getItem("hemo_dock_anchor")||"null");if(p&&["left","right","bottom"].includes(p.edge)&&Number.isFinite(p.t))dockAnchor={edge:p.edge,t:Math.max(0,Math.min(1,p.t))};}catch{}
@@ -2408,8 +2520,8 @@ function dockBounds(){
 }
 function anchorPoint(b){
  const t=dockAnchor.t;
- return dockAnchor.edge==="bottom"?{x:b.left+(b.right-b.left-dockSize)*t,y:b.bottom-dockSize+edgeInset}:
- {x:dockAnchor.edge==="left"?b.left-edgeInset:b.right-dockSize+edgeInset,y:b.top+8+Math.max(0,b.bottom-b.top-dockSize-16)*t};
+ return dockAnchor.edge==="bottom"?{x:b.left+(b.right-b.left-dockSize)*t,y:b.bottom-dockSize}:
+ {x:dockAnchor.edge==="left"?b.left:b.right-dockSize,y:b.top+8+Math.max(0,b.bottom-b.top-dockSize-16)*t};
 }
 function dockXY(x,y){
  mobileDock.style.setProperty("--dock-x",Math.round(x)+"px");mobileDock.style.setProperty("--dock-y",Math.round(y)+"px");
@@ -2437,7 +2549,7 @@ settingsButton.onclick=()=>{if(performance.now()<ignoreDockClickUntil)return;set
 // Move the collapsed handle to either side or anywhere on the bottom edge.
 // A drag never toggles the settings and never enters the counter's swipe region.
 settingsButton.addEventListener("pointerdown",e=>{
- if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||!e.isPrimary||e.button!==0)return;
+ if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||document.body.dataset.settingsStyle==="menu"||!e.isPrimary||e.button!==0)return;
  const r=mobileDock.getBoundingClientRect();dockDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
  try{settingsButton.setPointerCapture(e.pointerId);}catch{}
 });
@@ -2445,7 +2557,7 @@ settingsButton.addEventListener("pointermove",e=>{
  const d=dockDrag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
  if(!d.moved&&Math.hypot(dx,dy)<7)return;
  d.moved=true;mobileDock.classList.add("dragging");const b=dockBounds();
- dockXY(clamp(d.left+dx,b.left-edgeInset,b.right-dockSize+edgeInset),clamp(d.top+dy,b.top,b.bottom-dockSize+edgeInset));
+ dockXY(clamp(d.left+dx,b.left,b.right-dockSize),clamp(d.top+dy,b.top,b.bottom-dockSize));
  if(e.cancelable)e.preventDefault();
 });
 function endDockDrag(e,cancel=false){
@@ -3675,6 +3787,89 @@ $("tabSmartReview").addEventListener("click",()=>{checkSource();localize();});
 resetCase();localize();setStatus("ready");
 })();
 
+;
+/* HemoCount module: adaptive-ui.js */
+/* Adaptive mobile controls, header shortcuts and persistent visual themes. */
+(()=> {
+ const root=document.documentElement,body=document.body,header=document.querySelector('body>header');
+ const dock=document.getElementById('mobileDock'),settings=document.getElementById('settingsMenu');
+ const settingsButton=document.getElementById('mobileSettings');
+ if(!header||!dock||!settings||!settingsButton)return;
+ const tr=(en,fa)=>document.documentElement.lang==='fa'?fa:en;
+ const read=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
+ const write=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
+ const allowedStyles=['pip','assistant','menu'],allowedBackgrounds=['clinical','bloodfilm','glass','oligosoft','plain'];
+ let style=read('hemo_settings_style','pip'),background=read('hemo_background','clinical');
+ if(!allowedStyles.includes(style))style='pip';
+ if(!allowedBackgrounds.includes(background))background='clinical';
+ let intensity=Number(read('hemo_background_intensity','34'));
+ if(!Number.isFinite(intensity))intensity=34;
+ intensity=Math.min(65,Math.max(0,intensity));
+ const apply=()=>{
+  body.dataset.settingsStyle=style;
+  root.dataset.hemoBackground=background;
+  root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
+  dock.dataset.style=style;
+  settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
+  settingsButton.title=tr('Settings','تنظیمات');
+  settingsButton.dataset.controlStyle=style;
+ };
+ const shortcutBar=document.createElement('nav');
+ shortcutBar.className='header-shortcuts';
+ shortcutBar.setAttribute('aria-label','Quick settings');
+ shortcutBar.innerHTML='<button type="button" data-shortcut="theme" aria-label="Toggle theme" title="Theme"><span aria-hidden="true">◐</span></button><button type="button" data-shortcut="language" aria-label="Switch language" title="Language"><span aria-hidden="true">文</span></button>';
+ header.insertBefore(shortcutBar,header.querySelector('.controls'));
+ const pinned={theme:read('hemo_pin_theme','1')!=='0',language:read('hemo_pin_language','1')!=='0'};
+ const renderPins=()=>{
+  shortcutBar.querySelector('[data-shortcut="theme"]').hidden=!pinned.theme;
+  shortcutBar.querySelector('[data-shortcut="language"]').hidden=!pinned.language;
+  shortcutBar.hidden=!pinned.theme&&!pinned.language;
+  const t=settings.querySelector('#pinTheme'),l=settings.querySelector('#pinLanguage');
+  if(t)t.checked=pinned.theme;if(l)l.checked=pinned.language;
+ };
+ shortcutBar.addEventListener('click',e=>{
+  const b=e.target.closest('[data-shortcut]');if(!b)return;
+  if(b.dataset.shortcut==='theme')document.getElementById('mobileTheme')?.click();
+  if(b.dataset.shortcut==='language')document.getElementById('btnLang')?.click();
+ });
+ const prefs=document.createElement('section');
+ prefs.className='adaptive-preferences';
+ prefs.innerHTML=
+  '<div class="adaptive-pref-heading">'+tr('Interface preferences','شخصی‌سازی محیط')+'</div>'+
+  '<label class="adaptive-pref-field"><span>'+tr('Settings control','نحوه نمایش تنظیمات')+'</span><select id="adaptiveSettingsStyle"><option value="pip">'+tr('Mini Dock · Picture-in-Picture','مینی‌داک · پنجره شناور')+'</option><option value="assistant">'+tr('Floating Assistant','دستیار شناور')+'</option><option value="menu">'+tr('Minimal hamburger','منوی همبرگری')+'</option></select></label>'+
+  '<label class="adaptive-pref-field"><span>'+tr('Background theme','پس‌زمینه')+'</span><select id="adaptiveBackground"><option value="clinical">'+tr('Hematology Bokeh','بوکه هماتولوژی')+'</option><option value="bloodfilm">'+tr('Blood Film','اسمیر خون')+'</option><option value="glass">'+tr('Clinical Glass','شیشه‌ای بالینی')+'</option><option value="oligosoft">'+tr('Oligosoft Signature','امضای الیگوسافت')+'</option><option value="plain">'+tr('Plain / Performance','ساده / کم‌مصرف')+'</option></select></label>'+
+  '<label class="adaptive-pref-field adaptive-intensity"><span>'+tr('Background intensity','شدت پس‌زمینه')+' <output id="adaptiveIntensityValue"></output></span><input id="adaptiveIntensity" type="range" min="0" max="65" step="5"></label>'+
+  '<div class="adaptive-pin-heading">'+tr('Pin shortcuts to header','پین میانبرها در هدر')+'</div>'+
+  '<label class="adaptive-pin"><input id="pinTheme" type="checkbox"><span>'+tr('Theme','تم')+'</span></label>'+
+  '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span>'+tr('Language','زبان')+'</span></label>'+
+  '<p class="adaptive-pref-note">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p>';
+ settings.append(prefs);
+ const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
+ styleSelect.value=style;bgSelect.value=background;slider.value=String(intensity);value.value=intensity+'%';
+ styleSelect.addEventListener('change',()=>{style=styleSelect.value;write('hemo_settings_style',style);apply();});
+ bgSelect.addEventListener('change',()=>{background=bgSelect.value;write('hemo_background',background);apply();});
+ slider.addEventListener('input',()=>{intensity=Number(slider.value);value.value=intensity+'%';write('hemo_background_intensity',String(intensity));apply();});
+ prefs.querySelector('#pinTheme').addEventListener('change',e=>{pinned.theme=e.target.checked;write('hemo_pin_theme',pinned.theme?'1':'0');renderPins();});
+ prefs.querySelector('#pinLanguage').addEventListener('change',e=>{pinned.language=e.target.checked;write('hemo_pin_language',pinned.language?'1':'0');renderPins();});
+ apply();renderPins();
+ // The assistant fades only while idle; focus, hover and touch reveal it immediately.
+ let fadeTimer=0;
+ const scheduleFade=()=>{
+  clearTimeout(fadeTimer);
+  dock.classList.remove('assistant-idle');
+  if(style==='assistant')fadeTimer=setTimeout(()=>{
+   const hoverCapable=matchMedia('(hover:hover)').matches; if((!hoverCapable||(!dock.matches(':hover')&&!dock.contains(document.activeElement)))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
+  },2600);
+ };
+ ['pointerdown','pointermove','focusin','click'].forEach(type=>dock.addEventListener(type,scheduleFade,{passive:true}));
+ dock.addEventListener('focusout',()=>setTimeout(scheduleFade,100));
+ dock.addEventListener('pointerenter',()=>dock.classList.remove('assistant-idle'));
+ dock.addEventListener('pointerleave',scheduleFade);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFade();});
+ const languageObserver=new MutationObserver(()=>{prefs.querySelector('.adaptive-pref-heading').textContent=tr('Interface preferences','شخصی‌سازی محیط');});
+ languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
+ scheduleFade();
+})();
 ;
 
 window.HemoBoot.finish();

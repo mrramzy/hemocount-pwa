@@ -1,8 +1,8 @@
 /* A single hash-verified local shell, with optional install assets. */
-const BUILD = "3.0.0-beta.2-20261222d";
+const BUILD = "3.0.0-beta.3-20261223a";
 const BOOT_HASH = "8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=";
-const APP_HASH = "red7OVS4kKlTLuIYkOE0FHQ5I1aih+bn0SvRN2uS3cU=";
-const CACHE = "hemocount-v3.0.0-beta.2-20261222d-" + self.registration.scope;
+const APP_HASH = "iSFhZ/ruv3tk+/pUakUoBJum1YLG7ySTLqgH7FNO5ds=";
+const CACHE = "hemocount-v3.0.0-beta.3-20261223a-" + self.registration.scope;
 const SCOPE = new URL(self.registration.scope);
 const SHELL = new URL("index.html?hemo_v="+BUILD,SCOPE).href;
 const optional = new Set(["manifest.json","assets/logo.png","assets/icon-192.png","assets/icon-512.png","assets/maskable-512.png","assets/apple-touch-icon.png","assets/favicon.png"].map(p=>new URL(p,SCOPE).href));
@@ -31,7 +31,12 @@ async function validateShell(response){
 }
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- try{await cache.put(SHELL,await bounded(SHELL,30000,validateShell));}
+ try{
+  let response;
+  try{response=await bounded(SHELL,20000,validateShell);}
+  catch{const retry=new URL(SHELL);retry.searchParams.set("retry",String(Date.now()));response=await bounded(retry.href,18000,validateShell);}
+  await cache.put(SHELL,response);
+ }
  catch(e){await caches.delete(CACHE);throw e;}
  // Optional assets are best-effort and fully time bounded, including slow bodies.
  await Promise.allSettled([...optional].map(async url=>{
@@ -52,6 +57,9 @@ self.addEventListener("fetch",event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=="GET"||url.origin!==SCOPE.origin||req.headers.has("Authorization"))return;
  const nav=req.mode==="navigate"&&(url.pathname===SCOPE.pathname||url.pathname===new URL("index.html",SCOPE).pathname);
+ // Never serve a cached release indicator. An unavailable connection must not
+ // fabricate a newer version or prevent using the active offline workspace.
+ if(url.pathname===new URL("release.json",SCOPE).pathname){event.respondWith(fetch(req,{cache:"no-store"}).catch(()=>unavailable()));return;}
  if(nav){
   event.respondWith((async()=>{
    const cache=await caches.open(CACHE),hit=await cache.match(SHELL);
