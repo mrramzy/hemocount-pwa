@@ -25,3 +25,12 @@ Maintained release snapshot: `v3/`
 
 ## Release gate
 All available Chromium emulation suites and Node regressions are green; the maintained `v3/` snapshot passes its build-integrity check. WebKit could not be installed because the browser CDN and fallback DNS were unavailable, and physical iOS/Android acceptance is still outstanding. The owner has requested publication; proceed as a beta release with this limitation explicitly recorded, verify Enzonic build and production smoke test, and keep rollback available. No clinical validation is claimed.
+
+
+## Production deployment — 2026-12-23
+- PR #12 merged into main (merge commit `48bba99`).
+- Established publisher completed successfully; production publish commit `bb7c876`.
+- Live release identifier: `3.0.0-beta.3-b7b5df7927454babbade153d8984a2f7`.
+- Verified `https://hemo.oligosoft.ir/`, `release.json`, and `sw.js` return the same beta.3 build identifier (HTTP 200).
+- Production Chromium smoke PASS: guest startup, activated matching service worker/cache, settings controls, background selection/intensity, outside-tap close, 320 px layout, desktop layout, and offline cold reload.
+- WebKit download and physical iOS/Android acceptance remain outstanding; this is a beta UI release, not clinical validation.
