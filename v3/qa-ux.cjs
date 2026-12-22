@@ -4,7 +4,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
 (async()=>{try{
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
  for(const [engine,device] of [[chromium,'Pixel 7'],[webkit,'iPhone 13']]){
-  const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox']}: {})});
+  const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox'],...(process.env.HEMO_QA_BROWSER?{executablePath:process.env.HEMO_QA_BROWSER}:{})}: {})});
   try{
    const ctx=await browser.newContext({...devices[device],deviceScaleFactor:1});const page=await ctx.newPage(),errors=[];
    page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
@@ -34,7 +34,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
    const box=await page.locator('.cell-card').nth(1).boundingBox();
    await page.mouse.move(box.x+box.width*.75,box.y+box.height/2);await page.mouse.down();await page.mouse.move(box.x+box.width*.75-100,box.y+box.height/2,{steps:8});await page.mouse.up();
    assert.equal(await active(),'morphology');assert.equal(await txt('totalLabel'),'1 / 100');
-   const nav=await page.locator('#tabMorph').boundingBox();await page.mouse.move(nav.x+nav.width/2,nav.y+nav.height/2);await page.mouse.wheel(-110,0);await page.waitForFunction(()=>document.querySelector('.panel.active')?.id==='counter');
+   if(engine===chromium){const nav=await page.locator('#tabMorph').boundingBox();await page.mouse.move(nav.x+nav.width/2,nav.y+nav.height/2);await page.mouse.wheel(-110,0);await page.waitForFunction(()=>document.querySelector('.panel.active')?.id==='counter');}else{await swipe('#morphology',100,0);assert.equal(await active(),'counter');}
    assert.equal(await txt('totalLabel'),'1 / 100');
    await click('tabReport');await page.locator('#sampleId').fill('QA-001');await page.locator('#patientName').fill('QA Synthetic');await click('btnSaveCase');
    await click('tabHistory');assert.equal(await txt('historyCount'),'1');assert.match(await txt('historyList'),/QA-001/);
@@ -59,6 +59,17 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
    await page.locator('#btnLang').evaluate(e=>e.click());assert.equal(await esr.first().locator('output').innerText(),'خارج از محدوده روش');assert.equal(await txt('millerLimit'),'خارج از محدوده روش');
    for(const tab of ['tabCounter','tabHistory','tabCalculators']){await page.setViewportSize({width:320,height:740});await click(tab);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),tab+' overflow');}
    assert.deepEqual(errors,[]);console.log('PASS '+engine.name()+' '+device+': swipe and protected counting, history filters, FA/EN, ESR input guards, 320px fit');
+   await ctx.close();
+   // Desktop trackpad/wheel and mouse drag must use a desktop context:
+   // Playwright does not implement mouse.wheel in mobile WebKit.
+   const desk=await browser.newContext({viewport:{width:500,height:880},deviceScaleFactor:1});const dp=await desk.newPage();
+   await dp.addInitScript(()=>{localStorage.setItem('hemo_guest_preference','1');localStorage.setItem('hemo_install_prompt_seen','1');});
+   await dp.goto('http://127.0.0.1:'+server.address().port+'/');await dp.waitForFunction(()=>!document.querySelector('#splash')||document.querySelector('#splash').hidden);
+   await dp.locator('.cell-card').first().click();assert.equal(await dp.locator('#totalLabel').textContent(),'1 / 100');
+   const dbx=await dp.locator('.cell-card').nth(1).boundingBox();await dp.mouse.move(dbx.x+dbx.width*.78,dbx.y+dbx.height/2);await dp.mouse.down();await dp.mouse.move(dbx.x+dbx.width*.78-100,dbx.y+dbx.height/2,{steps:8});await dp.mouse.up();
+   assert.equal(await dp.locator('.panel.active').getAttribute('id'),'morphology');assert.equal(await dp.locator('#totalLabel').textContent(),'1 / 100');
+   const dnav=await dp.locator('#tabMorph').boundingBox();await dp.mouse.move(dnav.x+dnav.width/2,dnav.y+dnav.height/2);await dp.mouse.wheel(-120,0);await dp.waitForFunction(()=>document.querySelector('.panel.active')?.id==='counter');
+   assert.equal(await dp.locator('#totalLabel').textContent(),'1 / 100');await desk.close();console.log('PASS '+engine.name()+' 500px desktop: real mouse drag, horizontal wheel, no extra count');
   }finally{await browser.close();}
  }
 }catch(e){console.error(e);process.exitCode=1;}finally{server.close();}})();
