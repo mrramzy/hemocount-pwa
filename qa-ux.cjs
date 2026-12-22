@@ -48,7 +48,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
    assert.equal(await page.locator('#accountButton').evaluate(e=>getComputedStyle(e,'::before').content),'none');
    assert.ok(await page.locator('#calculatorReferences').evaluate(e=>e.previousElementSibling.id==='esrCalculatorList'));
    assert.doesNotMatch(await page.locator('footer').innerText(),/Designed by Hooman/);
-   const logo=page.locator('.brand-theme-logo');assert.equal(await logo.count(),1);const oldColor=await logo.evaluate(e=>getComputedStyle(e).color);await page.locator('#mobileTheme').click();assert.notEqual(await logo.evaluate(e=>getComputedStyle(e).color),oldColor);await page.locator('#mobileTheme').click();
+   const logo=page.locator('.brand-theme-logo');assert.equal(await logo.count(),1);const oldColor=await logo.evaluate(e=>getComputedStyle(e).color);await page.locator('#mobileSettings').click();await page.locator('#mobileTheme').click();await page.locator('#mobileSettings').click();assert.notEqual(await logo.evaluate(e=>getComputedStyle(e).color),oldColor);await page.locator('#mobileSettings').click();await page.locator('#mobileTheme').click();await page.locator('#mobileSettings').click();
    await esr.first().locator('summary').click();const inputs=esr.first().locator('input');await inputs.nth(0).fill('80');await inputs.nth(1).fill('25.8');assert.equal(await esr.first().locator('output').innerText(),'41.10 mm/h');
    await inputs.nth(1).fill('55');assert.equal(await esr.first().locator('output').innerText(),'Outside method range');
    await page.locator('#millerESR summary').click();await page.locator('#millerAge').fill('60');await page.locator('#millerSex').selectOption('male');await page.locator('#millerMeasured').fill('45');

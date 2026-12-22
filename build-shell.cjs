@@ -15,7 +15,7 @@ const bh=hash(boot),ah=hash(app);
 const html=template.replace('HEMO_SHELL_CSP',"'sha256-"+bh+"' 'sha256-"+ah+"'").replace('<!-- HEMO_CSS -->','<style id="hemo-embedded-css">'+css+'</style>').replace('<!-- HEMO_BOOT -->','<script data-cfasync="false" id="hemo-boot-shell">'+boot+'</script>').replace('<!-- HEMO_APP -->','<script data-cfasync="false" id="hemo-app-shell">'+app+'</script>');
 if(/<!-- HEMO_|HEMO_SHELL_CSP/.test(html))throw Error('Unexpanded shell placeholder');
 const worker=read('sw.js').replace(/const BUILD = "[^"]*";/,'const BUILD = "'+build+'";').replace(/const BOOT_HASH = "[^"]*";/,'const BOOT_HASH = "'+bh+'";').replace(/const APP_HASH = "[^"]*";/,'const APP_HASH = "'+ah+'";').replace(/const CACHE = "[^"]*" \+ self\.registration\.scope;/,'const CACHE = "hemocount-v'+build+'-" + self.registration.scope;');
-for(const [name,data] of [['index.html',html],['sw.js',worker]]){
+for(const [name,data] of [['index.html',html],['sw.js',worker],['release.json',JSON.stringify({build})+'\n']]){
  if(process.argv.includes('--check')){if(read(name)!==data)throw Error(name+' is stale; run node build-shell.cjs');}
  else fs.writeFileSync(path.join(root,name),data,'utf8');
 }

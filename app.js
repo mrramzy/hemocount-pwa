@@ -367,7 +367,8 @@ function applyUiLanguage() {
   }
   const redo=document.getElementById("btnRedo");redo.title=db.lang==="en"?"Redo":"تکرار";redo.setAttribute("aria-label",redo.title);
   document.getElementById("btnLayout").textContent = activeProfile().counterPrefs.layout === "grouped" ? tx.layoutGrouped : tx.layoutGrid;
-  document.getElementById("btnSound").textContent = db.sound ? tx.soundOn : tx.soundOff;
+  const soundButton=document.getElementById("btnSound");soundButton.textContent = db.sound ? tx.soundOn : tx.soundOff;
+  soundButton.setAttribute("aria-pressed",String(db.sound));label("btnSound",soundButton.textContent);label("btnLang",fa?"تغییر زبان به انگلیسی":"Switch language to Persian");
   document.getElementById("morphSearch").placeholder = tx.searchPlaceholder;
   document.getElementById("pltEstLabel").textContent = tx.pltEst;
   document.querySelectorAll(".plt-btn").forEach(b => {
@@ -945,20 +946,24 @@ const quickName=document.getElementById("quickName");quickName.readOnly=true;
 document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;quickName.focus();quickName.select();};
 quickName.onchange=()=>{if(quickName.value.trim()){activeProfile().name=quickName.value.trim().slice(0,100);saveDb();renderProfileAndHistory();}quickName.readOnly=true;};
 quickName.onkeydown=e=>{if(e.key==="Enter")quickName.blur();};
+quickName.onblur=()=>{quickName.readOnly=true;};
 const settingsButton=document.getElementById("mobileSettings");
-const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu");
-function setSettingsOpen(open){settingsHeader.classList.toggle("settings-open",open);settingsButton.setAttribute("aria-expanded",String(open));}
+const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:600px)");
+function setSettingsOpen(open){settingsHeader.classList.toggle("settings-open",open);mobileDock.classList.toggle("open",open);settingsButton.setAttribute("aria-expanded",String(open));}
+function placeSettings(){setSettingsOpen(false);if(mobileDockQuery.matches){mobileDock.append(mainControls);mobileDock.hidden=false;}else{settingsHeader.append(mainControls);mobileDock.hidden=true;}}
 settingsButton.setAttribute("aria-controls","settingsMenu");
 settingsButton.onclick=()=>setSettingsOpen(!settingsHeader.classList.contains("settings-open"));
 document.addEventListener("click",e=>{
   if(!settingsHeader.classList.contains("settings-open"))return;
-  if(settingsMenu.contains(e.target)||settingsButton.contains(e.target))return;
+  if(mainControls.contains(e.target))return;
   const tab=e.target.closest?.(".tabs button");
   setSettingsOpen(false);
-  if(!tab){e.preventDefault();e.stopImmediatePropagation();}
+  if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
+// Opening the profile takes the user directly to its screen, not an obscured sheet.
+document.getElementById("accountButton").addEventListener("click",()=>setSettingsOpen(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
-window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
+mobileDockQuery.addEventListener("change",placeSettings);placeSettings();
 
 
 // ODS unified glass — scroll-linked shape, continuous in both directions.

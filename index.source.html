@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261222d" />
+  <meta name="hemo-build" content="3.0.0-beta.2-20261222e" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
@@ -352,6 +352,46 @@ header.settings-open{z-index:22}
 #installDialog::backdrop{background:#0f172a99;backdrop-filter:blur(3px)}.install-head{display:flex;gap:11px;align-items:center}.install-head img{border-radius:12px;flex:none}.install-head strong{font-size:17px}.install-head p{margin:4px 0;line-height:1.5}
 #installSteps{font-size:13px;line-height:1.6;padding-inline-start:22px}#installSteps li{margin-bottom:6px}#installBackup{font-size:11px;line-height:1.5}.install-actions{display:flex;gap:7px;flex-wrap:wrap}.install-actions button{min-height:42px;flex:1}
 @media print{#installDialog,#splash{display:none!important}}
+/* Mobile settings dock — the same controls, never duplicate event handlers. */
+body>header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+#quickName[readonly]{font-size:13px}#quickName:not([readonly]){font-size:16px}
+#mobileDock[hidden]{display:none!important}
+@media(max-width:600px){
+ body>header{min-height:30px;padding:3px 8px;border-bottom-color:transparent}
+ body>header .brand{font-size:12px;gap:5px}body>header .brand-logo{width:21px;height:21px}
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom) + 54px)}
+ #mobileDock{position:fixed;z-index:34;right:calc(var(--hemo-safe-right) + 8px);bottom:calc(var(--hemo-safe-bottom) + 8px);max-width:calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px);border:1px solid var(--border);border-radius:16px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 6px 24px #0003;padding:3px}
+ #mobileDock .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:center}
+ #mobileDock:not(.open) .controls{display:flex}
+ #mobileDock:not(.open) .controls>:not(#mobileSettings){display:none!important}
+ #mobileDock.open{width:min(350px,calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px));padding:7px}
+ #mobileDock.open #settingsMenu{display:contents}
+ #mobileDock #btnTheme,#mobileDock #profileSelect,#mobileDock [hidden]{display:none!important}
+ #mobileDock .name-edit,#mobileDock #pwaStatus{grid-column:1/-1;min-width:0;order:-3}
+ #mobileDock .name-edit{display:flex;min-height:38px}
+ #mobileDock .name-edit input{width:100%;padding:5px 7px;font-size:13px;min-width:0}
+ #mobileDock .name-edit input:not([readonly]){font-size:16px}
+ #mobileDock #quickRename{min-width:44px;min-height:44px;background:transparent}
+ #mobileDock #pwaStatus{font-size:11px;line-height:1.35;white-space:normal;padding:2px 4px;color:var(--muted)}
+ #mobileDock #btnInstall,#mobileDock #logoutQuick{grid-column:1/-1;order:-2;font-size:12px;min-height:44px}
+ #mobileDock :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){display:grid;place-items:center;min-width:0;width:100%;min-height:44px;padding:4px;border-color:transparent;background:transparent;border-radius:9px}
+ #mobileDock:not(.open) #mobileSettings{width:44px;height:44px;background:var(--surface-2)}
+ #mobileDock #mobileTheme{font-size:20px}#mobileDock #mobileSettings{order:6}#mobileDock #btnLang{font-size:11px;font-weight:650}
+ #mobileDock #btnSound,#mobileDock #btnCheckUpdate{font-size:0}
+ #mobileDock #btnSound::before,#mobileDock #btnCheckUpdate::before{content:"";width:20px;height:20px;display:block;background:currentColor;mask:var(--dock-icon) center/contain no-repeat;-webkit-mask:var(--dock-icon) center/contain no-repeat}
+ #mobileDock #btnSound{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'/%3E%3C/svg%3E")}
+ #mobileDock #btnSound[aria-pressed=false]{color:var(--muted);--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6'/%3E%3C/svg%3E")}
+ #mobileDock #btnCheckUpdate{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5'/%3E%3C/svg%3E")}
+ #mobileDock.open #mobileSettings{color:var(--accent);background:var(--surface-2)}
+ #mobileDock.open #mobileSettings svg{transform:rotate(45deg);transition:transform .18s ease}
+ #mobileDock.open{animation:dock-enter .18s ease-out}
+ @keyframes dock-enter{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:none}}
+ #mobileDock #btnCheckUpdate:focus-visible,#mobileDock button:focus-visible{outline:2px solid var(--accent)}
+ body.counter-focus #mobileDock{display:none!important}body.counter-focus:has(#mobileDock:not([hidden])){padding-bottom:var(--hemo-safe-bottom)}
+ #updateBanner{bottom:calc(var(--hemo-safe-bottom) + 64px)}
+}
+@media(prefers-reduced-motion:reduce){#mobileDock.open,#mobileDock.open #mobileSettings svg{animation:none;transition:none}}
+@media print{#mobileDock{display:none!important}}
 </style></head>
 <body>
   <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.2 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
@@ -411,6 +451,7 @@ header.settings-open{z-index:22}
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
     </div>
   </header>
+  <aside id="mobileDock" class="no-print" hidden></aside>
 
   <main>
     <div class="tabs no-print">

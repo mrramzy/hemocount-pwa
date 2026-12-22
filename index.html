@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261222d" />
+  <meta name="hemo-build" content="3.0.0-beta.2-20261222e" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-red7OVS4kKlTLuIYkOE0FHQ5I1aih+bn0SvRN2uS3cU='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-Q75VwqxsL8IwoaNLEaQOiNOVKrPzuNVz7wWiq9BT7pQ='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -677,6 +677,46 @@ header.settings-open{z-index:22}
 #installDialog::backdrop{background:#0f172a99;backdrop-filter:blur(3px)}.install-head{display:flex;gap:11px;align-items:center}.install-head img{border-radius:12px;flex:none}.install-head strong{font-size:17px}.install-head p{margin:4px 0;line-height:1.5}
 #installSteps{font-size:13px;line-height:1.6;padding-inline-start:22px}#installSteps li{margin-bottom:6px}#installBackup{font-size:11px;line-height:1.5}.install-actions{display:flex;gap:7px;flex-wrap:wrap}.install-actions button{min-height:42px;flex:1}
 @media print{#installDialog,#splash{display:none!important}}
+/* Mobile settings dock — the same controls, never duplicate event handlers. */
+body>header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+#quickName[readonly]{font-size:13px}#quickName:not([readonly]){font-size:16px}
+#mobileDock[hidden]{display:none!important}
+@media(max-width:600px){
+ body>header{min-height:30px;padding:3px 8px;border-bottom-color:transparent}
+ body>header .brand{font-size:12px;gap:5px}body>header .brand-logo{width:21px;height:21px}
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom) + 54px)}
+ #mobileDock{position:fixed;z-index:34;right:calc(var(--hemo-safe-right) + 8px);bottom:calc(var(--hemo-safe-bottom) + 8px);max-width:calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px);border:1px solid var(--border);border-radius:16px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 6px 24px #0003;padding:3px}
+ #mobileDock .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:center}
+ #mobileDock:not(.open) .controls{display:flex}
+ #mobileDock:not(.open) .controls>:not(#mobileSettings){display:none!important}
+ #mobileDock.open{width:min(350px,calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px));padding:7px}
+ #mobileDock.open #settingsMenu{display:contents}
+ #mobileDock #btnTheme,#mobileDock #profileSelect,#mobileDock [hidden]{display:none!important}
+ #mobileDock .name-edit,#mobileDock #pwaStatus{grid-column:1/-1;min-width:0;order:-3}
+ #mobileDock .name-edit{display:flex;min-height:38px}
+ #mobileDock .name-edit input{width:100%;padding:5px 7px;font-size:13px;min-width:0}
+ #mobileDock .name-edit input:not([readonly]){font-size:16px}
+ #mobileDock #quickRename{min-width:44px;min-height:44px;background:transparent}
+ #mobileDock #pwaStatus{font-size:11px;line-height:1.35;white-space:normal;padding:2px 4px;color:var(--muted)}
+ #mobileDock #btnInstall,#mobileDock #logoutQuick{grid-column:1/-1;order:-2;font-size:12px;min-height:44px}
+ #mobileDock :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){display:grid;place-items:center;min-width:0;width:100%;min-height:44px;padding:4px;border-color:transparent;background:transparent;border-radius:9px}
+ #mobileDock:not(.open) #mobileSettings{width:44px;height:44px;background:var(--surface-2)}
+ #mobileDock #mobileTheme{font-size:20px}#mobileDock #mobileSettings{order:6}#mobileDock #btnLang{font-size:11px;font-weight:650}
+ #mobileDock #btnSound,#mobileDock #btnCheckUpdate{font-size:0}
+ #mobileDock #btnSound::before,#mobileDock #btnCheckUpdate::before{content:"";width:20px;height:20px;display:block;background:currentColor;mask:var(--dock-icon) center/contain no-repeat;-webkit-mask:var(--dock-icon) center/contain no-repeat}
+ #mobileDock #btnSound{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'/%3E%3C/svg%3E")}
+ #mobileDock #btnSound[aria-pressed=false]{color:var(--muted);--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6'/%3E%3C/svg%3E")}
+ #mobileDock #btnCheckUpdate{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5'/%3E%3C/svg%3E")}
+ #mobileDock.open #mobileSettings{color:var(--accent);background:var(--surface-2)}
+ #mobileDock.open #mobileSettings svg{transform:rotate(45deg);transition:transform .18s ease}
+ #mobileDock.open{animation:dock-enter .18s ease-out}
+ @keyframes dock-enter{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:none}}
+ #mobileDock #btnCheckUpdate:focus-visible,#mobileDock button:focus-visible{outline:2px solid var(--accent)}
+ body.counter-focus #mobileDock{display:none!important}body.counter-focus:has(#mobileDock:not([hidden])){padding-bottom:var(--hemo-safe-bottom)}
+ #updateBanner{bottom:calc(var(--hemo-safe-bottom) + 64px)}
+}
+@media(prefers-reduced-motion:reduce){#mobileDock.open,#mobileDock.open #mobileSettings svg{animation:none;transition:none}}
+@media print{#mobileDock{display:none!important}}
 </style></head>
 <body>
   <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.2 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
@@ -736,6 +776,7 @@ header.settings-open{z-index:22}
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
     </div>
   </header>
+  <aside id="mobileDock" class="no-print" hidden></aside>
 
   <main>
     <div class="tabs no-print">
@@ -1625,7 +1666,8 @@ function applyUiLanguage() {
   }
   const redo=document.getElementById("btnRedo");redo.title=db.lang==="en"?"Redo":"تکرار";redo.setAttribute("aria-label",redo.title);
   document.getElementById("btnLayout").textContent = activeProfile().counterPrefs.layout === "grouped" ? tx.layoutGrouped : tx.layoutGrid;
-  document.getElementById("btnSound").textContent = db.sound ? tx.soundOn : tx.soundOff;
+  const soundButton=document.getElementById("btnSound");soundButton.textContent = db.sound ? tx.soundOn : tx.soundOff;
+  soundButton.setAttribute("aria-pressed",String(db.sound));label("btnSound",soundButton.textContent);label("btnLang",fa?"تغییر زبان به انگلیسی":"Switch language to Persian");
   document.getElementById("morphSearch").placeholder = tx.searchPlaceholder;
   document.getElementById("pltEstLabel").textContent = tx.pltEst;
   document.querySelectorAll(".plt-btn").forEach(b => {
@@ -2203,20 +2245,24 @@ const quickName=document.getElementById("quickName");quickName.readOnly=true;
 document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;quickName.focus();quickName.select();};
 quickName.onchange=()=>{if(quickName.value.trim()){activeProfile().name=quickName.value.trim().slice(0,100);saveDb();renderProfileAndHistory();}quickName.readOnly=true;};
 quickName.onkeydown=e=>{if(e.key==="Enter")quickName.blur();};
+quickName.onblur=()=>{quickName.readOnly=true;};
 const settingsButton=document.getElementById("mobileSettings");
-const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu");
-function setSettingsOpen(open){settingsHeader.classList.toggle("settings-open",open);settingsButton.setAttribute("aria-expanded",String(open));}
+const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:600px)");
+function setSettingsOpen(open){settingsHeader.classList.toggle("settings-open",open);mobileDock.classList.toggle("open",open);settingsButton.setAttribute("aria-expanded",String(open));}
+function placeSettings(){setSettingsOpen(false);if(mobileDockQuery.matches){mobileDock.append(mainControls);mobileDock.hidden=false;}else{settingsHeader.append(mainControls);mobileDock.hidden=true;}}
 settingsButton.setAttribute("aria-controls","settingsMenu");
 settingsButton.onclick=()=>setSettingsOpen(!settingsHeader.classList.contains("settings-open"));
 document.addEventListener("click",e=>{
   if(!settingsHeader.classList.contains("settings-open"))return;
-  if(settingsMenu.contains(e.target)||settingsButton.contains(e.target))return;
+  if(mainControls.contains(e.target))return;
   const tab=e.target.closest?.(".tabs button");
   setSettingsOpen(false);
-  if(!tab){e.preventDefault();e.stopImmediatePropagation();}
+  if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
+// Opening the profile takes the user directly to its screen, not an obscured sheet.
+document.getElementById("accountButton").addEventListener("click",()=>setSettingsOpen(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
-window.matchMedia("(max-width:600px)").addEventListener("change",()=>setSettingsOpen(false));
+mobileDockQuery.addEventListener("change",placeSettings);placeSettings();
 
 
 // ODS unified glass — scroll-linked shape, continuous in both directions.
@@ -2574,7 +2620,7 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
  const banner=document.getElementById("updateBanner"),apply=document.getElementById("applyUpdate"),checkButton=document.getElementById("btnCheckUpdate"),status=document.getElementById("pwaStatus"),installStatus=document.getElementById("installOfflineStatus");
  const supported="serviceWorker" in navigator&&window.isSecureContext;
  const sw=supported?navigator.serviceWorker:null;
- let registration,waiting,applying=false,activationTimer,lastCheck=0,inflight=null,state="preparing",offlineReady=false;
+ let registration,waiting,applying=false,activationTimer,lastCheck=0,inflight=null,state="preparing",offlineReady=false,controllerBuild=null,releaseBuild=null,recovery=false,pausedAt=0,announcedMismatch=null,verifySequence=0,controllerChanged=false;
  const watched=new WeakSet(),observed=new WeakSet();
  const fa=()=>db.lang!=="en",tr=(en,ir)=>fa()?ir:en;
  const messages={
@@ -2585,17 +2631,19 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
   offline:["Offline — updates resume when connected.","آفلاین؛ با اتصال مجدد به‌روزرسانی بررسی می‌شود."],
   unavailable:["Offline setup/update failed. Retry when connected.","آماده‌سازی آفلاین یا به‌روزرسانی ناموفق؛ پس از اتصال دوباره تلاش کنید."],
   unsupported:["Offline updates unavailable in this browser.","به‌روزرسانی آفلاین در این مرورگر در دسترس نیست."],
-  current:["Update check complete","بررسی به‌روزرسانی انجام شد"]
+  current:["Update check complete","بررسی به‌روزرسانی انجام شد"],
+  release:["New release detected — download pending","نسخه جدید شناسایی شد؛ دریافت در انتظار است"],
+  stale:["New offline version ready — restart when ready","نسخه آفلاین جدید آماده است؛ در فرصت مناسب باز کنید"]
  };
  function paint(){
   const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m);
   installStatus.textContent=offlineReady?tr("Offline files are ready on this device.","فایل‌های آفلاین روی این دستگاه آماده‌اند."):tr("You can count now. Keep this page open until offline files are ready.","اکنون می‌توانید بشمارید؛ تا آماده شدن فایل‌های آفلاین صفحه را باز نگه دارید.");
-  checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");
+  checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");checkButton.title=checkButton.textContent;checkButton.setAttribute("aria-label",checkButton.textContent);
   checkButton.disabled=!supported||state==="checking"||applying;
   banner.dir=fa()?"rtl":"ltr";banner.lang=fa()?"fa":"en";
   document.getElementById("updateTitle").textContent=tr("Update available","نسخه جدید آماده است");
-  document.getElementById("updateMessage").textContent=tr("Your active count is kept. Update when you are ready.","شمارش فعلی حفظ می‌شود. هر زمان آماده بودید به‌روزرسانی کنید.");
-  apply.textContent=applying?tr("Updating…","در حال به‌روزرسانی…"):tr("Update","به‌روزرسانی");
+  document.getElementById("updateMessage").textContent=recovery?tr("A new release was detected. Retry online; your active count is saved before reopening.","نسخه جدید شناسایی شد. آنلاین دوباره تلاش کنید؛ شمارش فعلی پیش از باز شدن ذخیره می‌شود."):tr("Your active count is kept. Update when you are ready.","شمارش فعلی حفظ می‌شود. هر زمان آماده بودید به‌روزرسانی کنید.");
+  apply.textContent=applying?tr("Updating…","در حال به‌روزرسانی…"):recovery?tr("Retry online","تلاش مجدد آنلاین"):tr("Update","به‌روزرسانی");
   document.getElementById("deferUpdate").textContent=tr("Later","بعداً");
  }
  function setState(next){state=next;paint();}
@@ -2605,29 +2653,50 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
   // assigned. Only an actual waiting worker distinct from the active controller
   // is an update; first installation must not offer a bogus restart.
   if(!worker||!sw?.controller||worker===sw.controller||worker.state==="activated"||worker.state==="redundant"||registration?.waiting!==worker)return;
-  const same=waiting===worker;waiting=worker;setState("waiting");if(!same||manual)banner.hidden=false;
+  const same=waiting===worker;waiting=worker;recovery=false;setState("waiting");if(!same||manual)banner.hidden=false;
  };
  function clearObsoleteWaiting(){
   if(waiting&&(waiting===sw?.controller||waiting.state==="activated"||waiting.state==="redundant"||registration&&!registration.waiting&&waiting.state!=="installed")){
    waiting=null;banner.hidden=true;if(!applying)setState(offlineReady?"ready":"preparing");
   }
  }
+ function notifyMismatch(manual=false){
+  if(waiting||applying)return;
+  // A newer activated controller can exist when a standalone PWA resumes an
+  // old in-memory page; reload locally, even without internet.
+  const pageBuild=window.HemoBoot.build;
+  // A recovery page can temporarily be newer than its OLD controller. Never
+  // offer a local reload back to an older cached shell in that case.
+  const ordered=b=>b?.match(/^3\.0\.0-beta\.(\d+)-(\d{8}[a-z])$/);
+  const active=ordered(controllerBuild),page=ordered(pageBuild);
+  const orderedNewer=active&&page&&(Number(active[1])>Number(page[1])||active[1]===page[1]&&active[2]>page[2]);
+  const mismatch=controllerBuild&&controllerBuild!==pageBuild&&releaseBuild!==pageBuild&&(controllerChanged||releaseBuild===controllerBuild||orderedNewer);
+  const detected=releaseBuild&&releaseBuild!==window.HemoBoot.build;
+  if(!mismatch&&!detected)return;
+  const next=mismatch?"stale":"release",key=(mismatch?controllerBuild:releaseBuild)+":"+next,show=announcedMismatch!==key||manual;
+  recovery=!mismatch;setState(next);if(show){announcedMismatch=key;banner.hidden=false;}
+ }
+ async function probeRelease(){
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),4500);
+  try{const url=new URL("./release.json",location.href);url.searchParams.set("t",String(Date.now()));const response=await fetch(url.href,{cache:"no-store",signal:ac.signal});if(!response.ok)return;const v=await response.json();if(typeof v.build==="string"&&/^3\.0\.0-beta\.\d+-[A-Za-z0-9.-]+$/.test(v.build))releaseBuild=v.build;}catch{}finally{clearTimeout(timer);}
+ }
+ function limited(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Update timeout")),ms)})]).finally(()=>clearTimeout(timer));}
  function verifyController(){
-  const controller=sw?.controller;
+  const seq=++verifySequence,controller=sw?.controller;
   if(!controller||typeof MessageChannel==="undefined"){offlineReady=false;return;}
   const channel=new MessageChannel();let done=false;
-  const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();offlineReady=value;clearObsoleteWaiting();if(value&&state!=="waiting"&&state!=="checking")setState("ready");else paint();
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);channel.port1.close();if(seq!==verifySequence)return;offlineReady=value;clearObsoleteWaiting();if(value&&state!=="waiting"&&state!=="checking"&&state!=="release")setState("ready");else paint();notifyMismatch();
     if(value){const u=new URL(location.href);if(u.searchParams.has("hemo_recovery")){u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");try{history.replaceState(null,"",u.href);}catch{}}}
   };
   const timer=setTimeout(()=>finish(false),1500);
-  channel.port1.onmessage=e=>finish(e.data?.build===window.HemoBoot.build);
+  channel.port1.onmessage=e=>{if(seq!==verifySequence){finish(false);return;}controllerBuild=typeof e.data?.build==="string"?e.data.build:null;finish(controllerBuild===window.HemoBoot.build);};
   try{controller.postMessage({type:"GET_BUILD"},[channel.port2]);}catch{finish(false);}
  }
  function watch(worker){
   if(!worker||watched.has(worker))return;watched.add(worker);
   const changed=()=>{
    if(worker.state==="installed")setTimeout(()=>announce(registration?.waiting),100);
-   if(worker.state==="redundant"&&!registration?.waiting)setState("unavailable");
+   if(worker.state==="redundant"&&!registration?.waiting){setState("unavailable");notifyMismatch();}
    if(worker.state==="activated")verifyController();
   };
   worker.addEventListener("statechange",changed);changed();
@@ -2641,41 +2710,49 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
  }
  async function check(manual=false,force=false){
   if(!supported){setState("unsupported");return;}
-  if(!navigator.onLine){setState("offline");return;}
+  if(!navigator.onLine){setState("offline");verifyController();return;}
   if(registration?.waiting){announce(registration.waiting,manual);return;}
   if(inflight)return inflight;
   if(!manual&&!force&&Date.now()-lastCheck<15000)return;
   lastCheck=Date.now();
   if(manual)setState("checking");else if(!offlineReady)setState("preparing");
   inflight=(async()=>{
+   const probe=probeRelease();
    try{
-    const reg=await sw.getRegistration("./");
-    if(!reg){observe(await sw.register("./sw.js",{scope:"./",updateViaCache:"none"}));}
-    else{observe(reg);if(!reg.installing)await reg.update();}
+    const reg=await limited(sw.getRegistration("./"),5000);
+    if(!reg){observe(await limited(sw.register("./sw.js",{scope:"./",updateViaCache:"none"}),15000));}
+    else{observe(reg);if(!reg.installing)await limited(reg.update(),15000);}
     if(registration?.waiting)announce(registration.waiting,manual);
     else if(registration?.installing)setState("preparing");
     else setState(offlineReady?"ready":manual?"current":"preparing");
-   }catch{setState("unavailable");}
+   }catch{setState("unavailable");}finally{await probe;notifyMismatch(manual);}
   })().finally(()=>{inflight=null;});return inflight;
  }
  checkButton.onclick=()=>check(true,true);
  document.getElementById("deferUpdate").onclick=()=>{banner.hidden=true;};
  apply.onclick=()=>{
-  if(!waiting||applying)return;
+  if((!waiting&&!recovery&&state!=="stale")||applying)return;
   if(document.querySelector('#smartReview.active')&&!confirm(tr("Save/export any Smart Review draft before updating. Continue?","پیش از به‌روزرسانی پیش‌نویس بازبینی هوشمند را ذخیره کنید. ادامه می‌دهید؟")))return;
   if(!persistDraft())return;
+  if(!waiting){
+   if(recovery&&!navigator.onLine){setState("offline");return;}
+   const u=new URL(location.href);if(recovery){u.searchParams.set("hemo_recovery","1");u.searchParams.set("t",String(Date.now()));}else{u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");}
+   location.replace(u.href);return;
+  }
   applying=true;paint();apply.disabled=true;
   waiting.postMessage({type:"ACTIVATE_UPDATE"});
   activationTimer=setTimeout(()=>{applying=false;apply.disabled=false;paint();document.getElementById("updateMessage").textContent=tr("Activation is taking longer. Retry, or reopen the app later.","فعال‌سازی طول کشید. دوباره تلاش کنید یا برنامه را بعداً باز کنید.");},15000);
  };
  if(supported){
   sw.addEventListener("controllerchange",()=>{
+   controllerChanged=true;
    if(applying&&persistDraft()){clearTimeout(activationTimer);const u=new URL(location.href);u.searchParams.delete("hemo_recovery");u.searchParams.delete("t");location.replace(u.href);}
    else{clearObsoleteWaiting();verifyController();if(registration?.waiting)announce(registration.waiting);}
   });
   window.addEventListener("online",()=>check(false,true));window.addEventListener("offline",()=>setState("offline"));
   window.addEventListener("pageshow",()=>check(false,false));window.addEventListener("focus",()=>check(false,false));
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)check(false,false);});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){pausedAt=Date.now();return;}verifyController();check(false,Date.now()-pausedAt>5000);});
+  window.addEventListener("resume",()=>{verifyController();check(false,true);});
   setInterval(()=>{if(!document.hidden)check(false,false);},60000);
  }
  window.HemoBoot.onReady(()=>{paint();check(false,true);});
