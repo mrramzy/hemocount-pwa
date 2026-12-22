@@ -127,3 +127,68 @@ button,summary,.cell-card,.grouped-card{touch-action:manipulation}
 .update-toast-content{flex:1;min-width:0}.update-toast-content strong{font-size:14px}
 .update-toast-content p{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.5}
 .update-toast-actions{display:flex;gap:6px}.update-toast-actions button{min-height:36px;padding:6px 12px;font-size:12px}
+
+/* Focused toolbar and localized history — preserve the ODS floating tab motion. */
+.ui-icon{width:20px;height:20px;display:block;flex:none;pointer-events:none}
+#accountButton,#mobileSettings,#mobileTheme,#btnTheme{align-items:center;justify-content:center;min-width:38px;padding:7px}
+#accountButton{display:inline-flex}
+#mobileSettings .ui-icon{width:19px;height:19px}
+body main>.tabs{margin-bottom:12px}
+#counter .counter-toolbar{margin-bottom:12px;column-gap:7px;row-gap:0}
+#counter .counter-toolbar:has(#counterPrefs.open){row-gap:7px}
+#counter .counter-prefs-toggle{display:grid;place-items:center;padding:0;min-height:42px;border-color:transparent;background:var(--surface-2);color:var(--muted)}
+#counter .counter-prefs-toggle:is([aria-expanded=true],[aria-pressed=true]){color:var(--accent);border-color:var(--accent);background:var(--surface)}
+#counterModeToggle .ui-icon{width:16px;height:16px;color:var(--muted)}
+#counterModeToggle{min-width:0;gap:6px}
+#counterModeLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#counterDifferential .counter-status-controls button{border-color:transparent;background:transparent;color:var(--muted)}
+#counterDifferential .counter-status-controls button:is(:hover,:focus-visible){background:var(--surface-2);border-color:var(--border);color:var(--text)}
+#counterDifferential .counter-status-controls #btnReset{margin-inline-start:3px}
+#counterDifferential .counter-action-icon{display:inline-flex}
+#counterDifferential .counter-status-controls .counter-action-text{display:none}
+#counterDifferential .counter-summary{margin-bottom:10px}
+#history{font-size:13px;line-height:1.55}
+#history .card{padding:12px}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.history-heading h2{font-size:16px;font-weight:650;margin:0}
+.history-count{font-size:12px;font-variant-numeric:tabular-nums;background:var(--surface-2);color:var(--muted);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.history-search{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding-inline:10px;color:var(--muted);margin-bottom:6px}
+.history-search input{width:100%;min-width:0;border:0;background:transparent;padding:9px 0;font:inherit;min-height:40px;color:var(--text);outline:none}
+.history-search:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.history-search .ui-icon{width:17px;height:17px}
+#history .hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;margin:0}
+.history-item-info{min-width:0;flex:1}
+.history-item-title{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.history-item-meta{display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.history-badge{padding:1px 6px;border-radius:6px;border:1px solid var(--border);white-space:nowrap}
+.history-badge[data-state=pending]{color:var(--warn)}
+.history-badge[data-state=cloud]{color:var(--accent)}
+.history-item-actions{display:flex;gap:4px;flex:none;align-items:center}
+#history button{font-size:12px;font-weight:550;min-height:38px}
+.history-item-actions button[data-act=del]{display:grid;place-items:center;width:38px;padding:0;background:transparent;border-color:transparent;color:var(--muted)}
+.history-item-actions button[data-act=del]:hover{color:var(--danger)}
+.history-empty{padding:24px 4px;text-align:center;color:var(--muted)}
+.history-settings summary{font-size:14px;font-weight:650;cursor:pointer}
+.history-settings[open] summary{margin-bottom:10px}
+.history-fields,.history-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.history-fields label{display:grid;gap:4px;color:var(--muted);font-size:12px;min-width:0}
+.history-fields input{width:100%;min-width:0;min-height:40px;font-size:14px}
+.history-consent{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px}
+.history-consent input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent)}
+#history .sub{font-size:12px;line-height:1.6}
+.history-status{padding-top:8px;margin-top:8px;border-top:1px solid var(--border)}
+.esr-heading{margin-top:18px}
+#esrCalculatorList output{display:block;font-weight:650;font-variant-numeric:tabular-nums;margin:8px 0;color:var(--accent)}
+#esrCalculatorList .sub{line-height:1.6}
+@media(max-width:600px){
+  #mobileSettings,#mobileTheme{display:inline-flex}
+  body>header :is(#accountButton,#mobileSettings,#mobileTheme){min-width:40px;min-height:40px}
+  body main>.tabs{margin-bottom:12px}
+  #counter .counter-toolbar{margin-bottom:10px;column-gap:6px}
+  #counter .counter-prefs-toggle{min-height:42px}
+  #counterDifferential .counter-status-controls button{min-width:35px;height:36px;padding:0 6px}
+  #counterDifferential .counter-status-controls .ui-icon{width:18px;height:18px}
+  #history .history-search input,#history .history-fields input{font-size:16px}
+}
+@media(max-width:340px){#counter .counter-toolbar{column-gap:4px}#counter .counter-prefs-toggle{min-height:40px}}
+@media(max-width:600px){header.settings-open #settingsMenu #logoutQuick:not([hidden]){min-height:38px;font-size:13px;color:var(--danger)}}

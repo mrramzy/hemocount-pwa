@@ -277,7 +277,7 @@ function switchAccount(user){
   const nextKey=user?"hemocount_v22_user_"+user.id:"hemocount_v22_guest",previousStored=lastStored;
   let next;try{next=readDb(nextKey);}catch{lastStored=previousStored;return false;}
   account=user;storageKey=nextKey;db=next;replaceSession(db.drafts[db.activeProfileId]);syncMessage="";
-  document.getElementById("accountButton").textContent=user?"Profile":"Profile";
+
   renderAll();return true;
 }
 const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -346,12 +346,22 @@ function decrementCell(id) {
 }
 
 function applyUiLanguage() {
-  const tx = t();
+  const tx = t(),fa=db.lang!=="en";
+  const label=(id,value)=>{const el=document.getElementById(id);el.title=value;el.setAttribute("aria-label",value);};
+  label("accountButton",fa?"پروفایل":"Profile");
+  label("mobileSettings",fa?"تنظیمات":"Settings");
+  label("mobileTheme",fa?"تغییر تم":"Toggle theme");
+  label("btnTheme",fa?"تغییر تم":"Toggle theme");
+  label("counterPrefsToggle",fa?"تنظیمات شمارنده":"Counter settings");
+  label("visualDiff",fa?"نمودار افتراق":"Differential chart");
+  label("quickName",fa?"نام کاربر":"Operator name");
+  label("quickRename",fa?"ویرایش نام":"Edit name");
   document.getElementById("tabCounter").textContent = tx.counter;
   document.getElementById("tabMorph").textContent = tx.morphology;
   document.getElementById("tabReport").textContent = tx.report;
   document.getElementById("tabHistory").textContent = tx.history;
   document.getElementById("tabCalculators").textContent=db.lang==="en"?"Calculators":"محاسبات";
+  for(const b of document.querySelectorAll(".tabs button")){b.setAttribute("aria-pressed",String(b.classList.contains("active")));if(b.id!=="tabSmartReview")label(b.id,b.textContent);}
   for(const [id,label] of [["btnUndo",tx.undo],["btnReset",tx.reset],["btnDecLast",tx.decLast]]){
     const el=document.getElementById(id);el.querySelector(".counter-action-text").textContent=label;el.title=label;el.setAttribute("aria-label",label);
   }
@@ -371,7 +381,11 @@ function applyUiLanguage() {
   document.getElementById("btnCopy").textContent = tx.copy;
   document.getElementById("btnPrint").textContent = tx.print;
   document.getElementById("btnJson").textContent = tx.exportJson;
-  document.getElementById("profileCardTitle").textContent = tx.profileTitle;
+  const historyLabels={profileCardTitle:fa?"پروفایل و همگام‌سازی":"Profile and sync",profNameLabel:fa?"نام کاربر":"Operator name",profCodeLabel:fa?"کد پرسنلی":"Lab ID",syncConsentLabel:fa?"همگام‌سازی فقط شمارش‌های بدون شناسه":"Sync non-identifying counts only",backupTitle:fa?"پشتیبان‌گیری و بازیابی":"Backup and restore",backupNote:fa?"نسخه پشتیبان ممکن است اطلاعات هویتی بیمار داشته باشد؛ آن را امن نگه دارید.":"Backups may contain patient identifiers. Store securely."};
+  Object.entries(historyLabels).forEach(([id,value])=>document.getElementById(id).textContent=value);
+  const search=document.getElementById("historySearch");
+  search.placeholder=fa?"جستجوی کد نمونه یا نام بیمار":"Search sample ID or patient";
+  search.setAttribute("aria-label",fa?"جستجوی گزارش‌های ذخیره‌شده":"Search saved reports");
   document.getElementById("privacyNote").textContent = tx.privacy;
   document.getElementById("btnAddProfile").textContent = tx.newProfile;
   document.getElementById("btnSyncNow").textContent = tx.syncNow;
@@ -643,43 +657,49 @@ function renderReport(persist=true) {
 }
 
 function renderProfileAndHistory() {
-  const tx = t();
+  const tx = t(),fa=db.lang!=="en";
   const sel = document.getElementById("profileSelect");
   sel.innerHTML = db.profiles.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === db.activeProfileId ? "selected" : ""}>${escapeHtml(db.lang!=="en"&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name)}</option>`).join("");
   const p = activeProfile();
   document.getElementById("quickName").value=p.name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":p.name;
-  document.getElementById("profName").value = p.name;
+  if(document.activeElement!==document.getElementById("profName"))document.getElementById("profName").value = fa&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name;
   document.getElementById("profCode").value = p.code;
   const consent=document.getElementById("syncConsent");
   consent.checked=!!account && db.cloudConsent;
   consent.disabled=!account || !HemoCloud.configured;
   document.getElementById("btnSyncNow").disabled=!account || !db.cloudConsent || syncBusy;
   const pending=db.profiles.flatMap(x=>x.records).filter(r=>r.dirty && r.cloudId).length+db.tombstones.filter(x=>x.dirty).length;
-  document.getElementById("syncStatus").textContent=(syncMessage || (!account?"Local-only guest":!db.cloudConsent?"Cloud sync disabled":"Cloud ready"))+` • Pending: ${pending} • Saved: ${p.records.length}`;
+  const messages={syncing:["Syncing…","در حال همگام‌سازی…"],synced:["Count snapshots synced","شمارش‌ها همگام شدند"],storage:["Storage failed — retry","خطا در ذخیره؛ دوباره تلاش کنید"],failed:["Sync failed — local data retained; retry online","خطای همگام‌سازی؛ داده‌های محلی محفوظ‌اند. آنلاین دوباره تلاش کنید"],guest:["Local-only guest","مهمان؛ فقط ذخیره محلی"],disabled:["Cloud sync off","همگام‌سازی خاموش"],ready:["Cloud ready","آماده همگام‌سازی"]};
+  document.getElementById("syncStatus").textContent=messages[syncMessage||(!account?"guest":!db.cloudConsent?"disabled":"ready")][+fa]+(fa?` • در انتظار: ${pending}`:` • Pending: ${pending}`);
 
   const list = document.getElementById("historyList");
   if(!document.getElementById("history").classList.contains("active"))return;
-  list.innerHTML = p.records.length ? "" : `<div class="sub">${tx.noRecords}</div>`;
-  p.records.forEach(r => {
+  const q=document.getElementById("historySearch").value.trim().toLocaleLowerCase();
+  const records=p.records.filter(r=>!q||[r.header.sampleId,r.header.patientName].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
+  document.getElementById("historyCount").textContent=records.length===p.records.length?String(records.length):records.length+" / "+p.records.length;
+  list.innerHTML=records.length?"":`<div class="history-empty">${q?(fa?"نتیجه‌ای یافت نشد.":"No matching reports."):tx.noRecords}</div>`;
+  records.forEach(r => {
     const div = document.createElement("div");
     div.className = "hist-item";
+    const state=r.cloudId?(r.dirty?"pending":"cloud"):"local";
+    const stateText={pending:fa?"در انتظار":"Pending",cloud:fa?"شمارش ابری":"Cloud snapshot",local:fa?"محلی":"Local"}[state];
     div.innerHTML = `
-      <div>
-        <div style="font-weight:600">${escapeHtml(r.header.sampleId || "Untitled")} ${r.cloudId ? (r.dirty ? "• [Pending]" : "• [Cloud snapshot]") : "• [Local]"}</div>
-        <div class="sub num">${new Date(r.updatedAt).toLocaleString()}</div>
+      <div class="history-item-info">
+        <div class="history-item-title">${escapeHtml(r.header.sampleId || (fa?"بدون عنوان":"Untitled"))}</div>
+        <div class="history-item-meta"><time>${escapeHtml(new Date(r.updatedAt).toLocaleString(fa?"fa-IR":"en-US"))}</time><span class="history-badge" data-state="${state}">${stateText}</span></div>
       </div>
-      <div class="controls">
+      <div class="history-item-actions">
         <button data-act="load">${tx.load}</button>
-        <button data-act="del">${tx.del}</button>
+        <button data-act="del" title="${tx.del}" aria-label="${tx.del}"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>
       </div>`;
     div.querySelector('[data-act="load"]').onclick = () => {
-      if(!persistDraft() || !confirm("Load report and replace current draft?"))return;
+      if(!persistDraft() || !confirm(fa?"گزارش بارگذاری و پیش‌نویس جاری جایگزین شود؟":"Load report and replace current draft?"))return;
       replaceSession(r);
       ["sampleId", "patientName", "rawWbc"].forEach(k => document.getElementById(k).value = session.header[k] || "");
       renderAll();
     };
     div.querySelector('[data-act="del"]').onclick = () => {
-      if(!confirm("Delete this saved snapshot?"))return;
+      if(!confirm(fa?"این گزارش ذخیره‌شده حذف شود؟":"Delete this saved snapshot?"))return;
       if(r.cloudId && !db.tombstones.some(x=>x.id===r.cloudId))db.tombstones.push({id:r.cloudId,dirty:true});
       p.records = p.records.filter(x => x.id !== r.id);
       if(session.id===r.id)delete session.id;
@@ -692,7 +712,7 @@ function renderProfileAndHistory() {
 async function syncPending() {
   if(syncBusy || !account || !db.cloudConsent || !navigator.onLine || !persistDraft())return;
   const owner=account.id, current=db;
-  syncBusy=true;syncMessage="Syncing…";renderProfileAndHistory();
+  syncBusy=true;syncMessage="syncing";renderProfileAndHistory();
   try {
     const pending=current.profiles.flatMap(p=>p.records).filter(r=>r.dirty && r.cloudId);
     const deletes=current.tombstones.filter(t=>t.dirty);
@@ -711,14 +731,14 @@ async function syncPending() {
       if(!p){p=defaultProfile("cloud-snapshots","Cloud snapshots");current.profiles.push(p);}
       p.records.unshift({...cleanSession({target:r.target_count,counts:r.counts}),id:uuid(),cloudId:r.record_id,dirty:false,updatedAt:Date.now()});known.add(r.record_id);
     }
-    syncMessage=saveDb()?"Synced count snapshots":"Storage failed — retry";
-  } catch { if(db===current)syncMessage="Sync failed — local data retained; retry online"; }
+    syncMessage=saveDb()?"synced":"storage";
+  } catch { if(db===current)syncMessage="failed"; }
   finally {syncBusy=false;renderProfileAndHistory();}
 }
 
 function renderAll() {
   applyUiLanguage();
-  document.getElementById("accountButton").textContent=db.lang==="en"?"Profile":"پروفایل";
+
   document.getElementById("logoutQuick").hidden=!account;
   document.getElementById("logoutQuick").textContent=db.lang==="en"?"Sign out":"خروج";
   document.dispatchEvent(new Event("hemo-language"));
@@ -740,6 +760,7 @@ document.querySelectorAll(".tabs button").forEach(b => {
   };
 });
 
+document.getElementById("historySearch").oninput=renderProfileAndHistory;
 document.getElementById("profileSelect").onchange = e => { switchProfile(e.target.value); };
 document.getElementById("btnLayout").onclick = () => { const p=activeProfile().counterPrefs;p.layout=p.layout==="grid"?"grouped":"grid"; saveDb(); renderAll(); };
 document.getElementById("btnSound").onclick = () => { db.sound = !db.sound; saveDb(); renderAll(); };
@@ -784,7 +805,7 @@ document.getElementById("profName").oninput = e => { activeProfile().name = e.ta
 document.getElementById("profCode").oninput = e => { activeProfile().code = e.target.value; saveDb(); };
 document.getElementById("syncConsent").onchange = e => {
   if(syncBusy){e.target.checked=db.cloudConsent;return;}
-  db.cloudConsent=!!account && e.target.checked && confirm("Send only cell-count snapshots to your account? Do not use cloud sync for identifiable patient data.");
+  db.cloudConsent=!!account && e.target.checked && confirm(db.lang==="en"?"Send only cell-count snapshots to your account? Do not use cloud sync for identifiable patient data.":"فقط شمارش سلول‌ها به حساب فرستاده شود؟ داده هویتی بیمار نباید همگام شود.");
   saveDb();renderProfileAndHistory();if(db.cloudConsent)syncPending();
 };
 
@@ -812,11 +833,11 @@ document.getElementById("restoreFile").onchange = async e => {
     if(f.size>10_000_000)throw Error("File too large");
     const parsed=JSON.parse(await f.text());
     if(!Array.isArray(parsed.profiles))throw Error("Invalid backup");
-    if(!confirm("Import as new local profiles? Existing data will be kept."))return;
+    if(!confirm(db.lang==="en"?"Import as new local profiles? Existing data will be kept.":"به‌عنوان پروفایل‌های محلی جدید وارد شود؟ اطلاعات فعلی حفظ می‌شوند."))return;
     const incoming=normalizeDb(parsed);
     for(const p of incoming.profiles){const draft=incoming.drafts[p.id];p.id=uuid();p.records.forEach(r=>r.id=uuid());db.profiles.push(p);if(draft){delete draft.id;db.drafts[p.id]=draft;}}
     saveDb();renderAll();
-  }catch{alert("Invalid backup file.");}finally{e.target.value="";}
+  }catch{alert(db.lang==="en"?"Invalid backup file.":"فایل پشتیبان نامعتبر است.");}finally{e.target.value="";}
 };
 
 document.getElementById("btnCopy").onclick = () => navigator.clipboard?.writeText(buildReportText(session));
@@ -909,7 +930,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();if(!authBusy)dialog.clos
 document.getElementById("logoutQuick").onclick=async()=>{if(syncBusy||!account)return;if(!switchAccount(null))return;await HemoCloud.logout();renderAll();};
 document.getElementById("accountButton").onclick=async()=>{
   if(syncBusy)return;
-  if(account){document.getElementById("tabHistory").click();}
+  if(account){document.getElementById("tabHistory").click();document.querySelector("#history .history-settings").open=true;}
   else showAuth();
 };
 // Discard email-confirmation fragment without persisting tokens; user signs in explicitly.

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261222b" />
+  <meta name="hemo-build" content="3.0.0-beta.2-20261222c" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
@@ -398,15 +398,16 @@ header.settings-open{z-index:22}
       <span>HemoCount</span>
     </div>
     <div class="controls">
-      <button id="accountButton">Profile</button><button id="logoutQuick" hidden>Sign out</button>
+      <button id="accountButton" type="button" title="Profile" aria-label="Profile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
       <button id="mobileTheme" type="button" aria-label="Toggle theme">☾</button>
-      <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings">⚙</button>
+      <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></svg></button>
       <div id="settingsMenu"><div class="name-edit"><input id="quickName" aria-label="Operator name" maxlength="100"><button id="quickRename" type="button" aria-label="Edit name">✎</button></div>
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
       <button id="btnSound">Sound: ON</button>
       <button id="btnLang">FA / EN</button>
       <button id="btnInstall" type="button" hidden>Install app</button>
       <button id="btnCheckUpdate" type="button">Check for updates</button>
+      <button id="logoutQuick" hidden>Sign out</button>
       <small id="pwaStatus" role="status" class="pwa-status"></small>
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
     </div>
@@ -424,8 +425,8 @@ header.settings-open{z-index:22}
 
     <section id="counter" class="panel active">
 <div class="counter-toolbar">
-<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Differential</span><span class="chevron">⌄</span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
-<button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas">▤</button><button id="counterFocusToggle" type="button" class="counter-prefs-toggle" aria-pressed="false" title="Counting focus" aria-label="Counting focus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs">⚙</button>
+<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Differential</span><span class="chevron"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
+<button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-1.5-9 .5Zm0 0v14"/></svg></button><button id="counterFocusToggle" type="button" class="counter-prefs-toggle" aria-pressed="false" title="Counting focus" aria-label="Counting focus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
 <div id="counterPrefs" class="counter-expand"><div><div class="card counter-settings-grid"><label id="targetSetting"><span id="targetSettingLabel">Differential target</span><input type="number" id="countTarget" min="1" max="99999" step="1" value="100"></label><label><span id="voiceSettingLabel">Spoken count</span><select id="countVoice"><option value="0">Off</option><option value="10">Every 10</option><option value="25">Every 25</option><option value="50">Every 50</option></select></label><label><span id="vibSettingLabel">Vibration</span><select id="countVibration"><option value="normal">Normal</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label id="columnsSetting"><span id="columnsSettingLabel">Cell columns</span><select id="countColumns"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option></select></label><label id="densitySetting" class="counter-density-setting"><span><span id="densitySettingLabel">Cell size</span> <output id="densityValue" for="countDensity">90%</output></span><input type="range" id="countDensity" min="75" max="140" step="5" value="90" aria-label="Cell size"></label><button id="btnLayout" type="button">Layout: Grid</button><button id="countLayoutEdit" type="button">Arrange cells</button><button id="countLayoutReset" type="button">Reset layout</button><button id="newSample" type="button" style="grid-column:1/-1">New sample</button></div></div></div>
 </div>
 <div class="card" id="counterLayoutEdit" hidden><span id="layoutEditInfo" class="sub">Move cells using the arrows; counting is paused.</span> <button id="layoutEditDone" type="button">Done</button></div>
@@ -436,8 +437,8 @@ header.settings-open{z-index:22}
         <div class="counter-status-head">
           <div class="num" id="totalLabel">0 / 100</div>
           <div class="controls counter-status-controls">
-            <button id="btnUndo" type="button" aria-label="Undo" title="Undo"><span class="counter-action-icon" aria-hidden="true">↶</span><span class="counter-action-text">Undo</span></button><button id="btnRedo" type="button" aria-label="Redo" title="Redo">↷</button>
-            <button id="btnReset" type="button" aria-label="Reset" title="Reset"><span class="counter-action-icon" aria-hidden="true">⟳</span><span class="counter-action-text">Reset</span></button>
+            <button id="btnUndo" type="button" aria-label="Undo" title="Undo"><span class="counter-action-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5M4 10h10a5 5 0 0 1 5 5v3"/></svg></span><span class="counter-action-text">Undo</span></button><button id="btnRedo" type="button" aria-label="Redo" title="Redo"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0-5 5v3"/></svg></button>
+            <button id="btnReset" type="button" aria-label="Reset" title="Reset"><span class="counter-action-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 4v7h7"/></svg></span><span class="counter-action-text">Reset</span></button>
             <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M3 16.5h14M5.5 13.5V9M10 13.5V5.5M14.5 13.5V3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
           </div>
           <div class="sub num" id="nrbcLabel">NRBC: 0 / 100 WBC</div>
@@ -467,7 +468,7 @@ header.settings-open{z-index:22}
       <div id="morphList"></div>
     </section>
 
-    <section id="calculators" class="panel"><div class="card"><strong>Hematology Calculators</strong><p class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card"><strong>ESR</strong><p>No universal validated hematocrit correction is recommended here. Report measured ESR using the validated method and interpret in clinical context.</p></div></section>
+    <section id="calculators" class="panel"><div class="card"><strong id="calculatorTitle">Hematology Calculators</strong><p id="calculatorGuide" class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card esr-heading"><strong id="esrTitle">ESR methods</strong><p id="esrGuide" class="sub">Historical estimates; report the measured ESR using your validated method.</p></div><div id="esrCalculatorList"></div></section>
     <section id="smartReview" class="panel no-print"></section>
     <section id="report" class="panel">
       <div class="card no-print report-workspace"><div class="report-heading"><strong>Report workspace</strong><small>Peripheral blood smear · Review before release</small></div>
@@ -487,29 +488,27 @@ header.settings-open{z-index:22}
     </section>
 
     <section id="history" class="panel">
-      <div class="card">
-        <div style="font-weight:700;margin-bottom:8px;" id="profileCardTitle">User Profile & Cloud Sync (Supabase / Offline-First)</div>
-        <div class="row-inputs">
-          <input id="profName" placeholder="Operator Name / نام کاربر" />
-          <input id="profCode" placeholder="Lab ID / کد پرسنلی" />
-          <label><input id="syncConsent" type="checkbox"> Enable cloud sync for non-identifying count snapshots only / همگام‌سازی فقط شمارش‌های بدون شناسه</label>
-        </div>
-        <div class="sub" style="margin-bottom:10px;" id="privacyNote">
-          Cloud sync is off by default. Names, sample IDs, profile data, morphology and raw WBC stay on this device.
-        </div>
-        <div class="controls">
-          <button class="primary" id="btnAddProfile">New Profile</button>
-          <button id="btnSyncNow">Sync Pending</button>
-          <button id="btnBackupAll">Backup All JSON</button>
-          <button id="btnRestoreTrigger">Restore JSON</button>
-          <input id="restoreFile" type="file" accept="application/json" style="display:none" />
-        </div>
-        <div id="syncStatus" class="sub" style="margin-top:8px;">Pending sync: 0</div>
-      </div>
-      <div class="card">
-        <div style="font-weight:700;margin-bottom:8px;" id="historyCardTitle">Saved Smear Reports</div>
+      <div class="card history-records">
+        <div class="history-heading"><h2 id="historyCardTitle">Saved reports</h2><span id="historyCount" class="history-count" aria-live="polite">0</span></div>
+        <label class="history-search"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="historySearch" type="search" placeholder="Search sample ID or patient" aria-label="Search saved reports" autocomplete="off"></label>
         <div id="historyList"></div>
       </div>
+      <details class="card history-settings">
+        <summary><span id="profileCardTitle">Profile and cloud sync</span></summary>
+        <div class="history-fields">
+          <label><span id="profNameLabel">Operator name</span><input id="profName" autocomplete="off"></label>
+          <label><span id="profCodeLabel">Lab ID</span><input id="profCode" autocomplete="off"></label>
+        </div>
+        <label class="history-consent"><input id="syncConsent" type="checkbox"><span id="syncConsentLabel">Sync non-identifying counts only</span></label>
+        <p class="sub" id="privacyNote">Names, sample IDs, morphology and raw WBC stay on this device.</p>
+        <div class="history-actions"><button id="btnAddProfile">New profile</button><button id="btnSyncNow">Sync pending</button></div>
+        <div id="syncStatus" class="history-status sub" role="status"></div>
+      </details>
+      <details class="card history-settings">
+        <summary id="backupTitle">Backup and restore</summary>
+        <div class="history-actions"><button id="btnBackupAll">Backup JSON</button><button id="btnRestoreTrigger">Restore JSON</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
+        <p class="sub" id="backupNote">Backups may contain patient identifiers. Store securely.</p>
+      </details>
     </section>
   </main>
 

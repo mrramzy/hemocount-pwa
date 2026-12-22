@@ -35,3 +35,38 @@ const HemoMobileShell=(()=>{
  }
  return {syncTheme};
 })();
+
+// Swipe between pages using non-interactive surfaces only; never interpret
+// a swipe on a counting cell, form or scrollable widget as navigation.
+(()=>{
+ const excluded='button,a,input,select,textarea,label,summary,dialog,[contenteditable],[role="button"],[role="slider"],[role="listbox"],.cell-card,.grouped-card,.manual-tally-grid,.manual-count-entry,.counter-expand,.counter-alert-list,svg,canvas';
+ const tabs=()=>Array.from(document.querySelectorAll('.tabs button[data-tab]'));
+ let from=null;
+ const clear=()=>{from=null;};
+ document.addEventListener('touchstart',e=>{
+   clear();if(e.touches.length!==1||document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return;
+   const el=e.target instanceof Element?e.target:null;
+   if(!el||!el.closest('main .panel.active')||el.closest(excluded))return;
+   for(let n=el;n&&n!==document.body;n=n.parentElement){
+     const style=getComputedStyle(n);
+     if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return;
+   }
+   const t=e.touches[0];from={id:t.identifier,x:t.clientX,y:t.clientY,time:performance.now()};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+   if(!from)return;
+   if(e.touches.length!==1){clear();return;}
+   const t=e.touches[0],dx=Math.abs(t.clientX-from.x),dy=Math.abs(t.clientY-from.y);
+   if(t.identifier!==from.id||(dy>20&&dy>dx)){clear();}
+ },{passive:true});
+ document.addEventListener('touchcancel',clear,{passive:true});
+ document.addEventListener('touchend',e=>{
+   const s=from;clear();const t=e.changedTouches[0];
+   if(!s||!t||e.touches.length||e.changedTouches.length!==1||t.identifier!==s.id||performance.now()-s.time>800||String(window.getSelection()).trim())return;
+   const dx=t.clientX-s.x,dy=t.clientY-s.y;
+   if(Math.abs(dx)<75||Math.abs(dx)<1.6*Math.abs(dy))return;
+   const buttons=tabs(),i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+(dx<0?1:-1)];
+   if(i<0||!next||!e.cancelable)return;
+   e.preventDefault();next.click();window.scrollTo({top:0,behavior:'auto'});
+ },{passive:false});
+})();

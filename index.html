@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261222b" />
+  <meta name="hemo-build" content="3.0.0-beta.2-20261222c" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-KYMBSQPAz48nz/vJAEXiGOq4BmOD4WKZG9FSCIQNJhk='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-dl0/8aUx6kiaB5CqlSvcVdnsOCac0MMSszdhqh3tIk4='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -164,6 +164,71 @@ button,summary,.cell-card,.grouped-card{touch-action:manipulation}
 .update-toast-content{flex:1;min-width:0}.update-toast-content strong{font-size:14px}
 .update-toast-content p{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.5}
 .update-toast-actions{display:flex;gap:6px}.update-toast-actions button{min-height:36px;padding:6px 12px;font-size:12px}
+
+/* Focused toolbar and localized history — preserve the ODS floating tab motion. */
+.ui-icon{width:20px;height:20px;display:block;flex:none;pointer-events:none}
+#accountButton,#mobileSettings,#mobileTheme,#btnTheme{align-items:center;justify-content:center;min-width:38px;padding:7px}
+#accountButton{display:inline-flex}
+#mobileSettings .ui-icon{width:19px;height:19px}
+body main>.tabs{margin-bottom:12px}
+#counter .counter-toolbar{margin-bottom:12px;column-gap:7px;row-gap:0}
+#counter .counter-toolbar:has(#counterPrefs.open){row-gap:7px}
+#counter .counter-prefs-toggle{display:grid;place-items:center;padding:0;min-height:42px;border-color:transparent;background:var(--surface-2);color:var(--muted)}
+#counter .counter-prefs-toggle:is([aria-expanded=true],[aria-pressed=true]){color:var(--accent);border-color:var(--accent);background:var(--surface)}
+#counterModeToggle .ui-icon{width:16px;height:16px;color:var(--muted)}
+#counterModeToggle{min-width:0;gap:6px}
+#counterModeLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#counterDifferential .counter-status-controls button{border-color:transparent;background:transparent;color:var(--muted)}
+#counterDifferential .counter-status-controls button:is(:hover,:focus-visible){background:var(--surface-2);border-color:var(--border);color:var(--text)}
+#counterDifferential .counter-status-controls #btnReset{margin-inline-start:3px}
+#counterDifferential .counter-action-icon{display:inline-flex}
+#counterDifferential .counter-status-controls .counter-action-text{display:none}
+#counterDifferential .counter-summary{margin-bottom:10px}
+#history{font-size:13px;line-height:1.55}
+#history .card{padding:12px}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.history-heading h2{font-size:16px;font-weight:650;margin:0}
+.history-count{font-size:12px;font-variant-numeric:tabular-nums;background:var(--surface-2);color:var(--muted);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.history-search{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding-inline:10px;color:var(--muted);margin-bottom:6px}
+.history-search input{width:100%;min-width:0;border:0;background:transparent;padding:9px 0;font:inherit;min-height:40px;color:var(--text);outline:none}
+.history-search:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.history-search .ui-icon{width:17px;height:17px}
+#history .hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;margin:0}
+.history-item-info{min-width:0;flex:1}
+.history-item-title{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.history-item-meta{display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.history-badge{padding:1px 6px;border-radius:6px;border:1px solid var(--border);white-space:nowrap}
+.history-badge[data-state=pending]{color:var(--warn)}
+.history-badge[data-state=cloud]{color:var(--accent)}
+.history-item-actions{display:flex;gap:4px;flex:none;align-items:center}
+#history button{font-size:12px;font-weight:550;min-height:38px}
+.history-item-actions button[data-act=del]{display:grid;place-items:center;width:38px;padding:0;background:transparent;border-color:transparent;color:var(--muted)}
+.history-item-actions button[data-act=del]:hover{color:var(--danger)}
+.history-empty{padding:24px 4px;text-align:center;color:var(--muted)}
+.history-settings summary{font-size:14px;font-weight:650;cursor:pointer}
+.history-settings[open] summary{margin-bottom:10px}
+.history-fields,.history-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.history-fields label{display:grid;gap:4px;color:var(--muted);font-size:12px;min-width:0}
+.history-fields input{width:100%;min-width:0;min-height:40px;font-size:14px}
+.history-consent{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px}
+.history-consent input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent)}
+#history .sub{font-size:12px;line-height:1.6}
+.history-status{padding-top:8px;margin-top:8px;border-top:1px solid var(--border)}
+.esr-heading{margin-top:18px}
+#esrCalculatorList output{display:block;font-weight:650;font-variant-numeric:tabular-nums;margin:8px 0;color:var(--accent)}
+#esrCalculatorList .sub{line-height:1.6}
+@media(max-width:600px){
+  #mobileSettings,#mobileTheme{display:inline-flex}
+  body>header :is(#accountButton,#mobileSettings,#mobileTheme){min-width:40px;min-height:40px}
+  body main>.tabs{margin-bottom:12px}
+  #counter .counter-toolbar{margin-bottom:10px;column-gap:6px}
+  #counter .counter-prefs-toggle{min-height:42px}
+  #counterDifferential .counter-status-controls button{min-width:35px;height:36px;padding:0 6px}
+  #counterDifferential .counter-status-controls .ui-icon{width:18px;height:18px}
+  #history .history-search input,#history .history-fields input{font-size:16px}
+}
+@media(max-width:340px){#counter .counter-toolbar{column-gap:4px}#counter .counter-prefs-toggle{min-height:40px}}
+@media(max-width:600px){header.settings-open #settingsMenu #logoutQuick:not([hidden]){min-height:38px;font-size:13px;color:var(--danger)}}
 
 /* sre.css */
 /* Smart Review — isolated, theme-aware workspace. */
@@ -642,15 +707,16 @@ header.settings-open{z-index:22}
       <span>HemoCount</span>
     </div>
     <div class="controls">
-      <button id="accountButton">Profile</button><button id="logoutQuick" hidden>Sign out</button>
+      <button id="accountButton" type="button" title="Profile" aria-label="Profile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
       <button id="mobileTheme" type="button" aria-label="Toggle theme">☾</button>
-      <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings">⚙</button>
+      <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></svg></button>
       <div id="settingsMenu"><div class="name-edit"><input id="quickName" aria-label="Operator name" maxlength="100"><button id="quickRename" type="button" aria-label="Edit name">✎</button></div>
       <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
       <button id="btnSound">Sound: ON</button>
       <button id="btnLang">FA / EN</button>
       <button id="btnInstall" type="button" hidden>Install app</button>
       <button id="btnCheckUpdate" type="button">Check for updates</button>
+      <button id="logoutQuick" hidden>Sign out</button>
       <small id="pwaStatus" role="status" class="pwa-status"></small>
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
     </div>
@@ -668,8 +734,8 @@ header.settings-open{z-index:22}
 
     <section id="counter" class="panel active">
 <div class="counter-toolbar">
-<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Differential</span><span class="chevron">⌄</span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
-<button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas">▤</button><button id="counterFocusToggle" type="button" class="counter-prefs-toggle" aria-pressed="false" title="Counting focus" aria-label="Counting focus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs">⚙</button>
+<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Differential</span><span class="chevron"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
+<button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-1.5-9 .5Zm0 0v14"/></svg></button><button id="counterFocusToggle" type="button" class="counter-prefs-toggle" aria-pressed="false" title="Counting focus" aria-label="Counting focus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
 <div id="counterPrefs" class="counter-expand"><div><div class="card counter-settings-grid"><label id="targetSetting"><span id="targetSettingLabel">Differential target</span><input type="number" id="countTarget" min="1" max="99999" step="1" value="100"></label><label><span id="voiceSettingLabel">Spoken count</span><select id="countVoice"><option value="0">Off</option><option value="10">Every 10</option><option value="25">Every 25</option><option value="50">Every 50</option></select></label><label><span id="vibSettingLabel">Vibration</span><select id="countVibration"><option value="normal">Normal</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label id="columnsSetting"><span id="columnsSettingLabel">Cell columns</span><select id="countColumns"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option></select></label><label id="densitySetting" class="counter-density-setting"><span><span id="densitySettingLabel">Cell size</span> <output id="densityValue" for="countDensity">90%</output></span><input type="range" id="countDensity" min="75" max="140" step="5" value="90" aria-label="Cell size"></label><button id="btnLayout" type="button">Layout: Grid</button><button id="countLayoutEdit" type="button">Arrange cells</button><button id="countLayoutReset" type="button">Reset layout</button><button id="newSample" type="button" style="grid-column:1/-1">New sample</button></div></div></div>
 </div>
 <div class="card" id="counterLayoutEdit" hidden><span id="layoutEditInfo" class="sub">Move cells using the arrows; counting is paused.</span> <button id="layoutEditDone" type="button">Done</button></div>
@@ -680,8 +746,8 @@ header.settings-open{z-index:22}
         <div class="counter-status-head">
           <div class="num" id="totalLabel">0 / 100</div>
           <div class="controls counter-status-controls">
-            <button id="btnUndo" type="button" aria-label="Undo" title="Undo"><span class="counter-action-icon" aria-hidden="true">↶</span><span class="counter-action-text">Undo</span></button><button id="btnRedo" type="button" aria-label="Redo" title="Redo">↷</button>
-            <button id="btnReset" type="button" aria-label="Reset" title="Reset"><span class="counter-action-icon" aria-hidden="true">⟳</span><span class="counter-action-text">Reset</span></button>
+            <button id="btnUndo" type="button" aria-label="Undo" title="Undo"><span class="counter-action-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5M4 10h10a5 5 0 0 1 5 5v3"/></svg></span><span class="counter-action-text">Undo</span></button><button id="btnRedo" type="button" aria-label="Redo" title="Redo"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0-5 5v3"/></svg></button>
+            <button id="btnReset" type="button" aria-label="Reset" title="Reset"><span class="counter-action-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 4v7h7"/></svg></span><span class="counter-action-text">Reset</span></button>
             <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M3 16.5h14M5.5 13.5V9M10 13.5V5.5M14.5 13.5V3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
           </div>
           <div class="sub num" id="nrbcLabel">NRBC: 0 / 100 WBC</div>
@@ -711,7 +777,7 @@ header.settings-open{z-index:22}
       <div id="morphList"></div>
     </section>
 
-    <section id="calculators" class="panel"><div class="card"><strong>Hematology Calculators</strong><p class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card"><strong>ESR</strong><p>No universal validated hematocrit correction is recommended here. Report measured ESR using the validated method and interpret in clinical context.</p></div></section>
+    <section id="calculators" class="panel"><div class="card"><strong id="calculatorTitle">Hematology Calculators</strong><p id="calculatorGuide" class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><div class="card esr-heading"><strong id="esrTitle">ESR methods</strong><p id="esrGuide" class="sub">Historical estimates; report the measured ESR using your validated method.</p></div><div id="esrCalculatorList"></div></section>
     <section id="smartReview" class="panel no-print"></section>
     <section id="report" class="panel">
       <div class="card no-print report-workspace"><div class="report-heading"><strong>Report workspace</strong><small>Peripheral blood smear · Review before release</small></div>
@@ -731,29 +797,27 @@ header.settings-open{z-index:22}
     </section>
 
     <section id="history" class="panel">
-      <div class="card">
-        <div style="font-weight:700;margin-bottom:8px;" id="profileCardTitle">User Profile & Cloud Sync (Supabase / Offline-First)</div>
-        <div class="row-inputs">
-          <input id="profName" placeholder="Operator Name / نام کاربر" />
-          <input id="profCode" placeholder="Lab ID / کد پرسنلی" />
-          <label><input id="syncConsent" type="checkbox"> Enable cloud sync for non-identifying count snapshots only / همگام‌سازی فقط شمارش‌های بدون شناسه</label>
-        </div>
-        <div class="sub" style="margin-bottom:10px;" id="privacyNote">
-          Cloud sync is off by default. Names, sample IDs, profile data, morphology and raw WBC stay on this device.
-        </div>
-        <div class="controls">
-          <button class="primary" id="btnAddProfile">New Profile</button>
-          <button id="btnSyncNow">Sync Pending</button>
-          <button id="btnBackupAll">Backup All JSON</button>
-          <button id="btnRestoreTrigger">Restore JSON</button>
-          <input id="restoreFile" type="file" accept="application/json" style="display:none" />
-        </div>
-        <div id="syncStatus" class="sub" style="margin-top:8px;">Pending sync: 0</div>
-      </div>
-      <div class="card">
-        <div style="font-weight:700;margin-bottom:8px;" id="historyCardTitle">Saved Smear Reports</div>
+      <div class="card history-records">
+        <div class="history-heading"><h2 id="historyCardTitle">Saved reports</h2><span id="historyCount" class="history-count" aria-live="polite">0</span></div>
+        <label class="history-search"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="historySearch" type="search" placeholder="Search sample ID or patient" aria-label="Search saved reports" autocomplete="off"></label>
         <div id="historyList"></div>
       </div>
+      <details class="card history-settings">
+        <summary><span id="profileCardTitle">Profile and cloud sync</span></summary>
+        <div class="history-fields">
+          <label><span id="profNameLabel">Operator name</span><input id="profName" autocomplete="off"></label>
+          <label><span id="profCodeLabel">Lab ID</span><input id="profCode" autocomplete="off"></label>
+        </div>
+        <label class="history-consent"><input id="syncConsent" type="checkbox"><span id="syncConsentLabel">Sync non-identifying counts only</span></label>
+        <p class="sub" id="privacyNote">Names, sample IDs, morphology and raw WBC stay on this device.</p>
+        <div class="history-actions"><button id="btnAddProfile">New profile</button><button id="btnSyncNow">Sync pending</button></div>
+        <div id="syncStatus" class="history-status sub" role="status"></div>
+      </details>
+      <details class="card history-settings">
+        <summary id="backupTitle">Backup and restore</summary>
+        <div class="history-actions"><button id="btnBackupAll">Backup JSON</button><button id="btnRestoreTrigger">Restore JSON</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
+        <p class="sub" id="backupNote">Backups may contain patient identifiers. Store securely.</p>
+      </details>
     </section>
   </main>
 
@@ -924,6 +988,41 @@ const HemoMobileShell=(()=>{
    },{passive:false,capture:true});
  }
  return {syncTheme};
+})();
+
+// Swipe between pages using non-interactive surfaces only; never interpret
+// a swipe on a counting cell, form or scrollable widget as navigation.
+(()=>{
+ const excluded='button,a,input,select,textarea,label,summary,dialog,[contenteditable],[role="button"],[role="slider"],[role="listbox"],.cell-card,.grouped-card,.manual-tally-grid,.manual-count-entry,.counter-expand,.counter-alert-list,svg,canvas';
+ const tabs=()=>Array.from(document.querySelectorAll('.tabs button[data-tab]'));
+ let from=null;
+ const clear=()=>{from=null;};
+ document.addEventListener('touchstart',e=>{
+   clear();if(e.touches.length!==1||document.body.classList.contains('counter-focus')||document.querySelector('dialog[open]')||document.querySelector('header.settings-open'))return;
+   const el=e.target instanceof Element?e.target:null;
+   if(!el||!el.closest('main .panel.active')||el.closest(excluded))return;
+   for(let n=el;n&&n!==document.body;n=n.parentElement){
+     const style=getComputedStyle(n);
+     if(/auto|scroll/.test(style.overflowX)&&n.scrollWidth>n.clientWidth+2)return;
+   }
+   const t=e.touches[0];from={id:t.identifier,x:t.clientX,y:t.clientY,time:performance.now()};
+ },{passive:true});
+ document.addEventListener('touchmove',e=>{
+   if(!from)return;
+   if(e.touches.length!==1){clear();return;}
+   const t=e.touches[0],dx=Math.abs(t.clientX-from.x),dy=Math.abs(t.clientY-from.y);
+   if(t.identifier!==from.id||(dy>20&&dy>dx)){clear();}
+ },{passive:true});
+ document.addEventListener('touchcancel',clear,{passive:true});
+ document.addEventListener('touchend',e=>{
+   const s=from;clear();const t=e.changedTouches[0];
+   if(!s||!t||e.touches.length||e.changedTouches.length!==1||t.identifier!==s.id||performance.now()-s.time>800||String(window.getSelection()).trim())return;
+   const dx=t.clientX-s.x,dy=t.clientY-s.y;
+   if(Math.abs(dx)<75||Math.abs(dx)<1.6*Math.abs(dy))return;
+   const buttons=tabs(),i=buttons.findIndex(b=>b.classList.contains('active')),next=buttons[i+(dx<0?1:-1)];
+   if(i<0||!next||!e.cancelable)return;
+   e.preventDefault();next.click();window.scrollTo({top:0,behavior:'auto'});
+ },{passive:false});
 })();
 
 ;
@@ -1399,7 +1498,7 @@ function switchAccount(user){
   const nextKey=user?"hemocount_v22_user_"+user.id:"hemocount_v22_guest",previousStored=lastStored;
   let next;try{next=readDb(nextKey);}catch{lastStored=previousStored;return false;}
   account=user;storageKey=nextKey;db=next;replaceSession(db.drafts[db.activeProfileId]);syncMessage="";
-  document.getElementById("accountButton").textContent=user?"Profile":"Profile";
+
   renderAll();return true;
 }
 const escapeHtml = value => String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1468,12 +1567,22 @@ function decrementCell(id) {
 }
 
 function applyUiLanguage() {
-  const tx = t();
+  const tx = t(),fa=db.lang!=="en";
+  const label=(id,value)=>{const el=document.getElementById(id);el.title=value;el.setAttribute("aria-label",value);};
+  label("accountButton",fa?"پروفایل":"Profile");
+  label("mobileSettings",fa?"تنظیمات":"Settings");
+  label("mobileTheme",fa?"تغییر تم":"Toggle theme");
+  label("btnTheme",fa?"تغییر تم":"Toggle theme");
+  label("counterPrefsToggle",fa?"تنظیمات شمارنده":"Counter settings");
+  label("visualDiff",fa?"نمودار افتراق":"Differential chart");
+  label("quickName",fa?"نام کاربر":"Operator name");
+  label("quickRename",fa?"ویرایش نام":"Edit name");
   document.getElementById("tabCounter").textContent = tx.counter;
   document.getElementById("tabMorph").textContent = tx.morphology;
   document.getElementById("tabReport").textContent = tx.report;
   document.getElementById("tabHistory").textContent = tx.history;
   document.getElementById("tabCalculators").textContent=db.lang==="en"?"Calculators":"محاسبات";
+  for(const b of document.querySelectorAll(".tabs button")){b.setAttribute("aria-pressed",String(b.classList.contains("active")));if(b.id!=="tabSmartReview")label(b.id,b.textContent);}
   for(const [id,label] of [["btnUndo",tx.undo],["btnReset",tx.reset],["btnDecLast",tx.decLast]]){
     const el=document.getElementById(id);el.querySelector(".counter-action-text").textContent=label;el.title=label;el.setAttribute("aria-label",label);
   }
@@ -1493,7 +1602,11 @@ function applyUiLanguage() {
   document.getElementById("btnCopy").textContent = tx.copy;
   document.getElementById("btnPrint").textContent = tx.print;
   document.getElementById("btnJson").textContent = tx.exportJson;
-  document.getElementById("profileCardTitle").textContent = tx.profileTitle;
+  const historyLabels={profileCardTitle:fa?"پروفایل و همگام‌سازی":"Profile and sync",profNameLabel:fa?"نام کاربر":"Operator name",profCodeLabel:fa?"کد پرسنلی":"Lab ID",syncConsentLabel:fa?"همگام‌سازی فقط شمارش‌های بدون شناسه":"Sync non-identifying counts only",backupTitle:fa?"پشتیبان‌گیری و بازیابی":"Backup and restore",backupNote:fa?"نسخه پشتیبان ممکن است اطلاعات هویتی بیمار داشته باشد؛ آن را امن نگه دارید.":"Backups may contain patient identifiers. Store securely."};
+  Object.entries(historyLabels).forEach(([id,value])=>document.getElementById(id).textContent=value);
+  const search=document.getElementById("historySearch");
+  search.placeholder=fa?"جستجوی کد نمونه یا نام بیمار":"Search sample ID or patient";
+  search.setAttribute("aria-label",fa?"جستجوی گزارش‌های ذخیره‌شده":"Search saved reports");
   document.getElementById("privacyNote").textContent = tx.privacy;
   document.getElementById("btnAddProfile").textContent = tx.newProfile;
   document.getElementById("btnSyncNow").textContent = tx.syncNow;
@@ -1765,43 +1878,49 @@ function renderReport(persist=true) {
 }
 
 function renderProfileAndHistory() {
-  const tx = t();
+  const tx = t(),fa=db.lang!=="en";
   const sel = document.getElementById("profileSelect");
   sel.innerHTML = db.profiles.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === db.activeProfileId ? "selected" : ""}>${escapeHtml(db.lang!=="en"&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name)}</option>`).join("");
   const p = activeProfile();
   document.getElementById("quickName").value=p.name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":p.name;
-  document.getElementById("profName").value = p.name;
+  if(document.activeElement!==document.getElementById("profName"))document.getElementById("profName").value = fa&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name;
   document.getElementById("profCode").value = p.code;
   const consent=document.getElementById("syncConsent");
   consent.checked=!!account && db.cloudConsent;
   consent.disabled=!account || !HemoCloud.configured;
   document.getElementById("btnSyncNow").disabled=!account || !db.cloudConsent || syncBusy;
   const pending=db.profiles.flatMap(x=>x.records).filter(r=>r.dirty && r.cloudId).length+db.tombstones.filter(x=>x.dirty).length;
-  document.getElementById("syncStatus").textContent=(syncMessage || (!account?"Local-only guest":!db.cloudConsent?"Cloud sync disabled":"Cloud ready"))+` • Pending: ${pending} • Saved: ${p.records.length}`;
+  const messages={syncing:["Syncing…","در حال همگام‌سازی…"],synced:["Count snapshots synced","شمارش‌ها همگام شدند"],storage:["Storage failed — retry","خطا در ذخیره؛ دوباره تلاش کنید"],failed:["Sync failed — local data retained; retry online","خطای همگام‌سازی؛ داده‌های محلی محفوظ‌اند. آنلاین دوباره تلاش کنید"],guest:["Local-only guest","مهمان؛ فقط ذخیره محلی"],disabled:["Cloud sync off","همگام‌سازی خاموش"],ready:["Cloud ready","آماده همگام‌سازی"]};
+  document.getElementById("syncStatus").textContent=messages[syncMessage||(!account?"guest":!db.cloudConsent?"disabled":"ready")][+fa]+(fa?` • در انتظار: ${pending}`:` • Pending: ${pending}`);
 
   const list = document.getElementById("historyList");
   if(!document.getElementById("history").classList.contains("active"))return;
-  list.innerHTML = p.records.length ? "" : `<div class="sub">${tx.noRecords}</div>`;
-  p.records.forEach(r => {
+  const q=document.getElementById("historySearch").value.trim().toLocaleLowerCase();
+  const records=p.records.filter(r=>!q||[r.header.sampleId,r.header.patientName].some(v=>String(v||"").toLocaleLowerCase().includes(q)));
+  document.getElementById("historyCount").textContent=records.length===p.records.length?String(records.length):records.length+" / "+p.records.length;
+  list.innerHTML=records.length?"":`<div class="history-empty">${q?(fa?"نتیجه‌ای یافت نشد.":"No matching reports."):tx.noRecords}</div>`;
+  records.forEach(r => {
     const div = document.createElement("div");
     div.className = "hist-item";
+    const state=r.cloudId?(r.dirty?"pending":"cloud"):"local";
+    const stateText={pending:fa?"در انتظار":"Pending",cloud:fa?"شمارش ابری":"Cloud snapshot",local:fa?"محلی":"Local"}[state];
     div.innerHTML = `
-      <div>
-        <div style="font-weight:600">${escapeHtml(r.header.sampleId || "Untitled")} ${r.cloudId ? (r.dirty ? "• [Pending]" : "• [Cloud snapshot]") : "• [Local]"}</div>
-        <div class="sub num">${new Date(r.updatedAt).toLocaleString()}</div>
+      <div class="history-item-info">
+        <div class="history-item-title">${escapeHtml(r.header.sampleId || (fa?"بدون عنوان":"Untitled"))}</div>
+        <div class="history-item-meta"><time>${escapeHtml(new Date(r.updatedAt).toLocaleString(fa?"fa-IR":"en-US"))}</time><span class="history-badge" data-state="${state}">${stateText}</span></div>
       </div>
-      <div class="controls">
+      <div class="history-item-actions">
         <button data-act="load">${tx.load}</button>
-        <button data-act="del">${tx.del}</button>
+        <button data-act="del" title="${tx.del}" aria-label="${tx.del}"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg></button>
       </div>`;
     div.querySelector('[data-act="load"]').onclick = () => {
-      if(!persistDraft() || !confirm("Load report and replace current draft?"))return;
+      if(!persistDraft() || !confirm(fa?"گزارش بارگذاری و پیش‌نویس جاری جایگزین شود؟":"Load report and replace current draft?"))return;
       replaceSession(r);
       ["sampleId", "patientName", "rawWbc"].forEach(k => document.getElementById(k).value = session.header[k] || "");
       renderAll();
     };
     div.querySelector('[data-act="del"]').onclick = () => {
-      if(!confirm("Delete this saved snapshot?"))return;
+      if(!confirm(fa?"این گزارش ذخیره‌شده حذف شود؟":"Delete this saved snapshot?"))return;
       if(r.cloudId && !db.tombstones.some(x=>x.id===r.cloudId))db.tombstones.push({id:r.cloudId,dirty:true});
       p.records = p.records.filter(x => x.id !== r.id);
       if(session.id===r.id)delete session.id;
@@ -1814,7 +1933,7 @@ function renderProfileAndHistory() {
 async function syncPending() {
   if(syncBusy || !account || !db.cloudConsent || !navigator.onLine || !persistDraft())return;
   const owner=account.id, current=db;
-  syncBusy=true;syncMessage="Syncing…";renderProfileAndHistory();
+  syncBusy=true;syncMessage="syncing";renderProfileAndHistory();
   try {
     const pending=current.profiles.flatMap(p=>p.records).filter(r=>r.dirty && r.cloudId);
     const deletes=current.tombstones.filter(t=>t.dirty);
@@ -1833,14 +1952,14 @@ async function syncPending() {
       if(!p){p=defaultProfile("cloud-snapshots","Cloud snapshots");current.profiles.push(p);}
       p.records.unshift({...cleanSession({target:r.target_count,counts:r.counts}),id:uuid(),cloudId:r.record_id,dirty:false,updatedAt:Date.now()});known.add(r.record_id);
     }
-    syncMessage=saveDb()?"Synced count snapshots":"Storage failed — retry";
-  } catch { if(db===current)syncMessage="Sync failed — local data retained; retry online"; }
+    syncMessage=saveDb()?"synced":"storage";
+  } catch { if(db===current)syncMessage="failed"; }
   finally {syncBusy=false;renderProfileAndHistory();}
 }
 
 function renderAll() {
   applyUiLanguage();
-  document.getElementById("accountButton").textContent=db.lang==="en"?"Profile":"پروفایل";
+
   document.getElementById("logoutQuick").hidden=!account;
   document.getElementById("logoutQuick").textContent=db.lang==="en"?"Sign out":"خروج";
   document.dispatchEvent(new Event("hemo-language"));
@@ -1862,6 +1981,7 @@ document.querySelectorAll(".tabs button").forEach(b => {
   };
 });
 
+document.getElementById("historySearch").oninput=renderProfileAndHistory;
 document.getElementById("profileSelect").onchange = e => { switchProfile(e.target.value); };
 document.getElementById("btnLayout").onclick = () => { const p=activeProfile().counterPrefs;p.layout=p.layout==="grid"?"grouped":"grid"; saveDb(); renderAll(); };
 document.getElementById("btnSound").onclick = () => { db.sound = !db.sound; saveDb(); renderAll(); };
@@ -1906,7 +2026,7 @@ document.getElementById("profName").oninput = e => { activeProfile().name = e.ta
 document.getElementById("profCode").oninput = e => { activeProfile().code = e.target.value; saveDb(); };
 document.getElementById("syncConsent").onchange = e => {
   if(syncBusy){e.target.checked=db.cloudConsent;return;}
-  db.cloudConsent=!!account && e.target.checked && confirm("Send only cell-count snapshots to your account? Do not use cloud sync for identifiable patient data.");
+  db.cloudConsent=!!account && e.target.checked && confirm(db.lang==="en"?"Send only cell-count snapshots to your account? Do not use cloud sync for identifiable patient data.":"فقط شمارش سلول‌ها به حساب فرستاده شود؟ داده هویتی بیمار نباید همگام شود.");
   saveDb();renderProfileAndHistory();if(db.cloudConsent)syncPending();
 };
 
@@ -1934,11 +2054,11 @@ document.getElementById("restoreFile").onchange = async e => {
     if(f.size>10_000_000)throw Error("File too large");
     const parsed=JSON.parse(await f.text());
     if(!Array.isArray(parsed.profiles))throw Error("Invalid backup");
-    if(!confirm("Import as new local profiles? Existing data will be kept."))return;
+    if(!confirm(db.lang==="en"?"Import as new local profiles? Existing data will be kept.":"به‌عنوان پروفایل‌های محلی جدید وارد شود؟ اطلاعات فعلی حفظ می‌شوند."))return;
     const incoming=normalizeDb(parsed);
     for(const p of incoming.profiles){const draft=incoming.drafts[p.id];p.id=uuid();p.records.forEach(r=>r.id=uuid());db.profiles.push(p);if(draft){delete draft.id;db.drafts[p.id]=draft;}}
     saveDb();renderAll();
-  }catch{alert("Invalid backup file.");}finally{e.target.value="";}
+  }catch{alert(db.lang==="en"?"Invalid backup file.":"فایل پشتیبان نامعتبر است.");}finally{e.target.value="";}
 };
 
 document.getElementById("btnCopy").onclick = () => navigator.clipboard?.writeText(buildReportText(session));
@@ -2031,7 +2151,7 @@ dialog.addEventListener("cancel",e=>{e.preventDefault();if(!authBusy)dialog.clos
 document.getElementById("logoutQuick").onclick=async()=>{if(syncBusy||!account)return;if(!switchAccount(null))return;await HemoCloud.logout();renderAll();};
 document.getElementById("accountButton").onclick=async()=>{
   if(syncBusy)return;
-  if(account){document.getElementById("tabHistory").click();}
+  if(account){document.getElementById("tabHistory").click();document.querySelector("#history .history-settings").open=true;}
   else showAuth();
 };
 // Discard email-confirmation fragment without persisting tokens; user signs in explicitly.
@@ -2123,17 +2243,23 @@ const specs=[
 ["Shine & Lal","MCV (fL),MCH (pg)",a=>a[0]**2*a[1]/100,"","MCV² × MCH / 100","Screening index only."],
 ["Platelet dilution","Measured PLT (10³/µL),Dilution factor",a=>a[1]>=1?a[0]*a[1]:NaN,"10³/µL","Measured PLT × dilution factor","Only if instrument has not already corrected dilution."],
 ["Absolute IPF","PLT (10³/µL),IPF %",a=>a[1]<=100?a[0]*a[1]/100:NaN,"10³/µL","PLT × IPF / 100","Interpret with analyzer-specific reference intervals."],
-["M:E ratio","Myeloid cells,Erythroid cells",a=>positive(a[1])?a[0]/a[1]:NaN,":1","Myeloid / erythroid","Bone marrow differential; use local inclusion criteria."]
+["M:E ratio","Myeloid cells,Erythroid cells",a=>positive(a[1])?a[0]/a[1]:NaN,":1","Myeloid / erythroid","Bone marrow differential; use local inclusion criteria."],
+["ESR — Fabry (hematocrit estimate)","Measured ESR (mm/h),Hct %",a=>a[1]>=10&&a[1]<=50?a[0]*15/(55-a[1]):NaN,"mm/h","ESR × 15 / (55 − Hct %)","Historical experimental correction (Hct 10–50%). Not a universally validated clinical correction. Keep measured ESR."],
+["ESR — Miller (upper reference estimate, male)","Age (years)",a=>a[0]>=20&&a[0]<=65?a[0]/2:NaN,"mm/h","Age / 2","Historical upper-reference estimate for adults 20–65; not a correction of a measured ESR or a universal reference interval."],
+["ESR — Miller (upper reference estimate, nonpregnant female)","Age (years)",a=>a[0]>=20&&a[0]<=65?(a[0]+10)/2:NaN,"mm/h","(Age + 10) / 2","Historical upper-reference estimate for nonpregnant adults 20–65; not a correction of measured ESR."],
+["ESR — undiluted EDTA conversion (historical)","Undiluted ESR (mm/h),Hct %",a=>a[1]>0&&a[1]<=35&&a[0]*.86-12>=0?a[0]*.86-12:NaN,"mm/h","0.86 × ESR − 12","Historical ICSH 1993 protocol (Hct ≤35%); not applicable to every analyzer or dilution protocol. Negative estimates are invalid. Use the validated method for reporting."]
 ];
-function calculate(i,a){return a.every(nonnegative)&&a.length===specs[i][1].split(",").length?specs[i][2](a):NaN;}
+function calculate(i,a){return !!specs[i]&&Array.isArray(a)&&a.every(nonnegative)&&a.length===specs[i][1].split(",").length?specs[i][2](a):NaN;}
 if(typeof module!=="undefined")module.exports={specs,calculate};
 if(typeof document==="undefined")return;
-const host=document.getElementById("calculatorList");
-const faTitles=["تصحیح WBC","شمارش مطلق نوتروفیل","شمارش مطلق سلول","رتیکولوسیت تصحیح‌شده","شاخص تولید رتیکولوسیت","شمارش مطلق رتیکولوسیت","MCV","MCH","MCHC","شاخص منتزر","RDWI","Shine & Lal","تصحیح رقت پلاکت","IPF مطلق","نسبت میلوئید به اریتروئید"];
+const host=document.getElementById("calculatorList"),esrHost=document.getElementById("esrCalculatorList");
+function headings(){const fa=db.lang!=="en";document.getElementById("calculatorTitle").textContent=fa?"محاسبات هماتولوژی":"Hematology calculators";document.getElementById("calculatorGuide").textContent=fa?"ابزار محاسباتی؛ نتیجه را طبق روش معتبر آزمایشگاه بررسی کنید.":"Calculation support; verify with your laboratory SOP.";document.getElementById("esrTitle").textContent=fa?"روش‌های ESR":"ESR methods";document.getElementById("esrGuide").textContent=fa?"برآوردهای تاریخی و حد مرجع تخمینی؛ نتیجه اندازه‌گیری‌شده را طبق روش معتبر گزارش کنید.":"Historical estimates and estimated reference limits; report measured ESR with the validated method.";}
+document.addEventListener("hemo-language",headings);headings();
+const faTitles=["تصحیح WBC","شمارش مطلق نوتروفیل","شمارش مطلق سلول","رتیکولوسیت تصحیح‌شده","شاخص تولید رتیکولوسیت","شمارش مطلق رتیکولوسیت","MCV","MCH","MCHC","شاخص منتزر","RDWI","Shine & Lal","تصحیح رقت پلاکت","IPF مطلق","نسبت میلوئید به اریتروئید","ESR — فابری (تصحیح تخمینی هماتوکریت)","ESR — میلر (حد بالای تخمینی مردان)","ESR — میلر (حد بالای تخمینی زنان غیر باردار)","ESR — تبدیل نمونه EDTA رقیق‌نشده (تاریخی)"];
 const labels={"WBC":"WBC","NRBC per 100 WBC":"NRBC در ۱۰۰ گلبول سفید","Neutrophils %":"درصد نوتروفیل سگمانته","Bands %":"درصد باند","Cell %":"درصد سلول","Reticulocytes %":"درصد رتیکولوسیت","Patient Hct %":"هماتوکریت بیمار (%)","Reference Hct %":"هماتوکریت مرجع (%)","Maturation factor":"ضریب بلوغ","Dilution factor":"ضریب رقت","Myeloid cells":"سلول میلوئید","Erythroid cells":"سلول اریتروئید"};
-Object.assign(labels,{"WBC (10³/µL)":"گلبول سفید (10³/µL)","RBC (10⁶/µL)":"گلبول قرمز (10⁶/µL)","Hct %":"هماتوکریت (%)","Hb (g/dL)":"هموگلوبین (g/dL)","RDW-CV %":"RDW-CV (%)","Measured PLT (10³/µL)":"پلاکت اندازه‌گیری‌شده (10³/µL)","PLT (10³/µL)":"پلاکت (10³/µL)","IPF %":"درصد پلاکت نابالغ"});
-const faNotes=["فقط اگر شمارش دستگاه شامل NRBC باشد.","در صورت نیاز از WBC تصحیح‌شده استفاده کنید.","برای لنفوسیت و سایر جمعیت‌های افتراقی کاربرد دارد.","هماتوکریت مرجع باید متناسب با بیمار باشد.","از ضریب بلوغ معتبر آزمایشگاه استفاده کنید؛ بدون آستانه تشخیصی خودکار.","شمارش مطلق رتیکولوسیت.","فلگ‌های دستگاه را بررسی کنید.","فلگ‌های دستگاه را بررسی کنید.","فلگ‌های دستگاه را بررسی کنید.","صرفاً شاخص غربالگری، نه تشخیص.","صرفاً شاخص غربالگری.","صرفاً شاخص غربالگری.","فقط اگر دستگاه قبلاً رقت را تصحیح نکرده باشد.","با محدوده مرجع اختصاصی دستگاه تفسیر شود.","افتراق مغز استخوان؛ معیارهای شمارش آزمایشگاه رعایت شود."];
-specs.forEach((s,i)=>{const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[4]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output><p class="sub">'+s[5]+'</p>';d.oninput=()=>{const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=calculate(i,a);d.querySelector("output").textContent=Number.isFinite(r)?r.toFixed(2)+" "+s[3]:"—";};host.append(d);function lang(){const fa=db.lang!=="en";d.querySelector("summary").textContent=fa?faTitles[i]:s[0];d.querySelectorAll("p.sub")[1].textContent=fa?faNotes[i]:s[5];d.querySelectorAll("label").forEach((l,j)=>{const x=s[1].split(",")[j];l.firstChild.nodeValue=fa?(labels[x]||x):x;});}document.addEventListener("hemo-language",lang);lang();});
+Object.assign(labels,{"WBC (10³/µL)":"گلبول سفید (10³/µL)","RBC (10⁶/µL)":"گلبول قرمز (10⁶/µL)","Hct %":"هماتوکریت (%)","Hb (g/dL)":"هموگلوبین (g/dL)","RDW-CV %":"RDW-CV (%)","Measured PLT (10³/µL)":"پلاکت اندازه‌گیری‌شده (10³/µL)","PLT (10³/µL)":"پلاکت (10³/µL)","IPF %":"درصد پلاکت نابالغ","Measured ESR (mm/h)":"ESR اندازه‌گیری‌شده (mm/h)","Undiluted ESR (mm/h)":"ESR رقیق‌نشده (mm/h)","Age (years)":"سن (سال)"});
+const faNotes=["فقط اگر شمارش دستگاه شامل NRBC باشد.","در صورت نیاز از WBC تصحیح‌شده استفاده کنید.","برای لنفوسیت و سایر جمعیت‌های افتراقی کاربرد دارد.","هماتوکریت مرجع باید متناسب با بیمار باشد.","از ضریب بلوغ معتبر آزمایشگاه استفاده کنید؛ بدون آستانه تشخیصی خودکار.","شمارش مطلق رتیکولوسیت.","فلگ‌های دستگاه را بررسی کنید.","فلگ‌های دستگاه را بررسی کنید.","فلگ‌های دستگاه را بررسی کنید.","صرفاً شاخص غربالگری، نه تشخیص.","صرفاً شاخص غربالگری.","صرفاً شاخص غربالگری.","فقط اگر دستگاه قبلاً رقت را تصحیح نکرده باشد.","با محدوده مرجع اختصاصی دستگاه تفسیر شود.","افتراق مغز استخوان؛ معیارهای شمارش آزمایشگاه رعایت شود.","تصحیح تجربی تاریخی در هماتوکریت ۱۰ تا ۵۰٪؛ تصحیح بالینی عمومی و معتبر برای همه موارد نیست. ESR اندازه‌گیری‌شده حفظ شود.","حد بالای مرجع تخمینی تاریخی برای ۲۰ تا ۶۵ سال؛ تصحیح نتیجه اندازه‌گیری‌شده نیست و محدوده مرجع عمومی محسوب نمی‌شود.","حد بالای مرجع تخمینی تاریخی برای زنان غیر باردار ۲۰ تا ۶۵ سال؛ تصحیح نتیجه اندازه‌گیری‌شده نیست.","روش تاریخی ICSH 1993 با هماتوکریت حداکثر ۳۵٪؛ برای هر دستگاه یا روش رقت کاربرد ندارد. جواب منفی نامعتبر است؛ با روش معتبر آزمایشگاه گزارش کنید."];
+specs.forEach((s,i)=>{const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[4]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output><p class="sub">'+s[5]+'</p>';function showResult(){const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=calculate(i,a);d.querySelector("output").textContent=Number.isFinite(r)?r.toFixed(2)+" "+s[3]:i>=15&&a.every(Number.isFinite)?(db.lang==="en"?"Outside method range":"خارج از محدوده روش"):"—";}d.oninput=showResult;(i>=15?esrHost:host).append(d);function lang(){const fa=db.lang!=="en";d.querySelector("summary").textContent=fa?faTitles[i]:s[0];d.querySelectorAll("p.sub")[1].textContent=fa?faNotes[i]:s[5];d.querySelectorAll("label").forEach((l,j)=>{const x=s[1].split(",")[j];l.firstChild.nodeValue=fa?(labels[x]||x):x;});showResult();}document.addEventListener("hemo-language",lang);lang();});
 })(globalThis);
 
 ;
@@ -2147,21 +2273,31 @@ const methods=[
 ["Platelets — Fonio ratio","Platelets counted,RBC counted,RBC count (10⁶/µL)",a=>ratio(a[0],a[1],a[2]*1e6),"Count platelets and RBC in the same representative areas. Requires reliable RBC count."],
 ["Platelets — Hb estimate","Platelets counted,Fields counted,Hb (g/dL)",a=>ratio(a[0],a[1],a[2]*1000),"Published alternative estimate; not a reference method. Validate locally."],
 ["Neubauer — RBC / WBC / PLT","Cells counted,Dilution factor,Total counted area (mm²),Chamber depth (mm)",a=>chamber(...a),"Improved Neubauer nominal depth 0.1 mm. Example areas: RBC five central groups = 0.2 mm²; WBC four corner squares = 4 mm²; PLT central square = 1 mm². Sum area for all counted chambers. Use SOP-specific dilution, preparation and boundary rule."],
-["Microscope field diameter","Eyepiece field number (mm),Objective magnification,Intermediate magnification",a=>ratio(a[0],a[1]*a[2],1),"Diameter in mm; assumes stated optical factors. Not a platelet calibration factor."]
+["Microscope field diameter","Eyepiece field number (mm),Objective magnification,Intermediate magnification",a=>ratio(a[0],a[1]*a[2],1),"Diameter in mm = eyepiece field number ÷ (objective × intermediate magnification). Independent optical check; does not change platelet estimates. Changing optics requires local factor revalidation."]
 ];
 if(typeof module!=="undefined")module.exports={ratio,chamber,methods};
 if(typeof document==="undefined")return;
 const host=document.getElementById("calculatorList");
-methods.forEach((s,i)=>{if(i===3)return;const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[3]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output>';d.oninput=()=>{const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=s[2](a);d.querySelector("output").textContent=Number.isFinite(r)?r.toLocaleString("en-US",{maximumFractionDigits:3})+(i===4?" mm":" /µL"):"—";};host.append(d);if(i<3)d.dataset.counterMode="plt";});
+const manualFa=[
+["پلاکت — میدان روغنی",["مجموع پلاکت","تعداد میدان","ضریب معتبر (/µL)"],"میدان‌های نماینده تک‌لایه با عدسی روغنی ۱۰۰× را بشمارید و انتهای اسمیر را از نظر تجمع بررسی کنید. ضریب به اعتبارسنجی محلی نیاز دارد؛ شماره میدان به‌تنهایی کافی نیست."],
+["پلاکت — نسبت فونیـو",["پلاکت شمارش‌شده","گلبول قرمز شمارش‌شده","تعداد گلبول قرمز (10⁶/µL)"],"پلاکت و گلبول قرمز را در نواحی یکسان بشمارید؛ به شمارش معتبر RBC نیاز است."],
+["پلاکت — تخمین با هموگلوبین",["پلاکت شمارش‌شده","تعداد میدان","هموگلوبین (g/dL)"],"روش تخمین جایگزین منتشرشده، نه روش مرجع؛ اعتبارسنجی محلی لازم است."],
+null,
+["قطر میدان میکروسکوپ",["شماره میدان چشمی (mm)","بزرگنمایی عدسی شیئی","بزرگنمایی واسط"],"قطر میدان = شماره میدان چشمی ÷ (بزرگنمایی عدسی شیئی × بزرگنمایی واسط). کنترل مستقل اپتیکی؛ برآورد پلاکت را تغییر نمی‌دهد. تغییر اپتیک نیازمند اعتبارسنجی مجدد ضریب است."]
+];
+methods.forEach((s,i)=>{if(i===3)return;const d=document.createElement("details");d.className="card";d.innerHTML='<summary>'+s[0]+'</summary><p class="sub">'+s[3]+'</p><div class="row-inputs">'+s[1].split(",").map(x=>'<label>'+x+'<input type="number" min="0" step="any"></label>').join("")+'</div><output aria-live="polite">—</output>';d.oninput=()=>{const a=[...d.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value));const r=i===4&&a[0]<=0?NaN:s[2](a);d.querySelector("output").textContent=Number.isFinite(r)?r.toLocaleString("en-US",{maximumFractionDigits:3})+(i===4?" mm":" /µL"):"—";};function lang(){const fa=db.lang!=="en",m=manualFa[i];d.querySelector("summary").textContent=fa?m[0]:s[0];d.querySelector("p").textContent=fa?m[2]:s[3];d.querySelectorAll("label").forEach((l,j)=>l.firstChild.nodeValue=fa?m[1][j]:s[1].split(",")[j]);}document.addEventListener("hemo-language",lang);lang();host.append(d);if(i<3)d.dataset.counterMode="plt";});
 const n=document.createElement("details");n.className="card";n.innerHTML='<summary>Neubauer / نئوبار</summary><label>Cell type / نوع سلول<select><option value="w">WBC</option><option value="r">RBC</option><option value="p">PLT</option><option value="c">CSF WBC / گلبول سفید</option><option value="cr">CSF RBC / گلبول قرمز</option></select></label><p class="sub" id="chGuide"></p><label>Cells / تعداد سلول<input type="number" min="0" step="1"></label><label>Dilution / ضریب رقت<input type="number" min="1" step="any"></label><label>Area / مساحت (mm²)<input type="number" min="0" step="any"></label><output></output>';host.append(n);n.dataset.counterMode="neub";
 const sel=n.querySelector("select"),[count,dil,area]=n.querySelectorAll("input"),guide=n.querySelector("#chGuide");
-function preset(){const p={w:[20,4,"چهار مربع گوشه / 4 corner squares"],r:[200,.2,"پنج گروه مرکزی / 5 central groups"],p:[100,1,"مربع مرکزی / central square"],c:[1,9,"۹ مربع بزرگ، نمونه بدون رقت / 9 large squares, undiluted"],cr:[1,9,"۹ مربع بزرگ، شمارش RBC بدون رقت / 9 large squares, undiluted"]}[sel.value];dil.value=p[0];area.value=p[1];guide.textContent=p[2]+" — مثال قابل تغییر؛ طبق SOP آزمایشگاه تأیید کنید. عمق 0.1 mm. CSF: نوع سلول و رقت طبق روش آزمایشگاه.";calc();}
+function preset(){const p={w:[20,4,"چهار مربع گوشه / 4 corner squares"],r:[200,.2,"پنج گروه مرکزی / 5 central groups"],p:[100,1,"مربع مرکزی / central square"],c:[1,9,"۹ مربع بزرگ، نمونه بدون رقت / 9 large squares, undiluted"],cr:[1,9,"۹ مربع بزرگ، شمارش RBC بدون رقت / 9 large squares, undiluted"]}[sel.value];dil.value=p[0];area.value=p[1];chGuide();calc();}
+function chGuide(){const fa=db.lang!=="en",field={w:["4 corner squares","چهار مربع گوشه"],r:["5 central groups","پنج گروه مرکزی"],p:["central square","مربع مرکزی"],c:["9 large squares, undiluted","۹ مربع بزرگ، بدون رقت"],cr:["9 large squares, undiluted RBC","۹ مربع بزرگ، شمارش RBC بدون رقت"]}[sel.value];guide.textContent=field[+fa]+(fa?" — مثال قابل تغییر طبق SOP آزمایشگاه؛ عمق 0.1 mm.":" — editable example; verify with laboratory SOP. Depth 0.1 mm.");}
+function chLang(){const fa=db.lang!=="en";n.querySelector("summary").textContent=fa?"نئوبار":"Neubauer";n.querySelectorAll("label").forEach((l,i)=>l.firstChild.nodeValue=(fa?["نوع سلول","تعداد سلول","ضریب رقت","مساحت (mm²)"]:["Cell type","Cells","Dilution factor","Area (mm²)"])[i]);[...sel.options].forEach((option,i)=>option.textContent=(fa?["WBC","RBC","PLT","گلبول سفید CSF","گلبول قرمز CSF"]:["WBC","RBC","PLT","CSF WBC","CSF RBC"])[i]);chGuide();}
+document.addEventListener("hemo-language",chLang);chLang();
 function calc(){const a=Number(area.value),d=Number(dil.value),v=count.value===""?NaN:chamber(Number(count.value),d,a,.1);n.querySelector("output").textContent=Number.isFinite(v)?v.toLocaleString("en-US")+" /µL | × "+(d/(a*.1)).toFixed(2):"—";}sel.onchange=preset;n.oninput=calc;preset();
 const csf=document.createElement("details");csf.className="card";csf.innerHTML='<summary>CSF — Chemistry & differential / شیمی و افتراق سلولی</summary><p class="sub" id="csfGuide"></p><div class="row-inputs"><label>Protein (mg/dL)<input type="number" min="0" step="any"></label><label>CSF glucose (mg/dL)<input type="number" min="0" step="any"></label><label>Blood glucose (mg/dL)<input type="number" min="0" step="any"></label><label>CSF WBC (/µL)<input type="number" min="0" step="any"></label><label>Neutrophils (%)<input type="number" min="0" max="100" step="any"></label><label>Lymphocytes (%)<input type="number" min="0" max="100" step="any"></label><label>Other cells (%)<input type="number" min="0" max="100" step="any"></label></div><output aria-live="polite"></output>';host.append(csf);
 const enLabels=["Protein (mg/dL)","CSF glucose (mg/dL)","Blood glucose (mg/dL)","CSF WBC (/µL)","Neutrophils (%)","Lymphocytes (%)","Other cells (%)"],faLabels=["پروتئین (mg/dL)","گلوکز CSF (mg/dL)","گلوکز خون (mg/dL)","گلبول سفید CSF (/µL)","نوتروفیل (%)","لنفوسیت (%)","سایر سلول‌ها (%)"];
-function csfRender(){const fa=typeof db!=="undefined"&&db.lang!=="en";csf.querySelector("summary").textContent=fa?"مایع مغزی نخاعی — شیمی و افتراق سلولی":"CSF — Chemistry & differential";csf.querySelectorAll("label").forEach((l,i)=>l.firstChild.nodeValue=(fa?faLabels:enLabels)[i]);csf.querySelector("#csfGuide").textContent=fa?"پروتئین و گلوکز با روش بیوشیمی معتبر اندازه‌گیری می‌شوند، نه نئوبار. گلوکز خون با زمان نمونه‌گیری مناسب و محدوده مرجع وابسته به سن بررسی شود.":"Protein and glucose require validated chemistry assays, not a counting chamber. Use appropriately timed blood glucose and age-specific reference intervals.";const a=[...csf.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value)),out=[];if(valid(a[0]))out.push((fa?"پروتئین: ":"Protein: ")+(a[0]/100).toFixed(3)+" g/L");if(valid(a[1],a[2])&&a[2]>0)out.push((fa?"نسبت گلوکز: ":"Glucose ratio: ")+(a[1]/a[2]).toFixed(3));if(valid(...a.slice(3))&&Math.abs(a[4]+a[5]+a[6]-100)<.01)out.push(a.slice(4).map((v,i)=> (fa?faLabels:enLabels)[i+4]+": "+(a[3]*v/100).toFixed(2)+" /µL").join(" | "));csf.querySelector("output").textContent=out.join(" | ")||"—";}
+function csfRender(){const fa=typeof db!=="undefined"&&db.lang!=="en";csf.querySelector("summary").textContent=fa?"مایع مغزی نخاعی — شیمی و افتراق سلولی":"CSF — Chemistry & differential";csf.querySelectorAll("label").forEach((l,i)=>l.firstChild.nodeValue=(fa?faLabels:enLabels)[i]);csf.querySelector("#csfGuide").textContent=fa?"پروتئین و گلوکز با روش بیوشیمی معتبر اندازه‌گیری می‌شوند، نه نئوبار. گلوکز خون با زمان نمونه‌گیری مناسب و محدوده مرجع وابسته به سن بررسی شود. این کاربرگ فقط محاسبه می‌کند و وارد بازبینی CBC یا گزارش ذخیره‌شده نمی‌شود.":"Protein and glucose require validated chemistry assays, not a counting chamber. Use appropriately timed blood glucose and age-specific reference intervals. This worksheet calculates only; it does not feed CBC review or saved reports.";const a=[...csf.querySelectorAll("input")].map(x=>x.value===""?NaN:Number(x.value)),out=[];if(valid(a[0]))out.push((fa?"پروتئین: ":"Protein: ")+(a[0]/100).toFixed(3)+" g/L");if(valid(a[1],a[2])&&a[2]>0)out.push((fa?"نسبت گلوکز: ":"Glucose ratio: ")+(a[1]/a[2]).toFixed(3));if(valid(...a.slice(3))&&a.slice(4).every(x=>x<=100)&&Math.abs(a[4]+a[5]+a[6]-100)<.01)out.push(a.slice(4).map((v,i)=> (fa?faLabels:enLabels)[i+4]+": "+(a[3]*v/100).toFixed(2)+" /µL").join(" | "));if(a.slice(4).every(Number.isFinite)&&(a.slice(4).some(x=>x<0||x>100)||Math.abs(a[4]+a[5]+a[6]-100)>=.01))out.push(fa?"جمع افتراق باید ۱۰۰٪ باشد.":"Differential must total 100%.");csf.querySelector("output").textContent=out.join(" | ")||"—";}
 csf.oninput=csfRender;document.addEventListener("hemo-language",csfRender);csfRender();
-const refs=document.createElement("p");refs.className="sub";refs.innerHTML='Reading: <a href="https://eclinpath.com/hematology/tests/platelet-count/" target="_blank" rel="noopener">eClinpath</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9506600/" target="_blank" rel="noopener">Platelet estimation study</a> · <a href="https://clsjournal.ascls.org/content/20/3/154" target="_blank" rel="noopener">Hb-based method</a>. Clinical source review pending.';host.append(refs);
+const refs=document.createElement("p");refs.className="sub";refs.innerHTML='Reading: <a href="https://eclinpath.com/hematology/tests/platelet-count/" target="_blank" rel="noopener">eClinpath</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9506600/" target="_blank" rel="noopener">Platelet estimation study</a> · <a href="https://clsjournal.ascls.org/content/20/3/154" target="_blank" rel="noopener">Hb-based method</a>. Clinical source review pending.';host.append(refs);function refLang(){const fa=db.lang!=="en";refs.firstChild.nodeValue=fa?"منابع: ":"Reading: ";refs.lastChild.nodeValue=fa?"؛ اعتبارسنجی بالینی محلی لازم است.":". Local clinical validation required.";}document.addEventListener("hemo-language",refLang);refLang();
 })();
 ;
 /* HemoCount module: field-counter.js */
