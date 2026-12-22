@@ -12,7 +12,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
    await page.goto('http://127.0.0.1:'+server.address().port+'/');await page.waitForFunction(()=>!document.querySelector('#splash')||document.querySelector('#splash').hidden);
    const click=id=>page.locator('#'+id).click(),txt=id=>page.locator('#'+id).textContent();
    await page.locator('.cell-card').first().tap();assert.equal(await txt('totalLabel'),'1 / 100');
-   const swipe=async(selector,dx,dy)=>page.locator(selector).evaluate((el,[dx,dy])=>{
+   const swipe=async(selector,dx,dy)=>page.locator(selector).first().evaluate((el,[dx,dy])=>{
     const r=el.getBoundingClientRect(),x=Math.round(r.left+r.width/2),y=Math.round(r.top+r.height/2);
     // Synthetic touch stream is used consistently on both engines. Physical gesture behavior remains device QA.
     const touch=(cx,cy)=>({identifier:1,clientX:cx,clientY:cy,target:el});
