@@ -31,7 +31,7 @@ const server=http.createServer((req,res)=>{let f=path.resolve(root,'.'+new URL(r
    await page.locator('#history .history-settings').first().locator('summary').click();assert.doesNotMatch(await txt('syncStatus'),/Local|Pending/);
    await page.locator('#btnLang').evaluate(e=>e.click());assert.match(await txt('syncStatus'),/Local-only guest/);assert.doesNotMatch(await txt('historyCardTitle'),/[\u0600-\u06ff]/);
    assert.equal(await page.locator('#accountButton svg').count(),1);
-   await click('tabCalculators');const esr=page.locator('#esrCalculatorList details');assert.equal(await esr.count(),4);
+   await click('tabCalculators');assert.ok(await page.locator('#calculatorList summary').filter({hasText:'Platelets — oil immersion'}).count());const esr=page.locator('#esrCalculatorList details');assert.equal(await esr.count(),4);
    await esr.first().locator('summary').click();const inputs=esr.first().locator('input');await inputs.nth(0).fill('80');await inputs.nth(1).fill('25.8');assert.equal(await esr.first().locator('output').innerText(),'41.10 mm/h');
    await inputs.nth(1).fill('55');assert.equal(await esr.first().locator('output').innerText(),'Outside method range');
    await page.locator('#btnLang').evaluate(e=>e.click());assert.equal(await esr.first().locator('output').innerText(),'خارج از محدوده روش');
