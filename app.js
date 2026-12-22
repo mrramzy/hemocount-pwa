@@ -347,6 +347,7 @@ function decrementCell(id) {
 
 function applyUiLanguage() {
   const tx = t(),fa=db.lang!=="en";
+  document.documentElement.lang=fa?"fa":"en";
   const label=(id,value)=>{const el=document.getElementById(id);el.title=value;el.setAttribute("aria-label",value);};
   label("accountButton",fa?"پروفایل":"Profile");
   label("mobileSettings",fa?"تنظیمات":"Settings");
@@ -662,7 +663,7 @@ function renderProfileAndHistory() {
   const sel = document.getElementById("profileSelect");
   sel.innerHTML = db.profiles.map(p => `<option value="${escapeHtml(p.id)}" ${p.id === db.activeProfileId ? "selected" : ""}>${escapeHtml(db.lang!=="en"&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name)}</option>`).join("");
   const p = activeProfile();
-  document.getElementById("quickName").value=p.name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":p.name;
+  const nameField=document.getElementById("quickName");if(document.activeElement!==nameField)nameField.value=p.name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":p.name;
   if(document.activeElement!==document.getElementById("profName"))document.getElementById("profName").value = fa&&p.name==="Default Operator"?"کاربر پیش‌فرض":p.name;
   document.getElementById("profCode").value = p.code;
   const consent=document.getElementById("syncConsent");
@@ -946,31 +947,114 @@ replaceSession(db.drafts[db.activeProfileId]);renderAll();
 let guestPreferred=false;try{guestPreferred=localStorage.getItem("hemo_guest_preference")==="1";}catch{}
 HemoBoot.afterInstall(()=>{if(!guestPreferred)showAuth();});
 const mobileTheme=document.getElementById("mobileTheme");
-function themeIcon(){const dark=document.documentElement.dataset.theme==="dark";HemoMobileShell.syncTheme();mobileTheme.textContent=dark?"☾":"☀";document.getElementById("btnTheme").textContent=mobileTheme.textContent;}
+const uiSvg=path=>'<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg>';
+function themeIcon(){
+ const dark=document.documentElement.dataset.theme==="dark";HemoMobileShell.syncTheme();
+ const icon=uiSvg(dark?'<path d="M20.5 15.1A8.8 8.8 0 0 1 8.9 3.5 9 9 0 1 0 20.5 15.1Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/>');
+ mobileTheme.innerHTML=icon;document.getElementById("btnTheme").innerHTML=icon;
+}
 mobileTheme.onclick=()=>document.getElementById("btnTheme").click();themeIcon();
-const quickName=document.getElementById("quickName");quickName.readOnly=true;
-document.getElementById("quickRename").onclick=()=>{quickName.readOnly=false;quickName.focus();quickName.select();};
-quickName.onchange=()=>{if(quickName.value.trim()){activeProfile().name=quickName.value.trim().slice(0,100);saveDb();renderProfileAndHistory();}quickName.readOnly=true;};
-quickName.onkeydown=e=>{if(e.key==="Enter")quickName.blur();};
-quickName.onblur=()=>{quickName.readOnly=true;};
+// The name field is a real editable text input from the first tap. On iOS
+// a programmatic focus after turning a readonly input writable can miss the keyboard.
+const quickName=document.getElementById("quickName"),renameButton=document.getElementById("quickRename");
+let nameBeforeEdit="";
+function saveQuickName(){
+ const value=quickName.value.trim().slice(0,100);
+ if(value&&value!==nameBeforeEdit){activeProfile().name=value;saveDb();}
+ quickName.value=activeProfile().name==="Default Operator"&&db.lang!=="en"?"کاربر پیش‌فرض":activeProfile().name;
+ nameBeforeEdit=quickName.value;
+}
+quickName.addEventListener("focus",()=>{nameBeforeEdit=quickName.value;});
+renameButton.onclick=()=>{quickName.focus({preventScroll:true});quickName.select();};
+quickName.addEventListener("blur",()=>{saveQuickName();renderProfileAndHistory();});
+quickName.addEventListener("keydown",e=>{
+ if(e.isComposing)return;
+ if(e.key==="Enter"){e.preventDefault();quickName.blur();}
+ if(e.key==="Escape"){e.preventDefault();e.stopPropagation();quickName.value=nameBeforeEdit;quickName.blur();}
+});
 const settingsButton=document.getElementById("mobileSettings");
 const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:600px)");
-function setSettingsOpen(open){settingsHeader.classList.toggle("settings-open",open);mobileDock.classList.toggle("open",open);settingsButton.setAttribute("aria-expanded",String(open));}
-function placeSettings(){setSettingsOpen(false);if(mobileDockQuery.matches){mobileDock.append(mainControls);mobileDock.hidden=false;}else{settingsHeader.append(mainControls);mobileDock.hidden=true;}}
+const dockSafeArea=document.getElementById("dockSafeArea"),dockSize=52,edgeInset=8;
+let dockAnchor={edge:"right",t:1},dockDrag=null,ignoreDockClickUntil=0;
+try{const p=JSON.parse(localStorage.getItem("hemo_dock_anchor")||"null");if(p&&["left","right","bottom"].includes(p.edge)&&Number.isFinite(p.t))dockAnchor={edge:p.edge,t:Math.max(0,Math.min(1,p.t))};}catch{}
+const clamp=(v,min,max)=>Math.min(Math.max(min,max),Math.max(min,v));
+function dockBounds(){
+ const r=dockSafeArea.getBoundingClientRect(),v=window.visualViewport;
+ const left=Math.max(r.left,v?.offsetLeft||0),top=Math.max(r.top,v?.offsetTop||0),right=Math.min(r.right,(v?.offsetLeft||0)+(v?.width||innerWidth)),bottom=Math.min(r.bottom,(v?.offsetTop||0)+(v?.height||innerHeight));
+ return {left,top,right,bottom};
+}
+function anchorPoint(b){
+ const t=dockAnchor.t;
+ return dockAnchor.edge==="bottom"?{x:b.left+(b.right-b.left-dockSize)*t,y:b.bottom-dockSize+edgeInset}:
+ {x:dockAnchor.edge==="left"?b.left-edgeInset:b.right-dockSize+edgeInset,y:b.top+8+Math.max(0,b.bottom-b.top-dockSize-16)*t};
+}
+function dockXY(x,y){
+ mobileDock.style.setProperty("--dock-x",Math.round(x)+"px");mobileDock.style.setProperty("--dock-y",Math.round(y)+"px");
+ mobileDock.style.setProperty("--dock-right","auto");mobileDock.style.setProperty("--dock-bottom","auto");
+}
+function positionDock(){
+ if(mobileDock.hidden||dockDrag)return;
+ const b=dockBounds(),point=anchorPoint(b);mobileDock.dataset.edge=dockAnchor.edge;
+ if(!mobileDock.classList.contains("open")){dockXY(point.x,point.y);return;}
+ const gap=8;mobileDock.style.setProperty("--dock-max-height",Math.max(80,b.bottom-b.top-2*gap)+"px");
+ mobileDock.style.width=Math.max(0,Math.min(350,b.right-b.left-2*gap))+"px";
+ const w=mobileDock.offsetWidth,h=mobileDock.offsetHeight;
+ const x=dockAnchor.edge==="left"?b.left+gap:dockAnchor.edge==="right"?b.right-gap-w:point.x+dockSize/2-w/2;
+ const y=dockAnchor.edge==="bottom"?b.bottom-gap-h:point.y+dockSize/2-h/2;
+ dockXY(clamp(x,b.left+gap,b.right-w-gap),clamp(y,b.top+gap,b.bottom-h-gap));
+}
+function setSettingsOpen(open){
+ if(!open&&document.activeElement===quickName)quickName.blur();
+ settingsHeader.classList.toggle("settings-open",open);mobileDock.classList.toggle("open",open);settingsButton.setAttribute("aria-expanded",String(open));
+ if(!open)mobileDock.style.removeProperty("width");positionDock();
+}
+function placeSettings(){setSettingsOpen(false);if(mobileDockQuery.matches){mobileDock.append(mainControls);mobileDock.hidden=false;positionDock();}else{settingsHeader.append(mainControls);mobileDock.hidden=true;}}
 settingsButton.setAttribute("aria-controls","settingsMenu");
-settingsButton.onclick=()=>setSettingsOpen(!settingsHeader.classList.contains("settings-open"));
+settingsButton.onclick=()=>{if(performance.now()<ignoreDockClickUntil)return;setSettingsOpen(!settingsHeader.classList.contains("settings-open"));};
+// Move the collapsed handle to either side or anywhere on the bottom edge.
+// A drag never toggles the settings and never enters the counter's swipe region.
+settingsButton.addEventListener("pointerdown",e=>{
+ if(!mobileDockQuery.matches||mobileDock.classList.contains("open")||!e.isPrimary||e.button!==0)return;
+ const r=mobileDock.getBoundingClientRect();dockDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};
+ try{settingsButton.setPointerCapture(e.pointerId);}catch{}
+});
+settingsButton.addEventListener("pointermove",e=>{
+ const d=dockDrag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+ if(!d.moved&&Math.hypot(dx,dy)<7)return;
+ d.moved=true;mobileDock.classList.add("dragging");const b=dockBounds();
+ dockXY(clamp(d.left+dx,b.left-edgeInset,b.right-dockSize+edgeInset),clamp(d.top+dy,b.top,b.bottom-dockSize+edgeInset));
+ if(e.cancelable)e.preventDefault();
+});
+function endDockDrag(e,cancel=false){
+ const d=dockDrag;if(!d||e.pointerId!==d.id)return;dockDrag=null;mobileDock.classList.remove("dragging");
+ if(d.moved){
+  ignoreDockClickUntil=performance.now()+350;
+  if(!cancel){
+   const b=dockBounds(),r=mobileDock.getBoundingClientRect(),x=r.left+dockSize/2,y=r.top+dockSize/2;
+   let edge="left",distance=x-b.left;if(b.right-x<distance){edge="right";distance=b.right-x;}if(b.bottom-y<distance)edge="bottom";
+   const t=edge==="bottom"?(r.left-b.left)/Math.max(1,b.right-b.left-dockSize):(r.top-b.top-8)/Math.max(1,b.bottom-b.top-dockSize-16);
+   dockAnchor={edge,t:clamp(t,0,1)};try{localStorage.setItem("hemo_dock_anchor",JSON.stringify(dockAnchor));}catch{}
+  }
+ }
+ positionDock();
+}
+settingsButton.addEventListener("pointerup",e=>endDockDrag(e));
+settingsButton.addEventListener("pointercancel",e=>endDockDrag(e,true));
+settingsButton.addEventListener("lostpointercapture",e=>endDockDrag(e,true));
+window.addEventListener("resize",positionDock,{passive:true});
+window.visualViewport?.addEventListener("resize",positionDock,{passive:true});
+window.visualViewport?.addEventListener("scroll",positionDock,{passive:true});
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(mobileDock.classList.contains("open"))positionDock();}).observe(mobileDock);
 document.addEventListener("click",e=>{
-  if(!settingsHeader.classList.contains("settings-open"))return;
-  if(mainControls.contains(e.target))return;
-  const tab=e.target.closest?.(".tabs button");
-  setSettingsOpen(false);
-  if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
+ if(!settingsHeader.classList.contains("settings-open"))return;
+ if(mainControls.contains(e.target))return;
+ const tab=e.target.closest?.(".tabs button");
+ setSettingsOpen(false);
+ if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
-// Opening the profile takes the user directly to its screen, not an obscured sheet.
 document.getElementById("accountButton").addEventListener("click",()=>setSettingsOpen(false));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")&&e.target!==quickName){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
 mobileDockQuery.addEventListener("change",placeSettings);placeSettings();
-
 
 // ODS unified glass — scroll-linked shape, continuous in both directions.
 (()=> {
