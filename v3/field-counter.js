@@ -6,7 +6,7 @@ const fa=()=>db.lang!=="en", tr=(en,ir)=>fa()?ir:en;
 const titles={diff:["WBC differential","افتراق WBC"],plt:["Platelet smear","پلاکت اسمیر"],neub:["Neubauer chamber","لام نئوبار"],retic:["Reticulocytes","رتیکولوسیت"],marrow:["Bone marrow differential","افتراق مغز استخوان"],fluid:["Body fluid differential","افتراق مایعات بدن"],custom:["Custom tally","شمارنده سفارشی"]};
 const card=document.createElement("div");card.className="card";host.append(card);
 const advanced=document.createElement("details");advanced.className="card manual-settings";advanced.innerHTML='<summary>Other platelet calculations</summary>';host.append(advanced);
-document.querySelectorAll('#calculatorList [data-counter-mode="plt"]').forEach(el=>advanced.append(el));
+document.dispatchEvent(new CustomEvent("hemo-manual-platelet-cards",{detail:advanced}));
 // The old one-number chamber calculator stays in Calculators for quick cross-checks.
 const btn=(id,fn)=>$(id).onclick=fn;
 const on=(id,fn)=>$(id).onchange=fn;
