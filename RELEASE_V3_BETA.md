@@ -44,3 +44,11 @@ All available Chromium emulation suites and Node regressions are green; the main
 - New browser regression: qa-dock-header-fix.cjs validates Pixel 7/iPhone 13 emulation and 1366/1920 desktop layouts.
 - PASS: adaptive UI, locale/dock, standalone update, and new dock/header regression suites on Chromium.
 - This is a beta UI patch. Production publish is gated on the full regression suite and smoke verification.
+
+## Beta.4 production deployment verified — 2026-12-23
+- PR #13 merged: merge commit 5af612199120e4cf0f27639ab469f14392e31024; feature commit 4cb37886694c5abf783f7a0a7960da7195fd74f8.
+- Established publish.ps1 -Version v3 completed; production publish commit 80d604f.
+- Live domain https://hemo.oligosoft.ir/ serves 3.0.0-beta.4-b3f3cea1de714ed48e29d4f4e5d29434. index.html, release.json and sw.js returned HTTP 200 and identical build IDs.
+- Production Chromium smoke PASS on Pixel 7 and iPhone 13 emulation: active matching service worker/cache, recessed Mini Dock, open/close, hamburger separation, globe Language icon, 320px responsive fit. Desktop 1920px settings popover PASS. Offline cold reload PASS.
+- Regression PASS: dock/header, adaptive UI, locale/dock, mobile shell, beta.1→beta.4 startup migration, counter, voice, update, standalone update and UX Chromium path; 4/4 Node suites; 34 JS syntax checks; root/v3 shell integrity.
+- WebKit/Safari download remains blocked by CDN/DNS; physical iOS/Android acceptance pending. Beta UI only, not clinical validation.
