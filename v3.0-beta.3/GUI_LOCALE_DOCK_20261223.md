@@ -1,0 +1,50 @@
+# HemoCount GUI / UI / UX — Adaptive UI increment (2026-12-23)
+
+## Decision
+
+Implement all three user-requested settings-control patterns as selectable modes, with one shared control system:
+
+1. **Mini Dock / Picture-in-Picture** — default on mobile; expands from a compact floating handle.
+2. **Floating Assistant** — translucent floating control that fades while idle and becomes visible on interaction.
+3. **Minimal hamburger** — compact top-corner menu.
+
+Tablet uses the same selectable modes; the default presentation is Floating Assistant. Desktop retains the established header/control layout.
+
+## Header and quick actions
+
+- Responsive header retains Oligosoft brand identity.
+- Theme and Language shortcuts are independently pinnable.
+- Safe-area-aware top spacing is applied for mobile browser chrome and notches.
+- The desktop layout remains unchanged.
+
+## Background theme engine
+
+- Hematology Bokeh: stylized, soft-focus red-cell-inspired field.
+- Blood Film: subdued burgundy / red smear-inspired background.
+- Clinical Glass: cool cyan / blue glass palette.
+- Oligosoft Signature: brand red / blue accents.
+- Plain / Performance: no decorative background.
+
+Background intensity is adjustable and persisted. Existing light/dark theme is independent. A user can select Plain / Performance to reduce visual effects on lower-powered devices.
+
+## Persistence
+
+- `hemo_settings_style`
+- `hemo_background`
+- `hemo_background_intensity`
+- `hemo_pin_theme`
+- `hemo_pin_language`
+
+These keys are separate from count/profile/history storage.
+
+## Implementation
+
+- `adaptive-ui.js`: creates preferences, pins shortcuts, applies stored choices and idle assistant behavior.
+- `adaptive-ui.css`: responsive dock modes, header layout and backgrounds.
+- `app.js`: tablet breakpoint extended to 760 px; dragging disabled for hamburger mode.
+- `build-shell.cjs`: embeds new JS/CSS in the generated offline shell.
+- `publish.ps1`: includes adaptive source assets in release archives.
+
+## Verification
+
+Build and build-integrity check passed. Four Node regression suites passed. Browser automation is blocked because `playwright-core` is absent. Native device QA is outstanding. No production deployment or main-branch merge has occurred.

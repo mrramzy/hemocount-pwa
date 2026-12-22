@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="hemo-build" content="3.0.0-beta.3-20261223a" />
+  <meta name="hemo-shell" content="inline-v1" />
+  <title>HemoCount 3.0 Beta • Oligosoft</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' HEMO_SHELL_CSP; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <!-- HEMO_CSS -->
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a; --surface: #1e293b; --surface-2: #273549;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+      --badge: #7c3aed; --danger: #f87171; --warn: #fbbf24; --border: #334155;
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9;
+      --text: #0f172a; --muted: #475569; --accent: #0284c7;
+      --badge: #6d28d9; --danger: #dc2626; --warn: #d97706; --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: radial-gradient(ellipse at 10% 0%, #0284c714, transparent 55%), radial-gradient(ellipse at 95% 100%, #6d28d914, transparent 55%), var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100dvh; display: flex; flex-direction: column;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block; }
+    .dot.offline { background: var(--warn); }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    button, input, select { font: inherit; color: inherit; }
+    button {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 11px; cursor: pointer; font-size: 13px;
+    }
+    button.primary { background: var(--accent); color: #08111e; border-color: transparent; font-weight: 600; }
+    button.active { outline: 2px solid var(--accent); }
+    main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 12px;
+    }
+    .bar { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar > i { display: block; height: 100%; background: var(--accent); width: 0%; transition: width .15s; }
+    .num { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; direction: ltr; unicode-bidi: isolate; }
+    .rtl { direction: rtl; unicode-bidi: isolate; }
+    .last-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px;
+    }
+    .alerts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .alert-chip {
+      font-size: 12px; padding: 4px 8px; border-radius: 999px;
+      background: rgba(251, 191, 36, .15); border: 1px solid var(--warn); color: var(--warn);
+    }
+
+    /* Grid Layout (Default) */
+    .grid-cells { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); }
+    .cell-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; display: flex; flex-direction: column;
+      justify-content: space-between; min-height: 112px; position: relative;
+      cursor: pointer; user-select: none; transition: border-color .15s;
+    }
+    .cell-card.last-hit { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .cell-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .code { font-weight: 700; color: var(--accent); font-size: 13px; }
+    .code.imm { color: var(--danger); }
+    .cnt { font-size: 22px; font-weight: 700; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .cell-actions {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px;
+    }
+    .btn-minus {
+      padding: 2px 9px; font-size: 13px; font-weight: 700; border-radius: 6px;
+      background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.45);
+      color: var(--danger); line-height: 1.4;
+    }
+    .btn-minus:hover { background: rgba(248, 113, 113, 0.28); }
+
+    /* Grouped Accordion Layout */
+    .acc-group { margin-bottom: 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+    .acc-header {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 14px; background: var(--surface); border: none; border-radius: 0;
+      font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    .acc-body { padding: 10px 12px 12px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+    .acc-body.collapsed { display: none; }
+    .grouped-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+      cursor: pointer; user-select: none;
+    }
+    .grouped-card.last-hit { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .grouped-badge {
+      background: var(--badge); color: #fff; font-weight: 700; text-align: center;
+      padding: 4px 6px; font-size: 15px;
+    }
+    .grouped-mid {
+      padding: 10px 8px 6px; text-align: center; flex: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    .grouped-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 8px 8px; font-size: 11px; color: var(--muted);
+    }
+
+    .morph-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .morph-row:last-child { border-bottom: none; }
+    .grades { display: flex; gap: 4px; flex-wrap: wrap; }
+    .grades button { padding: 5px 9px; font-size: 12px; }
+    .row-inputs { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); margin-bottom: 10px; }
+    input, select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px;
+    }
+    pre.report {
+      white-space: pre-wrap; word-break: break-word;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.55;
+    }
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .hist-item:last-child { border-bottom: none; }
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .footer-links a {
+      color: var(--accent); text-decoration: none; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+    #mobileSettings,#mobileTheme {display:none}
+    @media(max-width:600px){
+      header.settings-open {position:relative}
+      header.settings-open .controls {position:relative;display:flex!important;flex-wrap:wrap;width:auto!important;background:transparent!important}
+      header.settings-open .controls :is(#quickRename,#profileSelect,#btnSound,#btnLang,#btnInstall) {position:absolute;right:0;top:40px;width:180px;z-index:30;background:var(--surface);box-shadow:0 4px 12px #0003}
+      header.settings-open #profileSelect {top:80px!important}
+      header.settings-open #btnSound {top:200px!important}
+      header.settings-open #btnLang {top:240px!important}
+      header.settings-open #btnInstall {top:280px!important}
+      header #btnTheme {display:none!important}
+      #pltEstLabel {font-size:10px}
+      .plt-btn {font-size:10px;padding:5px 3px;white-space:nowrap}
+    }
+    @media(max-width:600px){
+      #mobileTheme {display:inline-block}
+      header:not(.settings-open) #quickRename {display:none}
+      header.settings-open .controls {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;padding:6px;background:var(--surface);border-radius:10px}
+      header.settings-open .controls select {max-width:100%}
+      #morphList .morph-row {display:grid;grid-template-columns:1fr;gap:4px}
+      #morphList .grades {display:flex}
+      #morphList .grades button {flex:1}
+      #calculatorList summary {cursor:pointer;font-weight:600;padding:6px}
+    }
+    @media (max-width:600px) {
+      header {padding:6px 8px;gap:4px;position:static}
+      .brand {font-size:12px;gap:5px}
+      .brand-logo {width:24px;height:24px}
+      header .controls {gap:4px}
+      header button {padding:6px;min-height:36px;font-size:11px}
+      #mobileSettings {display:inline-block;font-size:18px}
+      header:not(.settings-open) :is(#profileSelect,#btnSound,#btnLang,#btnTheme,#btnInstall) {display:none!important}
+      main {padding:6px}
+      .tabs {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:6px}
+      .tabs button {font-size:11px;padding:6px 2px;min-height:40px}
+      .card {padding:7px;margin-bottom:6px}
+      .acc-group {margin-bottom:6px;border-radius:8px}
+      .acc-header {padding:7px 8px;font-size:12px;min-height:36px}
+      .acc-body,.grid-cells {padding:5px;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .grouped-card,.cell-card {border-radius:7px;min-height:84px}
+      .grouped-badge {padding:2px;font-size:16px}
+      .grouped-mid {padding:3px;gap:2px}
+      .grouped-mid .sub,.cell-card .sub {font-size:10px;line-height:1.2}
+      .grouped-foot {padding:2px 4px 4px}
+      .btn-minus {min-width:32px;min-height:30px}
+      .cell-card {padding:5px}
+      .last-bar {margin-top:5px;padding-top:5px;font-size:11px}
+      .morph-row {padding:6px 0;gap:4px}
+      .grades button {min-height:40px;padding:5px 8px}
+      footer {padding:8px;font-size:10px}
+    }
+    @media print {
+      header, .tabs, .no-print, footer { display: none !important; }
+      body { background: #fff; color: #000; }
+      pre.report { border: none; background: #fff; color: #000; }
+    }
+   
+#settingsMenu{display:flex;gap:6px;align-items:center} .name-edit{display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden}.name-edit input{width:130px;min-width:0;border:0;background:transparent}.name-edit button{border:0} #profileSelect{display:none!important} .tabs{position:sticky;top:60px;z-index:8;background:var(--bg);padding:6px 0;flex-wrap:nowrap;overflow-x:auto} .tabs button{flex-shrink:0}
+@media(max-width:600px){header{position:sticky!important;top:0;flex-wrap:nowrap}header .controls{display:flex!important;width:auto!important;flex-wrap:nowrap!important;position:static!important;padding:0!important}#settingsMenu{display:none;position:absolute;right:8px;top:100%;width:210px;padding:8px;gap:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 24px #0003}header.settings-open #settingsMenu{display:grid}header.settings-open .controls #settingsMenu :is(#quickRename,#btnSound,#btnLang){position:static!important;width:auto;box-shadow:none}#settingsMenu .name-edit input{width:100%}#settingsMenu .name-edit button{flex:none}.tabs{display:flex;top:48px}.tabs button{flex:1 0 auto;padding:6px 9px}}
+
+/* Oligosoft Glass UI */
+:root{--glass:rgba(30,41,59,.88);--glow:rgba(56,189,248,.16)}
+[data-theme="light"]{--glass:rgba(255,255,255,.88);--glow:rgba(2,132,199,.10)}
+body{background:radial-gradient(ellipse at 5% 5%,var(--glow),transparent 55%),radial-gradient(ellipse at 95% 80%,rgba(124,58,237,.13),transparent 60%),var(--bg);background-attachment:fixed}
+header,.tabs,#settingsMenu{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+header{min-height:52px;padding:6px 12px}
+.tabs{display:flex;position:sticky;top:52px;z-index:8;gap:3px;padding:5px;border:1px solid var(--border);border-radius:16px;overflow-x:auto;scrollbar-width:none;isolation:isolate}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;flex:1 0 auto;min-height:44px;border:1px solid transparent;border-radius:11px;background:transparent;transition:background .22s ease,color .22s ease,box-shadow .22s ease}
+.tabs button.active{background:linear-gradient(120deg,var(--glow),rgba(124,58,237,.16));border-color:var(--accent);box-shadow:0 2px 10px var(--glow);color:var(--text)}
+.tabs button.active:after{content:"";position:absolute;bottom:3px;left:30%;right:30%;height:2px;border-radius:4px;background:var(--accent);animation:tab-in .25s ease}
+@keyframes tab-in{from{transform:scaleX(.15);opacity:.2}to{transform:scaleX(1);opacity:1}}
+.card,.acc-group{background:var(--glass);border-radius:14px}
+@media(max-width:600px){header{padding:5px 7px;gap:4px;min-height:48px}.tabs{top:48px;margin-bottom:7px}.tabs button{font-size:11px;padding:5px 8px}.brand{min-width:0}.controls{gap:3px!important}#settingsMenu{max-width:calc(100vw - 16px);max-height:70dvh;overflow:auto}header.settings-open #btnInstall{position:static!important;width:auto!important;box-shadow:none!important}#logoutQuick{font-size:10px;padding:4px}#mobileTheme,#mobileSettings{min-width:34px;min-height:36px}}
+@media(max-width:360px){.brand{font-size:11px;gap:3px}.brand-logo{width:20px;height:20px}.tabs button{font-size:10px;padding:4px 7px}.grid-cells,.acc-body{gap:4px!important}.row-inputs{display:grid;grid-template-columns:minmax(0,1fr)}input,select{max-width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){.tabs button,.tabs button:after{animation:none;transition:none}}
+@media print{header,.tabs{display:none!important}body,.card{background:white;backdrop-filter:none}}
+@media(max-width:600px){header.settings-open #settingsMenu{animation:settings-enter .18s ease-out;transform-origin:top right}#settingsMenu button{min-height:40px} @keyframes settings-enter{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}}@media(prefers-reduced-motion:reduce){header.settings-open #settingsMenu{animation:none}}
+/* Floating sticky navigation */
+.tabs{transition:transform .24s cubic-bezier(.2,.75,.25,1),box-shadow .24s ease,background .24s ease,border-radius .24s ease;will-change:transform}
+.tabs.is-floating{transform:translateY(5px);box-shadow:0 8px 24px rgba(0,0,0,.16);border-radius:18px}
+@media(prefers-reduced-motion:reduce){.tabs{transition:none}.tabs.is-floating{transform:none}}
+/* Docked-to-floating glass transition */
+.tabs{margin-inline:0;border-radius:0 0 12px 12px;border-color:transparent;border-top-color:var(--border);background:var(--surface);box-shadow:none;transform:translateY(0);transition:margin .32s cubic-bezier(.22,1,.36,1),transform .32s cubic-bezier(.22,1,.36,1),border-radius .32s ease,background .32s ease,box-shadow .32s ease,border-color .32s ease}
+.tabs.is-floating{margin-inline:8px;transform:translateY(9px);border-radius:20px;border-color:var(--border);background:var(--glass);backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);box-shadow:0 10px 30px #0003,inset 0 1px 0 #ffffff12}
+.tabs button{transition:padding .32s cubic-bezier(.22,1,.36,1),background .22s ease,box-shadow .22s ease}
+.tabs.is-floating button{padding-inline:8px}
+@media(max-width:360px){.tabs.is-floating{margin-inline:4px;transform:translateY(6px)}.tabs.is-floating button{padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none}.tabs.is-floating{transform:none}}
+/* Final floating glass polish */
+:root{--floating-glass:rgba(30,41,59,.68)}
+[data-theme="light"]{--floating-glass:rgba(248,250,252,.72)}
+.tabs{transition:margin .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),border-radius .48s cubic-bezier(.22,1,.36,1),background .48s ease,box-shadow .48s ease,border-color .48s ease}
+.tabs.is-floating{background:var(--floating-glass);backdrop-filter:blur(32px) saturate(135%);-webkit-backdrop-filter:blur(32px) saturate(135%);box-shadow:0 12px 32px #0003,inset 0 1px 0 #ffffff24}
+.tabs button{transition:padding .48s cubic-bezier(.22,1,.36,1),background .28s ease,box-shadow .28s ease}
+@media(max-width:360px){.tabs{gap:2px;padding:4px}.tabs button{min-height:44px}.card{padding:9px}#settingsMenu{width:min(230px,calc(100vw - 16px))}}
+@media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none}}
+/* Icon-only mobile tabs; text remains available to assistive technology */
+@media(max-width:600px){.tabs{overflow:visible;gap:3px}.tabs button,.tabs.is-floating button{flex:1 1 0;min-width:0;min-height:44px;font-size:0;padding:6px 0;display:grid;place-items:center}.tabs button::before{content:"";display:block;width:22px;height:22px;background:currentColor;mask:var(--tab-icon) center/contain no-repeat;-webkit-mask:var(--tab-icon) center/contain no-repeat}.tabs button.active{color:var(--accent)}.tabs button.active:after{left:35%;right:35%;bottom:3px}}
+#tabCounter{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%224%22%20y%3D%223%22%20width%3D%2216%22%20height%3D%2218%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M8%207h8M8%2012h2m4%200h2m-8%204h2m4%200h2%22%2F%3E%3C%2Fsvg%3E")}
+#tabMorph{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m12%203%204%204-6%206-4-4%206-6ZM9%2014a6%206%200%200%200%2011%202M4%2021h16M8%2021v-4M15%204l2-2%22%2F%3E%3C%2Fsvg%3E")}
+#tabCalculators{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%204H6l7%208-7%208h13%22%2F%3E%3C%2Fsvg%3E")}
+#tabReport{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h9l4%204v14H6zM14%203v5h5M9%2017v-4m3%204v-7m3%207v-3%22%2F%3E%3C%2Fsvg%3E")}
+#tabHistory{--tab-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2012a9%209%200%201%200%203-7M3%204v6h6m3-3v5l4%202%22%2F%3E%3C%2Fsvg%3E")}
+/* ODS unified glass: one surface, no decorative tethers. */
+@media(max-width:600px){
+.tabs{overflow:visible;z-index:8;margin-inline:0;transform:none;border-radius:0 0 16px 16px;background:var(--surface);border-color:transparent;box-shadow:none;transition:none}
+.tabs.is-floating{margin-inline:0;transform:none;border-radius:0 0 16px 16px;box-shadow:none;background:var(--surface)}
+.tabs.ods-glass{margin-inline:calc(var(--detach,0)*10px);transform:translateY(calc(var(--detach,0)*12px));border-radius:calc(var(--detach,0)*22px + var(--recoil,0px)) calc(var(--detach,0)*22px - var(--recoil,0px)) calc(22px + var(--recoil,0px)*.45) calc(22px - var(--recoil,0px)*.45);background:color-mix(in srgb,var(--surface) calc(100% - var(--detach,0)*30%),transparent);border:1px solid color-mix(in srgb,var(--border) calc(var(--detach,0)*100%),transparent);backdrop-filter:blur(28px) saturate(125%);-webkit-backdrop-filter:blur(28px) saturate(125%);box-shadow:0 calc(var(--detach,0)*8px) calc(var(--detach,0)*24px) rgba(0,0,0,.19);transition:none}
+.tabs.ods-glass button{transition:background .2s ease}
+header.settings-open{z-index:22}
+}
+@media(prefers-reduced-motion:reduce){.tabs.ods-glass{transform:none}}
+/* Morphology accordion */
+#morphSearch{width:100%}
+.morph-group{border:1px solid var(--border);border-radius:16px;background:var(--glass);margin-bottom:9px;overflow:hidden}
+.morph-group>summary{display:grid;grid-template-columns:42px minmax(0,1fr) auto 12px;align-items:center;gap:9px;padding:12px;cursor:pointer;list-style:none;min-height:64px}
+.morph-group>summary::-webkit-details-marker,.morph-category>summary::-webkit-details-marker{display:none}
+.morph-group>summary:after{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+.morph-group[open]>summary:after{transform:rotate(225deg)}
+.morph-code{font-size:12px;font-weight:700;color:var(--accent);background:var(--surface-2);border-radius:10px;padding:10px 3px;text-align:center}
+.morph-heading{display:grid;gap:3px}.morph-heading small,.morph-count{font-size:11px;color:var(--muted)}
+.morph-selected{grid-column:2/4;grid-row:2;font-size:11px;color:var(--accent);overflow-wrap:anywhere}
+.morph-body{padding:0 10px 10px}.morph-category{border-top:1px solid var(--border)}
+.morph-category>summary{cursor:pointer;padding:12px 4px;font-size:13px;font-weight:600;color:var(--accent)}
+.morph-estimate{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding:10px 0}
+.morph-estimate .sub{width:100%}.morph-estimate button{flex:1;min-height:40px}
+@media(max-width:600px){.morph-row{gap:5px}.morph-row .grades button{min-height:40px;padding:5px 8px}.morph-group>summary{padding:10px}}
+/* Compact clinical morphology controls */
+#morphList .morph-row{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;min-height:44px}
+#morphList .morph-row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#morphList .morph-row .grades{display:flex;flex:0 0 auto;width:auto;gap:3px;align-items:center}
+#morphList .morph-row .grades button{flex:0 0 auto;width:auto;min-width:34px;min-height:44px;padding:0 7px;font-size:11px;border:0;background:transparent;position:relative;isolation:isolate;box-shadow:none;outline-offset:-2px}
+#morphList .morph-row .grades button:before{content:"";position:absolute;inset:7px 0;border:1px solid var(--border);border-radius:7px;background:var(--surface);z-index:-1;pointer-events:none}
+#morphList .morph-row .grades button.active:before{border-color:var(--accent);background:var(--glow)}
+#morphList .morph-row .grades button.active{color:var(--accent)}
+@media(max-width:380px){#morphList .morph-row .grades button{min-width:27px;padding:0 4px}#morphList .morph-row{gap:5px}}
+/* Inline morphology: selection stays inside the visible control */
+#morphList .morph-row .grades button{outline:none!important;box-shadow:none!important;border:0!important;background:transparent!important;color:var(--text);min-width:34px}
+#morphList .morph-row .grades button:before{inset:7px 0;border:1px solid var(--border);box-shadow:none}
+#morphList .morph-row .grades button.active:before{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+#morphList .morph-row .grades button.active{color:var(--accent);font-weight:700}
+#morphList .morph-row .grades button:focus-visible:before{box-shadow:inset 0 0 0 2px var(--accent)}
+#morphList .morph-row .grades button[data-val="Present"]{min-width:76px}
+[hidden]{display:none!important}.counter-mode{display:flex;align-items:center;gap:8px}.counter-mode select{flex:1;min-width:0}.count-target{position:relative}.count-target summary{cursor:pointer;font-size:12px}.count-target[open]{padding:6px;border:1px solid var(--border);border-radius:8px}.count-target label{display:block;font-size:12px}.manual-tally{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.manual-tally button{min-height:44px;flex:1}.manual-tally output{font-size:22px}</style>
+<style>
+#report .report-workspace{display:grid;gap:16px;padding:16px}
+#report .report-heading{display:grid;gap:4px}
+#report .report-heading strong{font-size:1.15rem}
+#report .report-heading small{opacity:.7}
+#report .report-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+#report .report-fields label{display:grid;gap:6px;font-size:.78rem;font-weight:600;min-width:0}
+#report .report-fields input{width:100%;min-width:0;box-sizing:border-box;min-height:44px}
+#report .report-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#report .report-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:9px 6px;border-radius:12px;font-size:.8rem;white-space:normal}
+#report .report-actions svg{flex:none}
+#report .report-preview{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface)}
+#report .report-preview-heading{padding:12px 16px;border-bottom:1px solid var(--border);font-weight:600;font-size:.85rem}
+#report #reportOut{margin:0;border:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:1.65}
+@media(max-width:600px){#report .report-actions{grid-template-columns:repeat(2,minmax(0,1fr))}#report .report-fields{grid-template-columns:1fr}#report .report-workspace{padding:12px;gap:12px}}
+@media print{#report .report-preview{border:0;background:white}#report #reportOut{padding:0;color:black}}
+#report #btnSaveCase::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h12l4%204v14H3V3h2m2%200v6h10V3M7%2021v-8h10v8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203h12l4%204v14H3V3h2m2%200v6h10V3M7%2021v-8h10v8%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report #btnCopy::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208h12v12H8zM16%208V4H4v12h4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%208h12v12H8zM16%208V4H4v12h4%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report #btnPrint::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%209V3h12v6M6%2017H3V9h18v8h-3M6%2014h12v7H6z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%209V3h12v6M6%2017H3V9h18v8h-3M6%2014h12v7H6z%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report #btnJson::before{content:"";display:block;width:18px;height:18px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2016v5h16v-5%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2218%22%20height%3D%2218%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203v12m-5-5%205%205%205-5M4%2016v5h16v-5%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#report .report-workspace{padding:10px;gap:10px}
+#report .report-heading strong{font-size:.95rem}
+#report .report-heading small{font-size:.7rem}
+#report .report-fields{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:7px 9px}
+#report .report-fields label{font-size:.68rem;gap:3px}
+#report .report-fields input{height:36px;min-height:36px;padding:6px 9px;font-size:16px;border-radius:8px}
+#report .report-fields label:last-child{grid-column:1/-1;max-width:240px}
+#report .report-actions{gap:6px}
+#report .report-actions button{min-height:40px;font-size:.75rem;padding:6px 8px;border-radius:9px}
+@media(min-width:720px){#report .report-fields{grid-template-columns:1fr 1.4fr 1fr}#report .report-fields label:last-child{grid-column:auto;max-width:none}}
+@media(max-width:340px){#report .report-fields{grid-template-columns:1fr}#report .report-fields label:last-child{max-width:none}}
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg,#0f172a);color:var(--text,#e2e8f0);display:grid;align-content:center;justify-items:center;gap:9px;padding:20px;text-align:center}
+#splash[hidden]{display:none!important}#splash img{width:76px;height:76px;border-radius:18px}#splash #bootStatus{font-size:13px;color:var(--muted,#94a3b8)}
+#bootRecovery{visibility:hidden;animation:boot-help 0s 7s forwards;width:min(320px,100%);padding:12px;border:1px solid var(--border,#334155);border-radius:12px;background:var(--surface,#1e293b);font-size:13px}
+#splash[data-state="recovery"] #bootRecovery{visibility:visible;animation:none}@keyframes boot-help{to{visibility:visible}}
+#bootRecovery p{margin:0 0 10px;line-height:1.6}#bootRecovery a,#bootRecovery button{display:block;width:100%;margin:6px 0 0;min-height:36px;padding:8px;border:1px solid var(--border,#334155);border-radius:8px;color:var(--text,#e2e8f0);text-decoration:none;font-size:13px}
+#bootExport[hidden]{display:none!important}#bootRetry{background:var(--surface-2,#273549)}
+#installDialog{width:min(420px,calc(100% - 28px));max-height:85dvh;overflow:auto;padding:20px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 20px 60px #0006}
+.pwa-status{font-size:11px;color:var(--muted);max-width:200px;line-height:1.35;overflow-wrap:anywhere}.pwa-status:empty{display:none}#bootCode:empty{display:none}#bootCode{display:block;margin-bottom:8px}
+#installDialog::backdrop{background:#0f172a99;backdrop-filter:blur(3px)}.install-head{display:flex;gap:11px;align-items:center}.install-head img{border-radius:12px;flex:none}.install-head strong{font-size:17px}.install-head p{margin:4px 0;line-height:1.5}
+#installSteps{font-size:13px;line-height:1.6;padding-inline-start:22px}#installSteps li{margin-bottom:6px}#installBackup{font-size:11px;line-height:1.5}.install-actions{display:flex;gap:7px;flex-wrap:wrap}.install-actions button{min-height:42px;flex:1}
+@media print{#installDialog,#splash{display:none!important}}
+/* Mobile settings dock — the same controls, never duplicate event handlers. */
+body>header{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+#quickName[readonly]{font-size:13px}#quickName:not([readonly]){font-size:16px}
+#mobileDock[hidden]{display:none!important}
+@media(max-width:600px){
+ body>header{min-height:30px;padding:3px 8px;border-bottom-color:transparent}
+ body>header .brand{font-size:12px;gap:5px}body>header .brand-logo{width:21px;height:21px}
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom) + 54px)}
+ #mobileDock{position:fixed;z-index:34;right:calc(var(--hemo-safe-right) + 8px);bottom:calc(var(--hemo-safe-bottom) + 8px);max-width:calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px);border:1px solid var(--border);border-radius:16px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 6px 24px #0003;padding:3px}
+ #mobileDock .controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:center}
+ #mobileDock:not(.open) .controls{display:flex}
+ #mobileDock:not(.open) .controls>:not(#mobileSettings){display:none!important}
+ #mobileDock.open{width:min(350px,calc(100% - var(--hemo-safe-left) - var(--hemo-safe-right) - 16px));padding:7px}
+ #mobileDock.open #settingsMenu{display:contents}
+ #mobileDock #btnTheme,#mobileDock #profileSelect,#mobileDock [hidden]{display:none!important}
+ #mobileDock .name-edit,#mobileDock #pwaStatus{grid-column:1/-1;min-width:0;order:-3}
+ #mobileDock .name-edit{display:flex;min-height:38px}
+ #mobileDock .name-edit input{width:100%;padding:5px 7px;font-size:13px;min-width:0}
+ #mobileDock .name-edit input:not([readonly]){font-size:16px}
+ #mobileDock #quickRename{min-width:44px;min-height:44px;background:transparent}
+ #mobileDock #pwaStatus{font-size:11px;line-height:1.35;white-space:normal;padding:2px 4px;color:var(--muted)}
+ #mobileDock #btnInstall,#mobileDock #logoutQuick{grid-column:1/-1;order:-2;font-size:12px;min-height:44px}
+ #mobileDock :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){display:grid;place-items:center;min-width:0;width:100%;min-height:44px;padding:4px;border-color:transparent;background:transparent;border-radius:9px}
+ #mobileDock:not(.open) #mobileSettings{width:44px;height:44px;background:var(--surface-2)}
+ #mobileDock #mobileTheme{font-size:20px}#mobileDock #mobileSettings{order:6}#mobileDock #btnLang{font-size:11px;font-weight:650}
+ #mobileDock #btnSound,#mobileDock #btnCheckUpdate{font-size:0}
+ #mobileDock #btnSound::before,#mobileDock #btnCheckUpdate::before{content:"";width:20px;height:20px;display:block;background:currentColor;mask:var(--dock-icon) center/contain no-repeat;-webkit-mask:var(--dock-icon) center/contain no-repeat}
+ #mobileDock #btnSound{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'/%3E%3C/svg%3E")}
+ #mobileDock #btnSound[aria-pressed=false]{color:var(--muted);--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6'/%3E%3C/svg%3E")}
+ #mobileDock #btnCheckUpdate{--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5'/%3E%3C/svg%3E")}
+ #mobileDock.open #mobileSettings{color:var(--accent);background:var(--surface-2)}
+ #mobileDock.open #mobileSettings svg{transform:rotate(45deg);transition:transform .18s ease}
+ #mobileDock.open{animation:dock-enter .18s ease-out}
+ @keyframes dock-enter{from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:none}}
+ #mobileDock #btnCheckUpdate:focus-visible,#mobileDock button:focus-visible{outline:2px solid var(--accent)}
+ body.counter-focus #mobileDock{display:none!important}body.counter-focus:has(#mobileDock:not([hidden])){padding-bottom:var(--hemo-safe-bottom)}
+ #updateBanner{bottom:calc(var(--hemo-safe-bottom) + 64px)}
+}
+@media(prefers-reduced-motion:reduce){#mobileDock.open,#mobileDock.open #mobileSettings svg{animation:none;transition:none}}
+@media print{#mobileDock{display:none!important}}
+
+/* Locale-aware prose without reversing the physical counter or tab order. */
+html[lang="fa"] :is(#calculators,#history,#pwaStatus,.rtl){direction:rtl;text-align:right;unicode-bidi:isolate}
+html[lang="fa"] :is(#calculatorGuide,#esrGuide,#calculators label,#calculators summary,#calculators p.sub,#history label,#history .sub){text-align:start}
+html[lang="fa"] :is(#counter .counter-alert-list,#counter .counter-mode-note,#morphology p.sub,#report .report-heading small,#updateBanner){direction:rtl;text-align:start;unicode-bidi:isolate}
+#calculators :is(input[type=number],.calc-formula,.miller-formula),#calculators .calc-value[dir=ltr],#calculators bdi[dir=ltr]{direction:ltr;unicode-bidi:isolate;text-align:left}
+#calculators input[type=number]{font-variant-numeric:tabular-nums;font-size:16px;min-width:0}
+#calculators output{display:block;color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums;margin:8px 0}
+#calculators .calc-note{font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+#calculators summary{cursor:pointer;font-weight:650}
+#esrGroup{margin-top:12px}
+#esrGroup[open]>summary{margin-bottom:8px}
+#esrCalculatorList{display:grid;gap:6px;margin-top:8px}
+#esrCalculatorList>.card{margin:0;padding:9px 10px;background:var(--surface-2);border-radius:10px}
+#esrCalculatorList>.card>summary{font-size:13px;font-weight:600}
+#csfCalculator .csf-section{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+#csfCalculator .csf-section h4{font-size:13px;margin:0 0 8px}
+#csfCalculator .csf-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+#csfCalculator .csf-fields label{font-size:12px;font-weight:550;min-width:0;display:grid;gap:4px}
+#csfCalculator .csf-fields input{width:100%;padding:8px;min-height:40px}
+#csfCalculator .csf-field-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px}
+#csfCalculator .csf-unit{font-size:11px;color:var(--muted);white-space:nowrap}
+#csfCalculator .csf-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 0}
+#csfCalculator .csf-result{min-width:0;background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:8px;display:grid;gap:4px}
+#csfCalculator .csf-result-label{font-size:11px;color:var(--muted);line-height:1.45}
+#csfCalculator output{margin:0;font-size:15px;direction:ltr;unicode-bidi:isolate;text-align:left}
+#csfCalculator output bdi{white-space:nowrap}
+#csfCalculator .csf-warning{color:var(--warn);font-size:12px;line-height:1.5;margin:6px 0}
+#csfCalculator .csf-warning[hidden]{display:none}
+@media(max-width:350px){#csfCalculator .csf-result{padding:7px 5px}#csfCalculator output{font-size:13px}}
+/* Consistent settings icon vocabulary and direct text entry. */
+#quickName{font-size:16px;min-width:0}
+#quickRename .ui-icon,#mobileTheme .ui-icon,#btnTheme .ui-icon,#mobileSettings .ui-icon,#accountButton .ui-icon{width:20px;height:20px}
+#dockSafeArea{position:fixed;visibility:hidden;pointer-events:none;inset:var(--hemo-safe-top) var(--hemo-safe-right) var(--hemo-safe-bottom) var(--hemo-safe-left)}
+@media(max-width:600px){
+ body:has(#mobileDock:not([hidden])){padding-bottom:calc(var(--hemo-safe-bottom) + 35px)}
+ #mobileDock{left:var(--dock-x,auto);top:var(--dock-y,auto);right:var(--dock-right,8px);bottom:var(--dock-bottom,8px);padding:0;max-width:calc(100% - 12px);touch-action:auto}
+ #mobileDock:not(.open){width:52px;height:52px;border-radius:50%;transition:left .2s cubic-bezier(.2,.8,.2,1),top .2s cubic-bezier(.2,.8,.2,1);touch-action:none}
+ #mobileDock.dragging{transition:none!important}
+ #mobileDock:not(.open) #mobileSettings{width:50px;height:50px;min-width:50px;min-height:50px;border-radius:50%;border:0;background:transparent;touch-action:none;cursor:grab}
+ #mobileDock:not(.open)[data-edge=left] #mobileSettings{padding-left:12px}
+ #mobileDock:not(.open)[data-edge=right] #mobileSettings{padding-right:12px}
+ #mobileDock:not(.open)[data-edge=bottom] #mobileSettings{padding-bottom:12px}
+ #mobileDock.dragging #mobileSettings{padding:0!important;cursor:grabbing}
+ #mobileDock.open{border-radius:18px;padding:8px;animation:dock-fade .16s ease-out;max-height:var(--dock-max-height,calc(100dvh - 16px));overflow:auto;overscroll-behavior:contain}
+ #mobileDock.open .controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;direction:ltr}
+ #mobileDock .name-edit{min-height:44px;background:var(--bg);border-radius:11px;gap:0;align-items:center}
+ #mobileDock .name-edit:focus-within{border-color:var(--accent)}
+ #mobileDock .name-edit input{font-size:16px!important;min-height:44px;padding:7px 9px;border:0;outline:none}
+ #mobileDock #quickRename{width:44px;height:44px;padding:0;display:grid;place-items:center;border:0}
+ #mobileDock :is(#accountButton,#mobileTheme,#mobileSettings,#btnSound,#btnLang,#btnCheckUpdate){height:44px;min-height:44px;border-radius:10px}
+ #mobileDock #btnLang{font-size:0;--dock-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h12M9 3v2M5 8c2 5 5 8 9 10M13 5c-1 6-4 10-10 13M14 21l4-10 4 10m-7-3h6'/%3E%3C/svg%3E")}
+ #mobileDock :is(#btnLang,#btnSound,#btnCheckUpdate)::before{content:"";width:20px;height:20px;display:block;background:currentColor;mask:var(--dock-icon) center/contain no-repeat;-webkit-mask:var(--dock-icon) center/contain no-repeat}
+ #mobileDock #pwaStatus{font-size:11px;max-width:none;line-height:1.5;padding:3px 5px}
+ #mobileDock #mobileSettings svg{transform:none!important}
+ #mobileDock.open #mobileSettings{background:var(--surface-2)}
+ @keyframes dock-fade{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){#mobileDock,#mobileDock.open{animation:none!important;transition:none!important}}
+
+</style></head>
+<body>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.2 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
+    <div id="bootRecovery"><p id="bootHelp">Startup unavailable. Retry online. Your saved counts are not deleted.</p><small id="bootCode" class="sub" aria-live="polite"></small><a id="bootRetry" href="./?hemo_recovery=1">Retry online</a><button type="button" id="bootExport" hidden>Export local recovery backup</button></div>
+    <noscript>Enable JavaScript and retry.</noscript>
+  </div>
+  <dialog id="installDialog" aria-labelledby="installTitle" class="no-print">
+    <div class="install-head"><img src="./assets/icon-192.png" alt="" width="48" height="48"><div><strong id="installTitle">Install HemoCount</strong><p id="installLead" class="sub"></p></div></div>
+    <ol id="installSteps"></ol><p id="installBackup" class="sub"></p><p id="installOfflineStatus" class="sub" role="status"></p>
+    <div class="install-actions"><button id="installNow" type="button" class="primary" hidden>Install</button><button id="installLater" type="button">Continue in browser</button></div>
+  </dialog>
+  <dialog id="authDialog" aria-labelledby="authTitle" dir="ltr">
+    <button id="authLanguage" type="button" aria-label="Change language">فارسی</button>
+    <img class="auth-logo" src="./assets/logo.png" alt="Oligosoft">
+    <h1 id="authTitle">HemoCount</h1>
+    <p class="sub">Sign in to your account or count offline as a guest. / ورود به حساب یا شمارش آفلاین به‌صورت مهمان</p>
+    <form id="authForm">
+      <label>Email / ایمیل<input id="authEmail" type="email" autocomplete="username" required></label>
+      <label>Password / رمز عبور<input id="authPassword" type="password" autocomplete="current-password" required minlength="8"></label>
+      <div class="controls"><button class="primary" type="submit" id="loginButton">Sign in / ورود</button>
+      <button type="button" id="signupButton">Sign up / ثبت‌نام</button></div>
+    </form>
+    <p id="authStatus" role="status" class="sub"></p>
+    <button id="guestButton" type="button">Continue locally / ادامه به‌صورت مهمان</button>
+  </dialog>
+  <aside id="updateBanner" hidden class="update-toast no-print" aria-labelledby="updateTitle">
+    <div class="update-toast-icon" aria-hidden="true">↻</div>
+    <div class="update-toast-content"><strong id="updateTitle" role="status"></strong><p id="updateMessage"></p>
+      <div class="update-toast-actions"><button type="button" id="applyUpdate" class="primary"></button><button type="button" id="deferUpdate"></button></div>
+    </div>
+  </aside>
+  <div id="storageWarning" hidden class="notice no-print" role="alert">Local storage unavailable or changed by another tab — export your active count before leaving.</div>
+  <header>
+    <div class="brand">
+      <span class="brand-logo" title="Oligosoft">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" class="brand-theme-logo" role="img" aria-label="Oligosoft"><g color="currentColor"><path d="M44 34 V466 H350" fill="none" stroke="#C71935" stroke-width="12"/><path d="M150 34 H456 V466" fill="none" stroke="currentColor" stroke-width="12"/><g transform="translate(160 145)" fill="none" stroke="#1054A4" stroke-width="24"><path d="M 42 -42 A 59 59 0 1 0 59 0 H 18" stroke-linejoin="miter"/></g><path d="M254 215 L324 75 L394 215 H366 L324 130 L282 215Z" fill="#C71935"/><circle cx="160" cy="325" r="58" fill="none" stroke="#C71935" stroke-width="26"/><path d="M201 284 A58 58 0 0 1 201 366" fill="none" stroke="currentColor" stroke-width="26"/><path d="M267 278 L293 252 H367 V278 H350 V395 H324 V278Z" fill="#C71935"/><path d="M267 278 L293 252 H350 V395 H324 V278Z" fill="currentColor"/></g></svg>
+        <svg style="display:none" width="20" height="20" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="HemoCount">
+          <circle cx="64" cy="64" r="42" stroke="#38bdf8" stroke-width="12"/>
+          <circle cx="64" cy="64" r="14" fill="#f87171"/>
+        </svg>
+      </span>
+      <span id="netDot" class="dot" title="Online"></span>
+      <span>HemoCount</span>
+    </div>
+    <div class="controls">
+      <button id="accountButton" type="button" title="Profile" aria-label="Profile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
+      <button id="mobileTheme" type="button" aria-label="Toggle theme">☾</button>
+      <button id="mobileSettings" type="button" aria-expanded="false" aria-label="Settings"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+      <div id="settingsMenu"><div class="name-edit"><input id="quickName" aria-label="Operator name" maxlength="100" type="text" inputmode="text" autocomplete="nickname" enterkeyhint="done" dir="auto"><button id="quickRename" type="button" aria-label="Edit name"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 12-12-4-4L5 15z"/></svg></button></div>
+      <select id="profileSelect" style="width:auto;padding:6px 10px;"></select>
+      <button id="btnSound">Sound: ON</button>
+      <button id="btnLang">FA / EN</button>
+      <button id="btnInstall" type="button" hidden>Install app</button>
+      <button id="btnCheckUpdate" type="button">Check for updates</button>
+      <button id="logoutQuick" hidden>Sign out</button>
+      <small id="pwaStatus" role="status" class="pwa-status"></small>
+      </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
+    </div>
+  </header>
+  <aside id="mobileDock" class="no-print" data-edge="right" hidden></aside><span id="dockSafeArea" aria-hidden="true"></span>
+
+  <main>
+    <div class="tabs no-print">
+      <button class="active" data-tab="counter" id="tabCounter">Counter</button>
+      <button data-tab="morphology" id="tabMorph">Morphology</button>
+      <button data-tab="calculators" id="tabCalculators">Calculators</button>
+      <button data-tab="smartReview" id="tabSmartReview">Smart Review</button>
+      <button data-tab="report" id="tabReport">Report</button>
+      <button data-tab="history" id="tabHistory">History & Profile</button>
+    </div>
+
+    <section id="counter" class="panel active">
+<div class="counter-toolbar">
+<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Differential</span><span class="chevron"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
+<button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-1.5-9 .5Zm0 0v14"/></svg></button><button id="counterFocusToggle" type="button" class="counter-prefs-toggle" aria-pressed="false" title="Counting focus" aria-label="Counting focus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
+<div id="counterPrefs" class="counter-expand"><div><div class="card counter-settings-grid"><label id="targetSetting"><span id="targetSettingLabel">Differential target</span><input type="number" id="countTarget" min="1" max="99999" step="1" value="100"></label><label><span id="voiceSettingLabel">Spoken count</span><select id="countVoice"><option value="0">Off</option><option value="10">Every 10</option><option value="25">Every 25</option><option value="50">Every 50</option></select></label><label><span id="vibSettingLabel">Vibration</span><select id="countVibration"><option value="normal">Normal</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label id="columnsSetting"><span id="columnsSettingLabel">Cell columns</span><select id="countColumns"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option></select></label><label id="densitySetting" class="counter-density-setting"><span><span id="densitySettingLabel">Cell size</span> <output id="densityValue" for="countDensity">90%</output></span><input type="range" id="countDensity" min="75" max="140" step="5" value="90" aria-label="Cell size"></label><button id="btnLayout" type="button">Layout: Grid</button><button id="countLayoutEdit" type="button">Arrange cells</button><button id="countLayoutReset" type="button">Reset layout</button><button id="newSample" type="button" style="grid-column:1/-1">New sample</button></div></div></div>
+</div>
+<div class="card" id="counterLayoutEdit" hidden><span id="layoutEditInfo" class="sub">Move cells using the arrows; counting is paused.</span> <button id="layoutEditDone" type="button">Done</button></div>
+<div id="counterDifferential">
+      
+      <dialog id="visualDialog" style="width:min(420px,90vw);background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px"><button id="closeVisual" style="float:right" aria-label="Close">×</button><strong>Differential overview</strong><div id="visualBars"></div></dialog>
+      <div class="card counter-summary">
+        <div class="counter-status-head">
+          <div class="num" id="totalLabel">0 / 100</div>
+          <div class="controls counter-status-controls">
+            <button id="btnUndo" type="button" aria-label="Undo" title="Undo"><span class="counter-action-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5-5 5 5 5M4 10h10a5 5 0 0 1 5 5v3"/></svg></span><span class="counter-action-text">Undo</span></button><button id="btnRedo" type="button" aria-label="Redo" title="Redo"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0-5 5v3"/></svg></button>
+            <button id="btnReset" type="button" aria-label="Reset" title="Reset"><span class="counter-action-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6M4 4v7h7"/></svg></span><span class="counter-action-text">Reset</span></button>
+            <button id="visualDiff" type="button" aria-label="Differential chart" title="Differential chart"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M3 16.5h14M5.5 13.5V9M10 13.5V5.5M14.5 13.5V3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
+          </div>
+          <div class="sub num" id="nrbcLabel">NRBC: 0 / 100 WBC</div>
+        </div>
+        <div class="bar"><i id="progressBar"></i></div>
+        <div class="last-bar">
+          <div id="lastHitLabel" class="sub"><span id="lastHitShort">Last: —</span><span id="lastHitDetail"></span></div>
+          <div class="counter-last-actions">
+            <button id="alertToggle" class="counter-alert-toggle" type="button" aria-expanded="false" aria-controls="clsiAlerts" aria-label="Review alerts" title="Review alerts" hidden><svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true"><path d="M10 2.7 18 16H2L10 2.7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 7v4m0 2.3v.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="alertCount">0</span><span class="counter-alert-chevron" aria-hidden="true">⌄</span></button>
+            <button id="btnDecLast" type="button" aria-label="-1 Last" title="-1 Last"><span class="counter-action-icon" aria-hidden="true">−1</span><span class="counter-action-text">-1 Last</span></button>
+          </div>
+        </div>
+        <div id="clsiAlerts" class="alerts counter-alert-list" hidden></div>
+      </div>
+      <div id="cellContainer"></div></div><div id="counterManual" hidden></div>
+    </section>
+
+    <section id="morphology" class="panel">
+      <div class="card">
+        <div style="display:flex;gap:6px;align-items:center"><input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" /><button type="button" id="atlasMorph">Atlas</button></div>
+        <div id="morphEstimateParking" hidden><div id="pltEstimateControls" class="morph-estimate"><span class="sub" id="pltEstLabel">Platelet Estimate:</span>
+          <button class="plt-btn active" data-plt="Adequate">Adequate</button>
+          <button class="plt-btn" data-plt="Decreased">Decreased</button>
+          <button class="plt-btn" data-plt="Increased">Increased</button>
+        </div></div>
+      </div>
+      <div id="morphList"></div>
+    </section>
+
+    <section id="calculators" class="panel"><div class="card"><strong id="calculatorTitle">Hematology Calculators</strong><p id="calculatorGuide" class="sub">Educational calculation support; verify results against laboratory SOP.</p></div><div id="calculatorList"></div><details id="esrGroup" class="card esr-heading"><summary id="esrTitle">ESR methods</summary><p id="esrGuide" class="sub">Historical estimates; report the measured ESR using your validated method.</p><div id="esrCalculatorList"></div></details><div id="calculatorReferences"></div></section>
+    <section id="smartReview" class="panel no-print"></section>
+    <section id="report" class="panel">
+      <div class="card no-print report-workspace"><div class="report-heading"><strong>Report workspace</strong><small>Peripheral blood smear · Review before release</small></div>
+        <div class="report-fields">
+          <label>Sample ID<input id="sampleId" placeholder="Sample ID" /></label>
+          <label>Patient name · local only<input id="patientName" placeholder="Patient Name (Local Only)" /></label>
+          <label>Uncorrected WBC (×10³/µL)<input id="rawWbc" type="number" min="0" step="0.01" placeholder="Uncorrected WBC (x10³/µL)" /></label>
+        </div>
+        <div class="report-actions">
+          <button class="primary" id="btnSaveCase">Save to Profile</button>
+          <button id="btnCopy">Copy Report</button>
+          <button id="btnPrint">Print / Save PDF</button>
+          <button id="btnJson">Export JSON</button>
+        </div>
+      </div>
+      <div class="report-preview"><div class="report-preview-heading no-print">Report preview</div><pre class="report num" id="reportOut"></pre></div>
+    </section>
+
+    <section id="history" class="panel">
+      <div class="card history-records">
+        <div class="history-heading"><h2 id="historyCardTitle">Saved reports</h2><span id="historyCount" class="history-count" aria-live="polite">0</span></div>
+        <label class="history-search"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="historySearch" type="search" placeholder="Search sample ID or patient" aria-label="Search saved reports" autocomplete="off"></label>
+        <div id="historyList"></div>
+      </div>
+      <details class="card history-settings">
+        <summary><span id="profileCardTitle">Profile and cloud sync</span></summary>
+        <div class="history-fields">
+          <label><span id="profNameLabel">Operator name</span><input id="profName" autocomplete="off"></label>
+          <label><span id="profCodeLabel">Lab ID</span><input id="profCode" autocomplete="off"></label>
+        </div>
+        <label class="history-consent"><input id="syncConsent" type="checkbox"><span id="syncConsentLabel">Sync non-identifying counts only</span></label>
+        <p class="sub" id="privacyNote">Names, sample IDs, morphology and raw WBC stay on this device.</p>
+        <div class="history-actions"><button id="btnAddProfile">New profile</button><button id="btnSyncNow">Sync pending</button></div>
+        <div id="syncStatus" class="history-status sub" role="status"></div>
+      </details>
+      <details class="card history-settings">
+        <summary id="backupTitle">Backup and restore</summary>
+        <div class="history-actions"><button id="btnBackupAll">Backup JSON</button><button id="btnRestoreTrigger">Restore JSON</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
+        <p class="sub" id="backupNote">Backups may contain patient identifiers. Store securely.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="no-print">
+    <div class="footer-inner">
+      <div>
+        <strong>HemoCount Version 3.0.0-beta.2</strong> • <strong>Oligosoft</strong>
+      </div>
+      <div class="footer-links">
+        <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
+        <a id="linkFeedback" href="#" target="_blank" rel="noopener">Send Feedback</a>
+        <a id="linkTelegram" href="https://t.me/oligosoft" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
+          </svg>
+          <span>oligosoft</span>
+        </a>
+        <a href="https://github.com/mrramzy/hemocount-pwa" target="_blank" rel="noopener">GitHub</a>
+        <span class="sub">© 2026 Oligosoft</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- HEMO_BOOT -->
+  <!-- HEMO_APP -->
+  <!-- hemocount-shell-complete -->
+</body>
+</html>

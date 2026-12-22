@@ -1,0 +1,219 @@
+.counter-toolbar{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 42px 42px;gap:6px;margin-bottom:8px;align-items:start}
+.counter-dropdown{min-width:0;position:relative}.counter-dropdown button,.counter-prefs-toggle{width:100%;min-height:42px;text-align:left}
+#counterModeToggle{display:flex;align-items:center;justify-content:space-between;font-weight:650;background:var(--surface);border-radius:10px;padding:9px 12px}
+#counterModeToggle .chevron{transition:transform .22s}#counterModeToggle[aria-expanded=true] .chevron{transform:rotate(180deg)}
+.counter-expand{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .23s ease,opacity .18s ease;visibility:hidden;pointer-events:none}
+.counter-expand.open{grid-template-rows:1fr;opacity:1;visibility:visible;pointer-events:auto}.counter-expand>div{overflow:hidden}
+#counterModeMenu{position:absolute;z-index:12;inset:calc(100% + 4px) 0 auto;background:var(--surface);border-radius:12px;box-shadow:0 10px 26px #0002}#counterModeMenu.open{border:1px solid var(--border)}
+#counterModeMenu button{border:0;border-radius:7px;background:transparent;display:flex;justify-content:space-between;padding:10px 12px;min-height:40px}
+#counterModeMenu button[aria-selected=true]{color:var(--accent);background:var(--surface-2);font-weight:700}
+#counterPrefs{grid-column:1/-1}#counterPrefs>div>.card{margin:0;padding:10px}.counter-prefs-toggle{text-align:center;font-size:19px;background:var(--surface)}
+.counter-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.counter-settings-grid label,.manual-settings label{display:grid;gap:3px;font-size:12px;color:var(--muted)}.counter-settings-grid input,.counter-settings-grid select,.manual-settings input,.manual-settings select{min-height:36px;width:100%;min-width:0;padding:6px;font-size:15px}
+.counter-settings-grid button{min-height:36px}.counter-actions{display:flex;gap:5px;flex-wrap:wrap}.counter-actions button{min-height:36px;flex:1}
+#counterManual .card{padding:12px;margin-bottom:8px}#counterManual .manual-title{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;font-weight:650}
+.manual-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}.manual-metrics>div{background:var(--surface-2);border-radius:8px;padding:8px 5px;text-align:center;min-width:0}.manual-metrics small{display:block;color:var(--muted);font-size:10px}.manual-metrics strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.manual-count-entry{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:7px;align-items:stretch;margin:10px 0}.manual-count-entry button{font-size:24px;min-height:60px}.manual-count-entry input{text-align:center;font-weight:750;font-size:32px;padding:3px;appearance:textfield}.manual-count-entry input::-webkit-inner-spin-button{appearance:none}
+.manual-next{width:100%;min-height:46px;font-size:15px}.manual-strip{display:flex;gap:5px;overflow:auto;padding:5px 0}.manual-strip span{flex:none;font-size:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:5px}.manual-check{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0}.manual-check input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.manual-settings{margin-top:9px;border-top:1px solid var(--border);padding-top:8px}.manual-settings summary{cursor:pointer;font-size:12px;color:var(--muted);padding:6px 0}.manual-settings>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.manual-settings .manual-check{display:flex;grid-column:1/-1}.manual-result{border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--surface-2);margin:10px 0}.manual-result strong{display:block;font-size:23px}.manual-note{font-size:12px;color:var(--muted);line-height:1.4;margin:7px 0}.manual-warning{color:var(--warn);font-size:12px}
+.manual-progress{height:5px;width:100%;accent-color:var(--accent)}.neub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;max-width:270px;margin:8px auto}.neub-grid.five{grid-template-columns:repeat(5,minmax(0,1fr));max-width:300px}.neub-grid button{aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-width:0;padding:2px;background:var(--surface);border-radius:4px}.neub-grid button.selected{background:var(--surface-2);border:1px solid var(--accent)}.neub-grid button.current{box-shadow:inset 0 0 0 2px var(--accent)}.neub-grid button small{font-size:10px;color:var(--muted)}.neub-grid button strong{font-size:16px}.neub-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}.manual-tally-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.manual-tally-grid button{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:48px;text-align:left}.manual-tally-grid button strong{font-size:19px}.manual-tally-grid button small{display:block;font-size:11px;color:var(--muted)}.neub-head .counter-actions{flex:1;flex-wrap:nowrap}.neub-head button{white-space:nowrap}.neub-head #neubSelect{white-space:normal;max-width:43%}
+#counterLayoutEdit{margin-bottom:8px}#counterLayoutEdit button{min-height:34px}#cellContainer .layout-arrange{display:flex;gap:4px;margin-top:4px}#cellContainer .layout-arrange button{flex:1;min-height:30px}#cellContainer .grid-cells[data-columns]{grid-template-columns:repeat(var(--counter-cols),minmax(0,1fr))}.atlas-links{display:grid;gap:6px}.atlas-links a{display:block;padding:8px;border-radius:7px;background:var(--surface-2);color:var(--accent);font-size:13px}
+@media(prefers-reduced-motion:reduce){.counter-expand,#counterModeToggle .chevron{transition:none}}
+
+/* Differential controls: aligned chart action, one compact severity/count disclosure. */
+.counter-status-controls{gap:4px;flex-wrap:nowrap;align-items:center}
+.counter-status-controls button{height:32px;min-width:32px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.counter-status-controls #visualDiff{padding:0 7px}
+#counterDifferential .last-bar{flex-wrap:nowrap;gap:6px}
+#counterDifferential #lastHitLabel{flex:1;min-width:0;overflow-wrap:anywhere}
+.counter-last-actions{display:flex;align-items:center;gap:4px;flex:none}
+.counter-alert-toggle{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:28px;min-width:44px;padding:0 5px;color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--border));font-size:11px;font-weight:650;white-space:nowrap}
+.counter-alert-toggle[data-priority="high"]{color:var(--danger);border-color:var(--danger)}
+.counter-alert-toggle #alertCount{min-width:15px;height:15px;padding:0 3px;border-radius:5px;background:color-mix(in srgb,currentColor 13%,transparent);display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.counter-alert-chevron{font-size:13px;transition:transform .18s}
+.counter-alert-toggle[aria-expanded="true"] .counter-alert-chevron{transform:rotate(180deg)}
+.counter-alert-list{display:grid;gap:5px;max-height:180px;overflow:auto;margin-top:7px}
+.counter-alert-list .alert-chip{border-radius:8px;line-height:1.4;font-size:12px;overflow-wrap:anywhere}
+.counter-alert-list .alert-priority{color:var(--danger);border-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+@media(prefers-reduced-motion:reduce){.counter-alert-chevron{transition:none}}
+
+/* Compact, customizable differential workspace. Safe areas keep controls clear of system UI. */
+:root{--hemo-safe-top:env(safe-area-inset-top,0px);--hemo-safe-right:env(safe-area-inset-right,0px);--hemo-safe-bottom:env(safe-area-inset-bottom,0px);--hemo-safe-left:env(safe-area-inset-left,0px);background:var(--bg)}
+body{padding-top:var(--hemo-safe-top);padding-right:var(--hemo-safe-right);padding-bottom:var(--hemo-safe-bottom);padding-left:var(--hemo-safe-left)}
+body>header{top:var(--hemo-safe-top)!important}
+body main>.tabs{top:calc(var(--hemo-safe-top) + var(--hemo-header-height,52px))}
+#counter .counter-toolbar{grid-template-columns:minmax(0,1fr) 38px 38px 38px;gap:5px;margin-bottom:6px}
+#counter .counter-toolbar:has(#counterFocusToggle[hidden]){grid-template-columns:minmax(0,1fr) 38px 38px}
+#counter .counter-prefs-toggle,#counter #counterModeToggle{min-height:38px;padding:6px}
+#counter .counter-prefs-toggle{display:inline-flex;align-items:center;justify-content:center}
+#counter #counterModeToggle{padding-inline:9px}
+#counterFocusToggle[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--surface-2)}
+#counter .counter-density-setting{grid-column:1/-1;gap:4px}
+#counter .counter-density-setting>span{display:flex;justify-content:space-between;gap:8px}
+#counter #densityValue{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+#counter #countDensity{accent-color:var(--accent);padding:0;min-height:32px;cursor:pointer}
+#counterDifferential .counter-summary{padding:8px;margin-bottom:6px}
+#counterDifferential .counter-status-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 6px}
+#counterDifferential #totalLabel{font-weight:700;font-size:26px;line-height:1.12;min-width:0;overflow-wrap:anywhere}
+#counterDifferential #nrbcLabel{grid-column:1/-1;margin:0;line-height:1.12;font-size:11px}
+#counterDifferential .counter-status-controls{gap:4px}
+#counterDifferential .counter-action-icon{display:none}
+#counterDifferential .bar{margin:6px 0 0;height:5px}
+#counterDifferential .last-bar{margin:5px 0 0;padding-top:4px;min-height:30px}
+#counterDifferential #btnDecLast{min-height:28px;padding:3px 7px;font-size:12px}
+#counterDifferential #cellContainer .grid-cells,#counterDifferential #cellContainer .acc-body{gap:var(--cell-gap,5px)!important;padding:2px}
+#counterDifferential #cellContainer .acc-body[data-columns]{grid-template-columns:repeat(var(--counter-cols),minmax(0,1fr))}
+#counterDifferential #cellContainer :is(.cell-card,.grouped-card){min-width:0;min-height:var(--cell-height,85px);border-radius:8px}
+#counterDifferential #cellContainer .cell-card{padding:var(--cell-pad,6px);gap:2px;justify-content:space-between}
+#counterDifferential #cellContainer .cell-top{gap:2px;flex-wrap:wrap;line-height:1.05}
+#counterDifferential #cellContainer .cell-name{margin:2px 0;min-width:0}
+#counterDifferential #cellContainer .cell-name-en{font-weight:600;font-size:var(--cell-font,11px);line-height:1.15;overflow-wrap:anywhere}
+#counterDifferential #cellContainer .code{font-size:var(--cell-code-font,12px);line-height:1.15;overflow-wrap:anywhere}
+#counterDifferential #cellContainer .cnt{font-size:var(--cell-count-font,21px);line-height:1.05;overflow-wrap:anywhere}
+#counterDifferential #cellContainer .sub{font-size:var(--cell-sub-font,10px);line-height:1.13;overflow-wrap:anywhere}
+#counterDifferential #cellContainer .cell-actions{margin:0;gap:2px}
+#counterDifferential #cellContainer .btn-minus{height:var(--cell-minus-size,30px);min-width:var(--cell-minus-size,30px);padding:0 3px;flex:none;display:inline-flex;justify-content:center;align-items:center}
+#counterDifferential #cellContainer .grouped-badge{font-size:var(--cell-count-font,21px);padding:3px}
+#counterDifferential #cellContainer .grouped-mid{padding:var(--cell-pad,6px)}
+#counterDifferential #cellContainer .grouped-foot{padding:3px var(--cell-pad,6px);font-size:var(--cell-sub-font,10px)}
+body.counter-focus>header,body.counter-focus main>.tabs,body.counter-focus>footer{display:none!important}
+body.counter-focus main{padding-top:4px}
+body.counter-focus #counter.active .counter-toolbar{position:sticky;top:var(--hemo-safe-top);z-index:9;background:var(--bg);padding:4px 0}
+@media(max-width:600px){
+ body>header{min-height:42px;padding:3px 7px}body>header button{min-height:34px}
+ body main>.tabs{padding:3px;gap:3px;margin-bottom:5px}
+ body main>.tabs button,body main>.tabs.is-floating button{min-height:38px;padding:4px 0}
+ body main>.tabs button::before{width:20px;height:20px}
+ #counterDifferential .counter-summary{padding:6px}
+ #counterDifferential #totalLabel{font-size:clamp(18px,6.3vw,25px)}
+ #counterDifferential .counter-status-controls button{height:34px;min-width:34px;padding:0 5px;font-size:19px}
+ #counterDifferential .counter-action-icon{display:inline}
+ #counterDifferential .counter-action-text,#counterDifferential #lastHitDetail{display:none}
+ #counterDifferential #btnDecLast{min-width:34px;font-size:13px;font-weight:650}
+ #counterDifferential #lastHitLabel{white-space:normal;font-size:11px}
+}
+@media(max-width:340px){
+ #counter .counter-toolbar{grid-template-columns:minmax(0,1fr) 34px 34px 34px;gap:4px}
+ #counter .counter-toolbar:has(#counterFocusToggle[hidden]){grid-template-columns:minmax(0,1fr) 34px 34px}
+ #counterDifferential .counter-status-controls button{height:32px;min-width:32px}
+}
+/* Follow the active theme in the system safe area, even in focus mode.
+   OS status-bar glyph contrast is selected by the platform. */
+body::before{content:"";position:fixed;inset:0 0 auto;height:var(--hemo-safe-top);background:var(--bg);pointer-events:none;z-index:40}
+/* Fast taps must remain separate count events, not a browser double-tap zoom.
+   Keep normal scrolling and two-finger accessibility zoom available. */
+html,body{touch-action:manipulation}
+button,summary,.cell-card,.grouped-card{touch-action:manipulation}
+#counter :is(.cell-card,.grouped-card,button){-webkit-user-select:none;user-select:none}
+@media(pointer:coarse){
+ .counter-settings-grid :is(input:not([type=range]),select),.manual-settings :is(input,select,textarea){font-size:16px}
+}
+#counterDifferential #cellContainer :is(.cell-actions,.grouped-foot){flex-wrap:wrap}
+/* Field reticulocytes, compact details and localized update notification. */
+.retic-method label,.retic-denominator label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+.retic-method select,.retic-denominator input{width:100%;min-height:40px;min-width:0;font-size:16px}
+.retic-field-head{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 6px;flex-wrap:wrap}
+.retic-estimated{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.retic-estimated input{width:18px;height:18px;accent-color:var(--accent)}
+.retic-cell-label{display:block;margin-top:10px;font-size:12px;color:var(--muted)}
+.lymphoid-counter{margin-top:8px;padding:7px 0}
+.lymphoid-counter>summary{cursor:pointer;display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:13px;font-weight:650;min-height:40px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;list-style:none}
+.lymphoid-counter>summary::-webkit-details-marker{display:none}
+.lymphoid-counter>summary::after{content:"⌄";color:var(--muted)}
+.lymphoid-counter[open]>summary::after{transform:rotate(180deg)}
+.lymphoid-counter>summary span:first-child{flex:1}
+.lymphoid-counter>p{padding:0 8px;margin:8px 0}
+.update-toast{position:fixed;z-index:70;inset:auto max(10px,env(safe-area-inset-right)) max(12px,calc(env(safe-area-inset-bottom) + 8px)) auto;max-width:min(360px,calc(100vw - 20px));width:360px;display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 8px 32px #0004}
+.update-toast-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface-2);color:var(--accent);font-size:22px}
+.update-toast-content{flex:1;min-width:0}.update-toast-content strong{font-size:14px}
+.update-toast-content p{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.5}
+.update-toast-actions{display:flex;gap:6px}.update-toast-actions button{min-height:36px;padding:6px 12px;font-size:12px}
+
+/* Focused toolbar and localized history — preserve the ODS floating tab motion. */
+.ui-icon{width:20px;height:20px;display:block;flex:none;pointer-events:none}
+#accountButton,#mobileSettings,#mobileTheme,#btnTheme{align-items:center;justify-content:center;min-width:38px;padding:7px}
+#accountButton{display:inline-flex}
+#mobileSettings .ui-icon{width:19px;height:19px}
+body main>.tabs{margin-bottom:12px}
+#counter .counter-toolbar{margin-bottom:12px;column-gap:7px;row-gap:0}
+#counter .counter-toolbar:has(#counterPrefs.open){row-gap:7px}
+#counter .counter-prefs-toggle{display:grid;place-items:center;padding:0;min-height:42px;border-color:transparent;background:var(--surface-2);color:var(--muted)}
+#counter .counter-prefs-toggle:is([aria-expanded=true],[aria-pressed=true]){color:var(--accent);border-color:var(--accent);background:var(--surface)}
+#counterModeToggle .ui-icon{width:16px;height:16px;color:var(--muted)}
+#counterModeToggle{min-width:0;gap:6px}
+#counterModeLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#counterDifferential .counter-status-controls button{border-color:transparent;background:transparent;color:var(--muted)}
+#counterDifferential .counter-status-controls button:is(:hover,:focus-visible){background:var(--surface-2);border-color:var(--border);color:var(--text)}
+#counterDifferential .counter-status-controls #btnReset{margin-inline-start:3px}
+#counterDifferential .counter-action-icon{display:inline-flex}
+#counterDifferential .counter-status-controls .counter-action-text{display:none}
+#counterDifferential .counter-summary{margin-bottom:10px}
+#history{font-size:13px;line-height:1.55}
+#history .card{padding:12px}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.history-heading h2{font-size:16px;font-weight:650;margin:0}
+.history-count{font-size:12px;font-variant-numeric:tabular-nums;background:var(--surface-2);color:var(--muted);padding:3px 8px;border-radius:7px;white-space:nowrap}
+.history-search{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding-inline:10px;color:var(--muted);margin-bottom:6px}
+.history-search input{width:100%;min-width:0;border:0;background:transparent;padding:9px 0;font:inherit;min-height:40px;color:var(--text);outline:none}
+.history-search:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+.history-search .ui-icon{width:17px;height:17px}
+#history .hist-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;margin:0}
+.history-item-info{min-width:0;flex:1}
+.history-item-title{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+.history-item-meta{display:flex;gap:5px 8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}
+.history-badge{padding:1px 6px;border-radius:6px;border:1px solid var(--border);white-space:nowrap}
+.history-badge[data-state=pending]{color:var(--warn)}
+.history-badge[data-state=cloud]{color:var(--accent)}
+.history-item-actions{display:flex;gap:4px;flex:none;align-items:center}
+#history button{font-size:12px;font-weight:550;min-height:38px}
+.history-item-actions button[data-act=del]{display:grid;place-items:center;width:38px;padding:0;background:transparent;border-color:transparent;color:var(--muted)}
+.history-item-actions button[data-act=del]:hover{color:var(--danger)}
+.history-empty{padding:24px 4px;text-align:center;color:var(--muted)}
+.history-settings summary{font-size:14px;font-weight:650;cursor:pointer}
+.history-settings[open] summary{margin-bottom:10px}
+.history-fields,.history-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.history-fields label{display:grid;gap:4px;color:var(--muted);font-size:12px;min-width:0}
+.history-fields input{width:100%;min-width:0;min-height:40px;font-size:14px}
+.history-consent{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px}
+.history-consent input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--accent)}
+#history .sub{font-size:12px;line-height:1.6}
+.history-status{padding-top:8px;margin-top:8px;border-top:1px solid var(--border)}
+.esr-heading{margin-top:18px}
+#esrCalculatorList output{display:block;font-weight:650;font-variant-numeric:tabular-nums;margin:8px 0;color:var(--accent)}
+#esrCalculatorList .sub{line-height:1.6}
+@media(max-width:600px){
+  #mobileSettings,#mobileTheme{display:inline-flex}
+  body>header :is(#accountButton,#mobileSettings,#mobileTheme){min-width:40px;min-height:40px}
+  body main>.tabs{margin-bottom:12px}
+  #counter .counter-toolbar{margin-bottom:10px;column-gap:6px}
+  #counter .counter-prefs-toggle{min-height:42px}
+  #counterDifferential .counter-status-controls button{min-width:35px;height:36px;padding:0 6px}
+  #counterDifferential .counter-status-controls .ui-icon{width:18px;height:18px}
+  #history .history-search input,#history .history-fields input{font-size:16px}
+}
+@media(max-width:340px){#counter .counter-toolbar{column-gap:4px}#counter .counter-prefs-toggle{min-height:40px}}
+@media(max-width:600px){header.settings-open #settingsMenu #logoutQuick:not([hidden]){min-height:38px;font-size:13px;color:var(--danger)}}
+
+/* Targeted UX corrections: one profile icon, original theme-adaptive brand,
+   clear Miller worksheet and horizontal tab gestures without losing vertical scroll. */
+#accountButton::before{content:none;display:none}
+.brand-logo{color:#f2f5f8;background:var(--bg)}
+[data-theme=light] .brand-logo{color:#101419}
+.brand-theme-logo{width:88%;height:88%;display:block;flex:none}
+#calculatorReferences{margin-top:12px}
+#calculatorReferences .sub{margin:0 2px 8px;overflow-wrap:anywhere}
+.miller-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
+.miller-results>div{background:var(--surface-2);border-radius:8px;padding:8px;min-width:0}
+.miller-results span{display:block;font-size:11px;color:var(--muted)}
+#esrCalculatorList .miller-results output{margin:3px 0 0;overflow-wrap:anywhere}
+.miller-formula:empty{display:none}
+main .panel.active,.tabs{touch-action:pan-y pinch-zoom}
+main .panel.active :is(summary,.cell-card,.grouped-card),.tabs button{user-select:none;-webkit-user-select:none}
+
+/* Gesture feedback: no horizontal page scroll, tracking feels immediate, and
+   only the destination panel animates after a successful gesture. */
+html{overflow-x:clip}
+main .panel.swipe-tracking{transform:translate3d(var(--hemo-swipe-offset,0px),0,0);will-change:transform}
+main .panel.swipe-enter{animation:hemo-swipe-enter .16s cubic-bezier(.2,.75,.2,1) both}
+main .panel.swipe-enter.swipe-tracking{animation:none}
+@keyframes hemo-swipe-enter{from{transform:translate3d(var(--hemo-swipe-enter,0px),0,0);opacity:.9}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){main .panel.swipe-tracking{transform:none}main .panel.swipe-enter{animation:none}}
