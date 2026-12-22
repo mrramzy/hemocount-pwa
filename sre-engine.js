@@ -114,7 +114,7 @@ function analyze(cbc={},counts={},options={}){
  if(analyzer.differentialIncomplete===true)emit("ISLH_16","ISLH-2005","Perform manual differential and smear review.",{origin:"analyzer"});
  const morphology=options.morphology||{};
  // Translate actual HemoCount morphology IDs while preserving legacy API aliases.
- const icshGraded=["sphero","target","ellipto","sickle","aniso","micro","macro","hypo","polychrom","acantho","bite","blister","burr","contracted","oval","stomato","tear",
+ const icshGraded=["sphero","target","ellipto","sickle","aniso","micro","macro","hypo","polychrom","acantho","bite","blister","burr","contracted","oval","stomato","tear","oval_macro","hj","baso_stip","pappen","dohle","toxic_vac","toxic_gran","agranular","giant_plt",
  "spherocytes","targetCells","giantPlatelets","hypogranularNeutrophils","elliptocytes","sickleCells"];
  for(const [key,grade] of Object.entries(morphology)){
   if(icshGraded.includes(key)&&["1+","4+"].includes(grade))emit("MORPH_GRADE_REVIEW","ICSH-2015","Review grading against the laboratory morphology SOP; ICSH 2015 specifies moderate/many for this feature.",{key,grade});

@@ -87,3 +87,35 @@
 #smartReview .sre-reference .sre-muted{font-size:.72rem}
 #smartReview .sre-field-range{color:var(--muted);font-size:.65rem;line-height:1.35;overflow-wrap:anywhere}
 #smartReview :is(.sre-field-range,input)[data-state=low],#smartReview :is(.sre-field-range,input)[data-state=high]{color:var(--warn)}
+
+/* Clinical guides keep existing morphology buttons compact. */
+#smartReview .sre-shell[hidden],#csfSmartReview[hidden],#csfSmartReview [hidden]{display:none!important}
+#morphList .morph-guide-btn{display:inline-block;font-size:11px;font-weight:600;min-height:28px;padding:2px 6px;margin:2px 4px 0 0;background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:7px;box-shadow:none}
+.morph-evidence{display:block;color:var(--accent);font-size:11px;overflow-wrap:anywhere;direction:ltr}
+.clinical-dialog{box-sizing:border-box;width:min(94vw,480px);max-height:85dvh;overflow:auto;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:18px;box-shadow:0 12px 40px #0005}
+.clinical-dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+.clinical-dialog h3{margin:0 0 7px;padding-inline-end:38px}
+.clinical-close{float:inline-end;min-width:36px;min-height:36px}
+.clinical-grade-scale,.clinical-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}
+.clinical-grade-scale{grid-template-columns:repeat(auto-fit,minmax(75px,1fr));direction:ltr}
+.clinical-grade-scale>div{border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.clinical-grade-scale small,.clinical-field span{display:block;font-size:12px}
+.clinical-field{display:grid;gap:4px;min-width:0}
+.clinical-field input,.clinical-field select{box-sizing:border-box;width:100%;min-width:0;padding:9px;min-height:40px}
+.clinical-field input{direction:ltr;text-align:start}
+.clinical-check{display:flex;align-items:center;gap:8px;font-size:12px;margin:8px 0}
+.clinical-check input{flex:0 0 auto;width:18px;height:18px}
+.clinical-output{font-size:13px;border:1px solid var(--border);border-radius:10px;padding:10px;margin-block:8px;line-height:1.55;overflow-wrap:anywhere}
+.clinical-output p{margin:4px 0 8px}
+.clinical-alert{color:var(--danger,#d65c5c);font-weight:650}
+.clinical-primary{background:var(--accent);color:var(--surface);font-weight:650;min-height:42px}
+.clinical-source{font-size:11px;direction:ltr;text-align:start;margin:8px 0 0}
+.clinical-source a{color:var(--accent)}
+.clinical-modes{display:flex;gap:7px;max-width:1100px;margin:0 auto 10px}
+.clinical-modes button{flex:1;min-height:42px;font-size:13px}
+.clinical-modes button.active{border-color:var(--accent);color:var(--accent);background:var(--glow)}
+.clinical-csf{max-width:780px;margin:auto}
+.clinical-actions{display:flex;flex-wrap:wrap;gap:8px}
+.clinical-actions button{flex:1;min-height:40px}
+#clinicalCsfDraft{box-sizing:border-box;width:100%;font-size:13px;resize:vertical;min-height:140px}
+#clinicalCsfJump{margin:10px 0;min-height:40px}

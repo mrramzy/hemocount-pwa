@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.2-20261223g" />
+  <meta name="hemo-build" content="3.0.0-beta.2-20261223-morphcsf1" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-EPFvIxjKbt9An0vvvOWHU4qMU4l1NQ+4k/8HRRjHa8E='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-zgOKvm90ndR65ZymGkmDrko8EduZxSd4OujrVy/pp+k='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -345,6 +345,38 @@ main .panel.swipe-enter.swipe-tracking{animation:none}
 #smartReview .sre-reference .sre-muted{font-size:.72rem}
 #smartReview .sre-field-range{color:var(--muted);font-size:.65rem;line-height:1.35;overflow-wrap:anywhere}
 #smartReview :is(.sre-field-range,input)[data-state=low],#smartReview :is(.sre-field-range,input)[data-state=high]{color:var(--warn)}
+
+/* Clinical guides keep existing morphology buttons compact. */
+#smartReview .sre-shell[hidden],#csfSmartReview[hidden],#csfSmartReview [hidden]{display:none!important}
+#morphList .morph-guide-btn{display:inline-block;font-size:11px;font-weight:600;min-height:28px;padding:2px 6px;margin:2px 4px 0 0;background:transparent;color:var(--accent);border:1px solid var(--border);border-radius:7px;box-shadow:none}
+.morph-evidence{display:block;color:var(--accent);font-size:11px;overflow-wrap:anywhere;direction:ltr}
+.clinical-dialog{box-sizing:border-box;width:min(94vw,480px);max-height:85dvh;overflow:auto;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);padding:18px;box-shadow:0 12px 40px #0005}
+.clinical-dialog::backdrop{background:#0008;backdrop-filter:blur(4px)}
+.clinical-dialog h3{margin:0 0 7px;padding-inline-end:38px}
+.clinical-close{float:inline-end;min-width:36px;min-height:36px}
+.clinical-grade-scale,.clinical-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}
+.clinical-grade-scale{grid-template-columns:repeat(auto-fit,minmax(75px,1fr));direction:ltr}
+.clinical-grade-scale>div{border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.clinical-grade-scale small,.clinical-field span{display:block;font-size:12px}
+.clinical-field{display:grid;gap:4px;min-width:0}
+.clinical-field input,.clinical-field select{box-sizing:border-box;width:100%;min-width:0;padding:9px;min-height:40px}
+.clinical-field input{direction:ltr;text-align:start}
+.clinical-check{display:flex;align-items:center;gap:8px;font-size:12px;margin:8px 0}
+.clinical-check input{flex:0 0 auto;width:18px;height:18px}
+.clinical-output{font-size:13px;border:1px solid var(--border);border-radius:10px;padding:10px;margin-block:8px;line-height:1.55;overflow-wrap:anywhere}
+.clinical-output p{margin:4px 0 8px}
+.clinical-alert{color:var(--danger,#d65c5c);font-weight:650}
+.clinical-primary{background:var(--accent);color:var(--surface);font-weight:650;min-height:42px}
+.clinical-source{font-size:11px;direction:ltr;text-align:start;margin:8px 0 0}
+.clinical-source a{color:var(--accent)}
+.clinical-modes{display:flex;gap:7px;max-width:1100px;margin:0 auto 10px}
+.clinical-modes button{flex:1;min-height:42px;font-size:13px}
+.clinical-modes button.active{border-color:var(--accent);color:var(--accent);background:var(--glow)}
+.clinical-csf{max-width:780px;margin:auto}
+.clinical-actions{display:flex;flex-wrap:wrap;gap:8px}
+.clinical-actions button{flex:1;min-height:40px}
+#clinicalCsfDraft{box-sizing:border-box;width:100%;font-size:13px;resize:vertical;min-height:140px}
+#clinicalCsfJump{margin:10px 0;min-height:40px}
 
 </style>
   <style>
@@ -1420,6 +1452,117 @@ const HemoCountVoice=(()=>{
 if(typeof module!=='undefined')module.exports=HemoCountVoice;
 
 ;
+/* HemoCount module: clinical-guides.js */
+/* Offline decision support. ICSH 2015 Table 1; ICSH 2021 schistocytes; WHO 2025 meningitis. */
+(function(root){
+"use strict";
+const rules=Object.create(null);
+const group=(ids,min,upper,kind="RBC")=>ids.split(" ").forEach(id=>rules[id]=Object.freeze({min,upper,kind}));
+group("aniso micro macro hypo",11,20);
+group("oval_macro",2,5);
+group("polychrom acantho burr ellipto oval sphero stomato target tear baso_stip",5,20);
+group("bite blister contracted sickle",1,2);
+group("hj pappen",2,3);
+group("schisto",1,2);
+group("dohle",2,4,"NEUT");
+group("toxic_gran toxic_vac agranular",4,8,"NEUT");
+group("giant_plt",11,20,"PLT");
+Object.freeze(rules);
+const number=v=>typeof v==="number"&&Number.isFinite(v)?v:typeof v==="string"&&v.trim()!==""&&Number.isFinite(Number(v))?Number(v):null;
+function grade(id,found,examined,adequate=false){
+ const r=rules[id],f=number(found),n=number(examined);
+ if(!r)return {status:"unsupported"};
+ if(!Number.isSafeInteger(f)||!Number.isSafeInteger(n)||n<=0||f<0||f>n)return {status:"invalid"};
+ const percent=100*f/n;
+ if(r.kind==="RBC"?n<1000:adequate!==true)return {status:"insufficient",percent};
+ return {status:"ok",percent,grade:f===0?null:percent>r.upper?"3+":percent>=r.min?"2+":id==="schisto"?"1+":"Present"};
+}
+function cleanEvidence(input,grades){
+ const out={};
+ for(const id of Object.keys(rules)){
+  const e=input?.[id];if(!e||e.scheme!=="ICSH2015")continue;
+  const r=grade(id,e.found,e.examined,e.adequate);
+  if(r.status==="ok"&&r.grade&&r.grade===grades?.[id])out[id]={scheme:"ICSH2015",found:Number(e.found),examined:Number(e.examined),adequate:e.adequate===true};
+ }
+ return out;
+}
+function evidenceText(id,e,g,fa=false){
+ const v=cleanEvidence({[id]:e},{[id]:g})[id];if(!v)return "";
+ const p=(100*v.found/v.examined).toLocaleString("en-US",{maximumFractionDigits:4});
+ return " ("+v.found+"/"+v.examined+" = "+p+"%; ICSH 2015"+(g==="Present"?(fa?"؛ زیر آستانه گریدبندی":"; below grading threshold"):"")+")";
+}
+const cues={
+ micro:["Smaller RBCs; correlate with MCV; distinguish from small dense spherocytes.","گلبول‌های قرمز کوچک‌تر؛ با MCV تطبیق دهید و از اسفروسیت کوچک و متراکم افتراق دهید."],
+ macro:["Large RBCs; distinguish round from oval macrocytes; correlate with MCV.","گلبول‌های قرمز بزرگ؛ نوع گرد و ماکرو-اوال را افتراق دهید و MCV را بررسی کنید."],
+ oval_macro:["Large oval RBCs; assess hypersegmented neutrophils and clinical context.","گلبول قرمز بزرگ و بیضوی؛ نوتروفیل هیپرسگمانته و زمینه بالینی بررسی شود."],
+ aniso:["Variation in RBC size; correlate with RDW.","اختلاف اندازه گلبول‌های قرمز؛ با RDW تطبیق دهید."],
+ hypo:["Increased central pallor (more than one third of diameter); correlate with MCH.","افزایش رنگ‌پریدگی مرکزی (بیش از یک‌سوم قطر)؛ با MCH تطبیق دهید."],
+ target:["Central hemoglobinized area surrounded by pallor and a peripheral rim. Consider hemoglobinopathy and other causes.","مرکز هموگلوبینه، حلقه روشن و حاشیه رنگی؛ هموگلوبینوپاتی و علل دیگر بررسی شوند."],
+ sphero:["Dense round RBCs lacking central pallor; consider hemolysis workup when appropriate.","گلبول گرد و متراکم بدون رنگ‌پریدگی مرکزی؛ در صورت تناسب، بررسی همولیز مدنظر باشد."],
+ ellipto:["Elongated oval or cigar-shaped RBCs; distinguish pencil cells and assess distribution.","گلبول کشیده یا سیگاری‌شکل؛ از پنسل سل افتراق دهید و توزیع را بررسی کنید."],
+ oval:["Oval RBCs; note size and accompanying abnormalities.","گلبول بیضوی؛ اندازه و یافته‌های همراه را بررسی کنید."],
+ pencil:["Thin elongated RBCs; may accompany iron deficiency; describe according to local SOP.","گلبول باریک و کشیده؛ ممکن است همراه فقر آهن باشد؛ طبق SOP گزارش کنید."],
+ tear:["Teardrop-shaped RBCs; distinguish preparation artefact (tails oriented alike).","گلبول اشکی؛ از آرتیفکت تهیه لام با جهت یکسان دم‌ها افتراق دهید."],
+ schisto:["Fragments with sharp angles/straight borders, including appropriate helmet forms. Count each qualifying RBC once; report the percentage. ICSH 2021: >1% in adults/term neonates, >5% in preterm neonates is suspicious in context.","قطعات دارای زاویه تیز یا لبه مستقیم، از جمله فرم‌های هلمت واجد معیار؛ هر سلول را یک بار بشمارید و درصد را گزارش کنید. طبق ICSH 2021 بیش از ۱٪ در بزرگسال/نوزاد ترم و بیش از ۵٪ در نوزاد نارس در زمینه مناسب مشکوک است."],
+ helmet:["Assess as a potential schistocyte by ICSH criteria; avoid duplicate counts.","در صورت داشتن معیار ICSH به‌عنوان شیستوسیت بررسی شود؛ از شمارش تکراری پرهیز کنید."],
+ sickle:["Elongated curved RBCs with pointed ends; confirm with appropriate hemoglobin studies.","گلبول کشیده خمیده با انتهای نوک‌تیز؛ با بررسی مناسب هموگلوبین تأیید شود."],
+ acantho:["Irregularly spaced projections of unequal length.","زوائد نامنظم با فاصله و طول متفاوت."],
+ burr:["Numerous short, regularly spaced projections; consider artefact.","زوائد کوتاه و نسبتاً منظم؛ آرتیفکت بررسی شود."],
+ stomato:["Slit-like central pallor; assess preparation artefact.","رنگ‌پریدگی مرکزی شکاف‌مانند؛ آرتیفکت بررسی شود."],
+ bite:["One or more semicircular defects at the RBC edge.","یک یا چند فرورفتگی نیم‌دایره‌ای در حاشیه RBC."],
+ blister:["Peripheral clear vacuole-like area with displaced hemoglobin.","ناحیه روشن حاشیه‌ای شبیه تاول با جابه‌جایی هموگلوبین."],
+ contracted:["Dense irregularly contracted RBCs; assess alongside other hemolytic changes.","گلبول متراکم و منقبض نامنظم؛ همراه سایر تغییرات همولیتیک بررسی شود."],
+ polychrom:["Blue-grey staining of young RBCs; correlate with reticulocyte count.","رنگ آبی خاکستری گلبول جوان؛ با شمارش رتیکولوسیت تطبیق دهید."],
+ poikilo:["Variation in shape; identify and report the specific shapes where possible.","اختلاف شکل؛ تا حد امکان شکل‌های مشخص را جداگانه گزارش کنید."],
+ hyper:["Reduced or absent central pallor; assess cell shape, staining and MCHC before interpretation.","کاهش یا فقدان رنگ‌پریدگی مرکزی؛ شکل سلول، رنگ‌آمیزی و MCHC بررسی شود."],
+ ghost:["Pale residual RBC membranes; exclude preparation artefact.","غشاهای رنگ‌پریده باقیمانده RBC؛ آرتیفکت بررسی شود."],
+ pinched:["RBC with a constriction or mushroom-like outline; document shape and other findings.","گلبول قرمز با فرورفتگی یا شکل قارچی؛ شکل و یافته‌های همراه ثبت شود."],
+ hj:["Discrete round nuclear remnant, typically a single dense inclusion.","باقی‌مانده گرد و متراکم هسته، معمولاً به‌شکل یک انکلوزیون."],
+ baso_stip:["Multiple fine or coarse blue-purple cytoplasmic granules.","گرانول‌های متعدد ریز یا درشت آبی ـ بنفش سیتوپلاسمی."],
+ pappen:["Small clustered granules, often peripheral; iron stain can confirm.","گرانول‌های کوچک خوشه‌ای، اغلب محیطی؛ رنگ‌آمیزی آهن می‌تواند تأیید کند."],
+ rouleaux:["Coin-stack arrangement; distinguish true agglutination.","آرایش سکه‌ای؛ از آگلوتیناسیون واقعی افتراق دهید."],
+ agglut:["Irregular RBC clusters; correlate with analyzer and sample checks.","خوشه‌های نامنظم RBC؛ با فلگ دستگاه و کنترل نمونه تطبیق دهید."]
+};
+function csf(input={}){
+ const values={},errors=[];
+ for(const k of ["wbc","rbc","protein","glucose","blood","neut","lymph","other"]){
+  const v=input[k],n=number(v);
+  if(v!=null&&String(v).trim()!==""&&(n===null||n<0||(["neut","lymph","other"].includes(k)&&n>100)||k==="blood"&&n===0))errors.push(k);
+  else if(n!==null)values[k]=n;
+ }
+ const has=k=>Object.hasOwn(values,k),v=values,fullDiff=["neut","lymph","other"].every(has),anyDiff=["neut","lymph","other"].some(has);
+ if(fullDiff&&Math.abs(v.neut+v.lymph+v.other-100)>0.01)errors.push("diff");
+ if(fullDiff&&v.wbc===0)errors.push("zeroDiff");
+ const ratio=has("glucose")&&has("blood")&&v.blood>0?v.glucose/v.blood:null;
+ const adult=input.population==="adult",paired=input.paired===true,comments=[],flags=[];
+ if(input.gram==="seen")flags.push("gram");
+ if(!adult)comments.push("scope");
+ if(anyDiff&&!fullDiff)comments.push("incompleteDiff");
+ if(ratio!==null&&!paired)comments.push("unpaired");
+ if(errors.length)return {values,errors,ratio,ratioConfirmed:false,comments,flags};
+ if(!adult)return {values,errors,ratio,ratioConfirmed:false,comments,flags};
+ const low=paired&&ratio!==null&&ratio<=.4, borderline=paired&&ratio!==null&&ratio>.4&&ratio<.5, preserved=paired&&ratio!==null&&ratio>=.5&&ratio<=.8;
+ const pleo=has("wbc")&&v.wbc>5,protein=has("protein")&&v.protein>45,rbc=has("rbc")&&v.rbc>5;
+ if(has("wbc"))comments.push(pleo?"wbcHigh":"wbcWithin");
+ if(protein)comments.push("proteinHigh");
+ if(rbc)comments.push("rbcHigh");
+ if(low)comments.push("ratioLow");
+ if(borderline)comments.push("ratioBorder");
+ if(pleo&&fullDiff&&v.neut>50&&low&&protein){flags.push("bacterial");comments.push("bacterial");}
+ else if(pleo&&fullDiff&&v.lymph>50&&low&&protein)comments.push("lymphLow");
+ else if(pleo&&fullDiff&&v.lymph>50&&preserved&&has("protein"))comments.push("viralPossible");
+ else if(pleo&&fullDiff&&v.neut>50)comments.push("neutPattern");
+ else if(pleo&&fullDiff&&v.lymph>50)comments.push("lymphPattern");
+ if(input.gram==="none")comments.push("gramNegative");
+ comments.push("limits");
+ return {values,errors,ratio,ratioConfirmed:paired,comments,flags};
+}
+const api=Object.freeze({rules,cues,grade,cleanEvidence,evidenceText,csf});
+if(typeof module==="object"&&module.exports)module.exports=api;
+root.HemoClinical=api;
+})(globalThis);
+
+;
 /* HemoCount module: app.js */
 // Configurable Support & Community Links (edit here without touching HTML)
 const APP_CONFIG = {
@@ -1510,7 +1653,8 @@ const MORPH = [
   ["RBC Size", "اندازه RBC", true, [
     ["aniso", "Anisocytosis", "آنیزوسیتوز"],
     ["micro", "Microcytosis", "میکروسیتوز"],
-    ["macro", "Macrocytosis", "ماکروسیتوز"]
+    ["macro", "Macrocytosis", "ماکروسیتوز"],
+    ["oval_macro", "Oval Macrocytes", "ماکرو-اوالوسیت"],
   ]],
   ["RBC Chromia", "رنگ‌پذیری RBC", true, [
     ["hypo", "Hypochromia", "هیپوکرومی"],
@@ -1597,7 +1741,7 @@ let lastStored = null;
 let syncBusy = false, syncMessage = "";
 const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",layout:"grid",columns:"auto",density:90,order:WBC.map(c=>c.id),customLabels:["Cell A","Cell B","Cell C"]}});
 const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,vibrationUnified:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
-const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
+const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},morphEvidence:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
 const uuid = () => crypto.randomUUID();
 const validUuid = id => typeof id==="string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 function validDensity(v){return Number.isInteger(v)&&v>=75&&v<=140&&v%5===0?v:90;}
@@ -1619,8 +1763,9 @@ function cleanSession(value={}) {
   result.lastId=result.history.at(-1)||null;
   for(const [, , graded, items] of MORPH) for(const [id] of items) {
     const v=value.grades?.[id];
-    if((graded?["1+","2+","3+","4+"]:["Present","+"]).includes(v))result.grades[id]=v;
+    if((graded?["1+","2+","3+","4+","Present"]:globalThis.HemoClinical?.rules[id]?["Present","+","2+","3+"]:["Present","+"]).includes(v))result.grades[id]=v;
   }
+  result.morphEvidence=globalThis.HemoClinical?.cleanEvidence(value.morphEvidence,result.grades)||{};
   result.plt=["Adequate","Decreased","Increased"].includes(value.plt)?value.plt:"Adequate";
   for(const k of Object.keys(result.header))result.header[k]=safeText(value.header?.[k]);
   if(validUuid(value.id))result.id=value.id;
@@ -2017,6 +2162,7 @@ function renderMorph() {
       const row = document.createElement("div");
       row.className = "morph-row";
       const opts = gradeable ? ["1+", "2+", "3+", "4+"] : ["Present"];
+      row.dataset.morphId=id;
       row.innerHTML = `
         <div>
           <div style="font-size:13px;font-weight:600">${en}</div>
@@ -2025,10 +2171,17 @@ function renderMorph() {
         <div class="grades">${opts.map(o => `<button type="button" class="${cur === o || (o==="Present" && cur==="+") ? "active" : ""}" aria-pressed="${cur === o || (o==="Present" && cur==="+")}" data-val="${o}">${o==="Present" && db.lang!=="en"?"وجود دارد":o}</button>`).join("")}</div>`;
       row.querySelectorAll("button").forEach(b => {
         b.onclick = () => {
+          delete session.morphEvidence[id];
           if (b.classList.contains("active")) delete session.grades[id]; else session.grades[id] = b.dataset.val;
           renderMorph(); renderReport(); renderCounter();
         };
       });
+      if(globalThis.HemoClinical){
+        const guide=document.createElement("button");guide.type="button";guide.className="morph-guide-btn";guide.dataset.morphGuide=id;guide.textContent=db.lang==="en"?"Guide":"راهنما";guide.setAttribute("aria-label",(db.lang==="en"?"Reporting guide: ":"راهنمای گزارش: ")+en);
+        row.firstElementChild.append(guide);
+        const evidence=HemoClinical.evidenceText(id,session.morphEvidence[id],cur,db.lang!=="en");
+        if(evidence||cur==="Present"&&gradeable){const note=document.createElement("small");note.className="morph-evidence";note.textContent=(cur==="Present"?(db.lang==="en"?"Observed":"مشاهده شد"):cur)+evidence;row.firstElementChild.append(note);const clear=document.createElement("button");clear.type="button";clear.className="morph-guide-btn";clear.textContent=db.lang==="en"?"Clear finding":"حذف یافته";clear.onclick=()=>{delete session.morphEvidence[id];delete session.grades[id];renderMorph();renderReport();renderCounter();};row.firstElementChild.append(clear);}
+      }
       card.appendChild(row);
     });
     bodies.get(key)?.append(card);
@@ -2069,7 +2222,7 @@ function buildReportText(rec = session) {
     const active = items.filter(([id]) => rec.grades[id]);
     if (active.length) {
       lines.push("", `[${catEn.toUpperCase()}]`);
-      active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`));
+      active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`+(globalThis.HemoClinical?.evidenceText(id,rec.morphEvidence?.[id],rec.grades[id])||"")));
     }
   });
   lines.push(...CounterCore.report(rec.manual||CounterCore.clean()),"", "Generated by HemoCount Version 3.0.0-beta.2 • Oligosoft");
@@ -2222,7 +2375,7 @@ document.getElementById("btnSaveCase").onclick = () => {
   const id = uuid();
   const rec = {
     id, updatedAt: Date.now(), ...(account && db.cloudConsent && !CounterCore.hasData(session.manual) && !LYMPHOID_DETAILS.some(c=>session.counts[c.id]>0) && [100,200,500].includes(session.target) ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history], manual:CounterCore.clean(session.manual),redo:[...session.redo],
-    counts: { ...session.counts }, grades: { ...session.grades },
+    counts: { ...session.counts }, grades: { ...session.grades }, morphEvidence: globalThis.HemoClinical?.cleanEvidence(session.morphEvidence,session.grades)||{},
     plt: session.plt, header: { ...session.header }
   };
   const idx = p.records.findIndex(x => x.id === id);
@@ -3256,7 +3409,7 @@ function analyze(cbc={},counts={},options={}){
  if(analyzer.differentialIncomplete===true)emit("ISLH_16","ISLH-2005","Perform manual differential and smear review.",{origin:"analyzer"});
  const morphology=options.morphology||{};
  // Translate actual HemoCount morphology IDs while preserving legacy API aliases.
- const icshGraded=["sphero","target","ellipto","sickle","aniso","micro","macro","hypo","polychrom","acantho","bite","blister","burr","contracted","oval","stomato","tear",
+ const icshGraded=["sphero","target","ellipto","sickle","aniso","micro","macro","hypo","polychrom","acantho","bite","blister","burr","contracted","oval","stomato","tear","oval_macro","hj","baso_stip","pappen","dohle","toxic_vac","toxic_gran","agranular","giant_plt",
  "spherocytes","targetCells","giantPlatelets","hypogranularNeutrophils","elliptocytes","sickleCells"];
  for(const [key,grade] of Object.entries(morphology)){
   if(icshGraded.includes(key)&&["1+","4+"].includes(grade))emit("MORPH_GRADE_REVIEW","ICSH-2015","Review grading against the laboratory morphology SOP; ICSH 2015 specifies moderate/many for this feature.",{key,grade});
@@ -3349,7 +3502,7 @@ const row=(parent,key,value)=>{const e=el("div","sre-row"),val=el("strong",null,
 const rangeKey=()=>JSON.stringify(["hemocount_sre_reference_v1",storageKey,activeProfile().id]);
 let generatedDraft=null;
 let refs={},lastResult=null,lastSignature="",acknowledged=new Set(),identity="",draftEpoch=0,statusKey="ready",statusError=false,previousCBCCount=0;
-const sourceSignature=()=>JSON.stringify([session.target,session.counts,session.grades,session.plt,session.header.rawWbc]);
+const sourceSignature=()=>JSON.stringify([session.target,session.counts,session.grades,session.morphEvidence,session.plt,session.header.rawWbc]);
 const caseIdentity=()=>JSON.stringify([storageKey,activeProfile().id,session.header.sampleId,session.header.patientName]);
 const currentInput=()=>JSON.stringify([sourceSignature(),$("sreIron").value,spec.map(([k])=>$("sre-"+k).value),$("sreRefMode").value,$("sreCorrection").value,$("sreContext").checked,$("sreSchN").value,$("sreSchFound").value,$("srePopulation").value,Object.keys(flagNames).map(k=>$("sreFlag-"+k).checked),refs]);
 const flagNames={plateletClumps:"clumps",rbcFragments:"fragments",wbcUnreliable:"unreliable",leftShift:"leftShift",nrbcFlag:"nrbcFlag"};
@@ -3446,7 +3599,7 @@ function readCBC(){
  return Object.fromEntries(spec.map(([k])=>[k,{value:$("sre-"+k).value,intervals:HemoSRE.referenceIntervals(referenceMode(),k,refs)}]));
 }
 function getOptions(){
- const sch={};if($("sreSchN").value!==""||$("sreSchFound").value!==""){sch.examined=$("sreSchN").value;sch.found=$("sreSchFound").value;sch.population=$("srePopulation").value;}
+ const sch={};if($("sreSchN").value!==""||$("sreSchFound").value!==""){sch.examined=$("sreSchN").value;sch.found=$("sreSchFound").value;sch.population=$("srePopulation").value;}else if(session.morphEvidence?.schisto){const e=session.morphEvidence.schisto;sch.examined=e.examined;sch.found=e.found;sch.population=$("srePopulation").value;}
  const flags=Object.fromEntries(Object.keys(flagNames).map(k=>[k,$("sreFlag-"+k).checked]));
  return {target:session.target,ironStatus:$("sreIron").value,wbcCorrected:$("sreCorrection").value==="corrected"&&Number($("sre-WBC").value)>0&&!session.counts.smudge&&!flags.wbcUnreliable,morphology:{...session.grades},microcyticContextConfirmed:$("sreContext").checked,adultScreeningPreview:isAdultPreview(),schistocytes:sch,flags};
 }
@@ -3590,7 +3743,7 @@ function renderResult(){
  if(r.total>0){row(out,tr("count"),r.total+" / "+session.target);out.append(el("p","sre-muted",tr(r.complete?"complete":"incomplete")));for(const [k,d] of Object.entries(r.differential))if(d.count>0)row(out,cellName(k),d.count+(r.complete?(" · "+fmt(d.percent)+"%"):"")+(d.absolute!==null?" · "+fmt(d.absolute)+" "+tr("abs"):""));if(session.counts.nrbc&&r.nrbcPer100!==null&&r.complete)row(out,tr("nrbc"),fmt(r.nrbcPer100));}else out.append(el("p","sre-muted",tr("noDiff")));
  for(const note of subtypeNotes())row(out,note.name,note.value);
  if(session.counts.smudge)out.append(el("p","sre-muted",tr("smudge")));
- out.append(el("h3",null,tr("morphTitle")));const grades=Object.entries(session.grades);if(grades.length){for(const [k,v] of grades)row(out,morphName(k),v==="Present"||v==="+"?(fa()?"مشاهده شد":"Present"):v);}else out.append(el("p","sre-muted",tr("noneMorph")));
+ out.append(el("h3",null,tr("morphTitle")));const grades=Object.entries(session.grades);if(grades.length){for(const [k,v] of grades)row(out,morphName(k),(v==="Present"||v==="+"?(fa()?"مشاهده شد":"Present"):v)+(globalThis.HemoClinical?.evidenceText(k,session.morphEvidence?.[k],v,fa())||""));}else out.append(el("p","sre-muted",tr("noneMorph")));
  if(session.plt!=="Adequate")row(out,tr("pltEstimate"),tr(session.plt==="Decreased"?"plateletDecreased":"plateletIncreased"));
  const sch=opts.schistocytes,n=Number(sch.examined),f=Number(sch.found);
  if(sch.examined!==undefined&&sch.found!==""&&Number.isSafeInteger(n)&&n>=1000&&Number.isSafeInteger(f)&&f>=0&&f<=n)row(out,tr("pSchCount"),fmt(f*100/n)+"% ("+f+"/"+n+")");
@@ -3624,7 +3777,7 @@ function makeDraft(){
  for(const note of subtypeNotes())lines.push(note.name+": "+note.value);
  if(session.counts.nrbc)lines.push("NRBC: "+session.counts.nrbc+(r.complete&&r.nrbcPer100!==null?" · "+fmt(r.nrbcPer100)+" / 100 WBC":""));
  if(session.counts.smudge)lines.push(tr("smudge"));
- for(const [k,v] of Object.entries(session.grades))lines.push(morphName(k)+": "+(fa()&&(v==="Present"||v==="+")?"مشاهده شد":v));
+ for(const [k,v] of Object.entries(session.grades))lines.push(morphName(k)+": "+(fa()&&(v==="Present"||v==="+")?"مشاهده شد":v)+(globalThis.HemoClinical?.evidenceText(k,session.morphEvidence?.[k],v,fa())||""));
  const sch=lastResult.opts.schistocytes,n=Number(sch.examined),f=Number(sch.found);
  if(sch.examined!==undefined&&sch.found!==""&&Number.isSafeInteger(n)&&n>=1000&&Number.isSafeInteger(f)&&f>=0&&f<=n)lines.push(tr("pSchCount")+": "+fmt(100*f/n)+"% ("+f+"/"+n+")");
  if(session.plt!=="Adequate")lines.push(tr("pltEstimate")+": "+tr(session.plt==="Decreased"?"plateletDecreased":"plateletIncreased"));
@@ -3653,7 +3806,7 @@ $("sreCopyPreset").onclick=()=>{
 $("sreRun").onclick=run;$("sreClear").onclick=()=>{resetCase();setStatus("ready");};$("sreMake").onclick=makeDraft;
 $("sreCopy").onclick=async()=>{checkSource();const epoch=draftEpoch;if($("sreCopy").disabled||!$("sreDraft").value)return;try{await navigator.clipboard.writeText($("sreDraft").value);if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copied");}catch{if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copyFail");}};
 host.addEventListener("input",e=>{
- if(e.target.closest("#sreReviewList,#sreDraftWrap"))return;
+ if(e.target.closest("#sreReviewList,#sreDraftWrap,#csfSmartReview"))return;
  if(e.target.closest("#sreRefFields")){
   $("sreRefMessage").textContent="";
   return; // Editing is staged; saved limits and the current review stay in force until Save.
@@ -3673,6 +3826,157 @@ document.addEventListener("hemo-language",()=>{
 for(const k of ["sampleId","patientName","rawWbc"])$(k).addEventListener("input",()=>{checkSource();});
 $("tabSmartReview").addEventListener("click",()=>{checkSource();localize();});
 resetCase();localize();setStatus("ready");
+})();
+
+;
+/* HemoCount module: clinical-guides-ui.js */
+/* Reference-backed morphology coaching and separate offline CSF review. */
+(()=>{
+"use strict";
+const C=HemoClinical,$=id=>document.getElementById(id),fa=()=>db.lang!=="en";
+const t=(en,pr)=>fa()?pr:en;
+const sources={morph:"https://doi.org/10.1111/ijlh.12327",sch:"https://doi.org/10.1111/ijlh.13682",csf:"https://www.ncbi.nlm.nih.gov/books/NBK614844/"};
+const el=(tag,cls,txt)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(txt!==undefined)a.textContent=txt;return a;};
+function ref(url,txt){const a=el("a",null,txt);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;}
+function button(txt,fn,cls=""){const b=el("button",cls,txt);b.type="button";b.onclick=fn;return b;}
+function label(txt,input){const l=el("label","clinical-field");l.append(el("span",null,txt),input);return l;}
+function num(id){const i=el("input");i.type="number";i.min="0";i.step="any";i.inputMode="decimal";i.id=id;return i;}
+function checkbox(txt,id){const c=el("input");c.type="checkbox";c.id=id;const l=el("label","clinical-check");l.append(c,el("span",null,txt));return [l,c];}
+function select(id,options){const s=el("select");s.id=id;for(const [v,txt] of options){const o=el("option",null,txt);o.value=v;s.append(o);}return s;}
+function guide(id,en,pr){
+ const r=C.rules[id],cue=C.cues[id],d=el("dialog","clinical-dialog");d.id="morphGuideDialog";d.dir=fa()?"rtl":"ltr";d.lang=fa()?"fa":"en";
+ const close=button("×",()=>d.close(),"clinical-close");close.setAttribute("aria-label",t("Close","بستن"));
+ d.append(close,el("h3",null,t(en,pr)),el("p","sub",t("Morphology reporting guide · peripheral blood smear","راهنمای گزارش مورفولوژی · اسمیر خون محیطی")));
+ if(cue)d.append(el("p",null,cue[fa()?1:0]));
+ const source=el("p","clinical-source");source.append(ref(sources.morph,"ICSH 2015 · Table 1"));
+ if(id==="schisto"||id==="helmet")source.append(document.createTextNode(" · "),ref(sources.sch,"ICSH 2021"));
+ if(!r){
+  d.append(el("p",null,t("No percentage-to-grade rule for this finding in ICSH Table 1. Describe presence and characteristics where appropriate; use your validated laboratory SOP for any manual grade.","برای این یافته در جدول ۱ ICSH آستانه درصدی گریدبندی تعریف نشده است. در صورت تناسب، وجود و ویژگی‌های آن را توصیف کنید؛ برای گرید دستی از SOP تأییدشده آزمایشگاه استفاده کنید.")),button(t("Record presence","ثبت وجود یافته"),()=>{delete session.morphEvidence[id];session.grades[id]="Present";d.close();renderMorph();renderReport();renderCounter();},"clinical-primary"),source);
+ }else{
+  const grid=el("div","clinical-grade-scale");
+  for(const [g,range] of [...(id==="schisto"?[["1+","0 < % < 1"]]:[]),["2+",r.min+"–"+r.upper+"%"],["3+","> "+r.upper+"%"]]){
+   const item=el("div");item.append(el("strong",null,g),el("small",null,range));grid.append(item);
+  }
+  d.append(grid,el("p","sub",t("ICSH uses 2+/3+ for most graded findings; 1+ is reserved for schistocytes. 4+ is not defined by this table. Manual local-SOP grading remains available where applicable.","در ICSH بیشتر یافته‌ها ۲+ و ۳+ دارند؛ ۱+ ویژه شیستوسیت است. ۴+ در این جدول تعریف نشده؛ در صورت تناسب، گرید دستی بر اساس SOP محلی قابل انتخاب است.")));
+  const fields=el("div","clinical-fields"),n=num("guideExamined"),f=num("guideFound"),e=session.morphEvidence?.[id];
+  n.step=f.step="1";n.inputMode=f.inputMode="numeric";n.value=e?.examined??"";f.value=e?.found??"";
+  const denominator={RBC:t("RBC examined","تعداد RBC بررسی‌شده"),NEUT:t("Neutrophils examined","تعداد نوتروفیل بررسی‌شده"),PLT:t("Platelets examined","تعداد پلاکت بررسی‌شده")}[r.kind];
+  fields.append(label(denominator,n),label(t("Affected cells","تعداد سلول دارای این یافته"),f));d.append(fields);
+  let confirm;
+  if(r.kind==="RBC")d.append(el("p","sub",t("Evaluate at least 1,000 RBC in representative fields; use MCV/MCH/RDW for size and staining when available.","حداقل ۱۰۰۰ RBC در نواحی نماینده لام بررسی کنید؛ برای اندازه و رنگ‌پذیری در صورت دسترسی از MCV/MCH/RDW هم استفاده کنید.")));
+  else{const [l,c]=checkbox(t("Count is representative and adequate per local SOP","شمارش نماینده و مطابق SOP آزمایشگاه کافی است"),"guideAdequate");confirm=c;c.checked=e?.adequate===true;d.append(l);}
+  const result=el("div","clinical-output");result.id="guideResult";result.setAttribute("aria-live","polite");d.append(result);
+  let outcome;
+  const apply=button(t("Apply suggested finding","ثبت یافته پیشنهادی"),()=>{
+   if(outcome?.status!=="ok"||!outcome.grade)return;
+   session.grades[id]=outcome.grade;session.morphEvidence[id]={scheme:"ICSH2015",found:Number(f.value),examined:Number(n.value),adequate:!!confirm?.checked};
+   d.close();renderMorph();renderReport();renderCounter();
+  },"clinical-primary");apply.id="guideApply";d.append(apply,source);
+  function update(){
+   outcome=C.grade(id,f.value,n.value,!!confirm?.checked);apply.disabled=outcome.status!=="ok"||!outcome.grade;
+   const pc=outcome.percent===undefined?"":outcome.percent.toLocaleString("en-US",{maximumFractionDigits:4})+"% · ";
+   result.textContent=outcome.status==="invalid"?t("Enter valid whole-cell counts; affected cells cannot exceed examined cells.","تعداد صحیح سلول‌ها را وارد کنید؛ تعداد سلول دارای یافته نباید بیشتر از کل باشد."):pc+(outcome.status==="insufficient"?t("Insufficient count for a supported grade.","شمارش برای گرید معتبر کافی نیست."):outcome.grade==="Present"?t("Observed; below the ICSH grading threshold (no numeric grade).","مشاهده شد؛ زیر آستانه گریدبندی ICSH (بدون گرید عددی)."):outcome.grade||t("None observed in the counted cells; no grade.","در سلول‌های شمارش‌شده مشاهده نشد؛ بدون گرید."));
+  }
+  d.addEventListener("input",update);update();
+ }
+ document.body.append(d);d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-morph-guide]");if(!b)return;const item=MORPH.flatMap(x=>x[3]).find(x=>x[0]===b.dataset.morphGuide);if(item)guide(...item);});
+const host=$("smartReview"),blood=host?.querySelector(".sre-shell");
+if(!blood)return;
+const mode=el("div","clinical-modes"),panel=el("section","clinical-csf");panel.id="csfSmartReview";
+const b1=button("",()=>switchMode(false)),b2=button("",()=>switchMode(true));b1.id="clinicalBloodMode";b2.id="clinicalCsfMode";mode.append(b1,b2);host.prepend(mode);host.append(panel);
+let csfActive=false;
+function switchMode(v){csfActive=v;blood.hidden=v;panel.hidden=!v;b1.setAttribute("aria-pressed",String(!v));b2.setAttribute("aria-pressed",String(v));b1.classList.toggle("active",!v);b2.classList.toggle("active",v);}
+const fields=[
+ ["wbc","WBC","WBC","/µL"],["rbc","RBC","RBC","/µL"],["protein","Protein","پروتئین","mg/dL"],
+ ["glucose","CSF glucose","گلوکز CSF","mg/dL"],["blood","Blood glucose","گلوکز خون","mg/dL"],["neut","Neutrophils","نوتروفیل","%"],["lymph","Lymphocytes","لنفوسیت","%"],["other","Other cells","سایر سلول‌ها","%"]
+];
+const messages={
+ scope:["No adult lumbar reference interpretation applied. Use age/site-specific laboratory intervals.","تفسیر با محدوده بزرگسال برای نمونه اعمال نشد؛ از محدوده متناسب با سن و محل نمونه‌گیری استفاده کنید."],
+ incompleteDiff:["Differential incomplete; no predominance pattern assigned.","افتراق ناقص است؛ الگوی غالب تعیین نشد."],
+ unpaired:["Glucose ratio is unverified: confirm paired blood sampling before interpretation.","نسبت گلوکز تأیید نشده؛ زمان مناسب نمونه‌گیری خون را قبل از تفسیر تأیید کنید."],
+ wbcHigh:["CSF pleocytosis (>5 WBC/µL, adult lumbar screening).","پلئوسیتوز CSF (بیش از ۵ WBC/µL؛ غربالگری کمری بزرگسال)."],
+ wbcWithin:["WBC is not above the adult screening threshold; this does not exclude infection.","WBC بالاتر از آستانه غربالگری بزرگسال نیست؛ عفونت رد نمی‌شود."],
+ proteinHigh:["Protein >45 mg/dL; verify age, method and lab interval.","پروتئین بیش از ۴۵ mg/dL؛ سن، روش و محدوده آزمایشگاه بررسی شود."],
+ rbcHigh:["RBCs increased; review blood contamination/traumatic tap or hemorrhage with clinical context; do not automatically correct WBC.","افزایش RBC؛ آلودگی خونی/پونکسیون تروماتیک یا خونریزی با زمینه بالینی بررسی شود؛ WBC به‌طور خودکار اصلاح نمی‌شود."],
+ ratioLow:["Low confirmed CSF/blood glucose ratio (≤0.4).","نسبت تأییدشده گلوکز CSF به خون پایین است (حداکثر ۰٫۴)."],
+ ratioBorder:["Glucose ratio between 0.4 and 0.5; correlate with laboratory interval.","نسبت گلوکز بین ۰٫۴ و ۰٫۵؛ با محدوده آزمایشگاه تطبیق دهید."],
+ bacterial:["Neutrophilic pleocytosis, low glucose ratio and elevated protein form a pattern concerning for bacterial meningitis. Urgent expert review and local critical-result pathway; correlate with Gram stain, culture/PCR and clinical findings.","پلئوسیتوز نوتروفیلی همراه کاهش نسبت گلوکز و افزایش پروتئین، الگویی نگران‌کننده برای مننژیت باکتریایی است. بازبینی فوری و مسیر نتایج بحرانی آزمایشگاه؛ تطبیق با رنگ‌آمیزی گرم، کشت/PCR و یافته‌های بالینی."],
+ lymphLow:["Lymphocytic pleocytosis with low glucose ratio and high protein: consider TB, fungal and other causes in context; requires expert review and microbiology.","پلئوسیتوز لنفوسیتی با نسبت گلوکز کم و پروتئین بالا؛ علل سل، قارچی و سایر علل در زمینه بالینی مطرح‌اند؛ نیازمند بازبینی تخصصی و میکروب‌شناسی."],
+ viralPossible:["Lymphocytic pleocytosis with preserved glucose ratio may fit a viral pattern, but is nonspecific; bacterial and other causes are not excluded.","پلئوسیتوز لنفوسیتی با نسبت گلوکز حفظ‌شده می‌تواند با الگوی ویروسی همخوان باشد؛ اختصاصی نیست و علل باکتریایی یا دیگر رد نمی‌شوند."],
+ neutPattern:["Neutrophilic pleocytosis; correlate with chemistry and microbiology, including early infection.","پلئوسیتوز نوتروفیلی؛ با بیوشیمی و میکروب‌شناسی از جمله عفونت اولیه تطبیق دهید."],
+ lymphPattern:["Lymphocytic pleocytosis; correlate with chemistry, microbiology and context.","پلئوسیتوز لنفوسیتی؛ با بیوشیمی، میکروب‌شناسی و زمینه بالینی تطبیق دهید."],
+ gramNegative:["No organisms seen on Gram stain does not exclude infection.","مشاهده نشدن ارگانیسم در رنگ‌آمیزی گرم عفونت را رد نمی‌کند."],
+ limits:["These findings cannot establish or exclude meningitis; prior treatment and age affect results. Review before release.","این یافته‌ها مننژیت را اثبات یا رد نمی‌کنند؛ سن و درمان قبلی بر نتایج اثر دارند. پیش از صدور بازبینی شود."],
+ gram:["Organisms reported on CSF Gram stain: urgent expert verification and local critical-result pathway.","ارگانیسم در رنگ‌آمیزی گرم CSF گزارش شده؛ تأیید فوری کارشناس و مسیر نتایج بحرانی آزمایشگاه."],
+};
+let current;
+function state(){
+ if(!current)return {};
+ return {...Object.fromEntries(fields.map(([k])=>[k,$("clinicalCsf-"+k).value])),population:$("clinicalCsfPopulation").value,gram:$("clinicalCsfGram").value,paired:$("clinicalCsfPaired").checked};
+}
+function build(saved={}){
+ panel.replaceChildren();panel.dir=fa()?"rtl":"ltr";panel.lang=fa()?"fa":"en";
+ b1.textContent=t("Blood smear / CBC","خون محیطی / CBC");b2.textContent=t("CSF","مایع مغزی‌نخاعی (CSF)");
+ const card=el("div","sre-card");
+ card.append(el("h3",null,t("CSF Smart Review","بازبینی هوشمند مایع مغزی‌نخاعی")),el("p","sub",t("Offline pattern support · adult lumbar screening only; not a diagnostic or release system.","موتور آفلاین تشخیص الگو · فقط غربالگری نمونه کمری بزرگسال؛ نه تشخیص قطعی و نه صدور خودکار.")));
+ const pop=select("clinicalCsfPopulation",[["","— "+t("Select specimen context","انتخاب زمینه نمونه")+" —"],["adult",t("Adult · lumbar CSF","بزرگسال · نمونه کمری")],["other",t("Pediatric / other / unknown","کودک / سایر / نامشخص")]]);
+ pop.value=saved.population||"";card.append(label(t("Sample context","زمینه نمونه"),pop));
+ const grid=el("div","clinical-fields");
+ for(const [k,en,pr,u] of fields){const input=num("clinicalCsf-"+k);if(["neut","lymph","other"].includes(k))input.max="100";input.value=saved[k]??"";grid.append(label(t(en,pr)+" ("+u+")",input));}card.append(grid);
+ const [l,ch]=checkbox(t("Blood glucose is from an appropriately timed paired sample","زمان نمونه‌گیری گلوکز خون با نمونه CSF متناسب و تأیید شده است"),"clinicalCsfPaired");ch.checked=!!saved.paired;card.append(l);
+ const gram=select("clinicalCsfGram",[["","— "+t("Not entered","وارد نشده")+" —"],["seen",t("Organisms observed","ارگانیسم مشاهده شد")],["none",t("No organisms seen","ارگانیسم مشاهده نشد")]]);gram.value=saved.gram||"";card.append(label(t("Gram stain","رنگ‌آمیزی گرم"),gram));
+ const buttons=el("div","clinical-actions");
+ buttons.append(button(t("Import CSF worksheet","ورود از کاربرگ CSF"),()=>{
+  if(!confirm(t("Import the values only if the worksheet is for this same specimen. Existing values will be replaced; confirm pairing again.","فقط اگر کاربرگ متعلق به همین نمونه است وارد کنید. مقادیر موجود جایگزین می‌شوند؛ زمان نمونه‌گیری را دوباره تأیید کنید.")))return;
+  ["protein","glucose","blood","wbc","neut","lymph","other"].forEach((k,i)=>{$("clinicalCsf-"+k).value=$("csfInput"+i)?.value||"";});ch.checked=false;update();
+  }),button(t("Import current CSF counts","ورود شمارش فعلی CSF"),()=>{
+  if(!confirm(t("Use only completed, verified counts from this specimen. Imported values are a snapshot; re-import after any count change.","فقط شمارش تکمیل‌شده و تأییدشده همین نمونه را وارد کنید. مقادیر کپی هستند؛ پس از تغییر شمارش دوباره وارد کنید.")))return;
+  let imported=0;
+  for(const [k,type] of [["wbc","c"],["rbc","cr"]]){
+   const chamber=CounterCore.neub(type,session.manual.neub[type]);if(chamber.estimate!==null&&!chamber.review){$("clinicalCsf-"+k).value=Number(chamber.estimate.toFixed(4));imported++;}
+  }
+  const fl=session.manual.fluid,total=CounterCore.sum(fl.counts);
+  if(fl.specimen==="CSF"&&total>=fl.goal&&total>0){
+   const neut=100*fl.counts[0]/total,lymph=100*fl.counts[1]/total;
+   for(const [k,value] of [["neut",neut],["lymph",lymph],["other",100*CounterCore.sum(fl.counts.slice(2))/total]])$("clinicalCsf-"+k).value=Number(value.toFixed(4));
+   imported++;
+  }
+  if(!imported){alert(t("No completed CSF chamber or differential counts available.","شمارش تکمیل‌شده CSF یا افتراق در دسترس نیست."));return;}update();
+ }),button(t("Clear","پاک کردن"),()=>build({})));card.append(buttons);
+ const result=el("div","clinical-output");result.id="clinicalCsfResult";result.setAttribute("aria-live","polite");card.append(result);
+ const draft=el("textarea");draft.id="clinicalCsfDraft";draft.rows=7;draft.hidden=true;draft.setAttribute("aria-label",t("Editable report draft","پیش‌نویس قابل ویرایش"));
+ const make=button(t("Generate report draft","ساخت پیش‌نویس گزارش"),()=>{
+  const vals=fields.filter(([k])=>Object.hasOwn(current.values,k)).map(([k,en,pr,u])=>t(en,pr)+": "+current.values[k]+" "+u);
+  const context=t("Sample context","زمینه نمونه")+": "+pop.options[pop.selectedIndex].text;
+  const ratio=current.ratio===null?"":t("CSF/blood glucose ratio","نسبت گلوکز CSF به خون")+": "+current.ratio.toFixed(3)+(current.ratioConfirmed?"":t(" (unverified)"," (تأیید نشده)"));
+  draft.value=[t("CSF LABORATORY REVIEW — draft, expert verification required","بازبینی آزمایشگاهی CSF — پیش‌نویس، نیازمند تأیید کارشناس"),context,...vals,ratio,gram.value?t("Gram stain","رنگ‌آمیزی گرم")+": "+gram.options[gram.selectedIndex].text:"",...comments(current),"WHO 2025 · https://www.ncbi.nlm.nih.gov/books/NBK614844/"].filter(Boolean).join("\n");draft.hidden=false;copy.disabled=false;
+ },"clinical-primary");make.id="clinicalCsfMake";
+ const status=el("span","sub"),copy=button(t("Copy draft","کپی پیش‌نویس"),async()=>{try{await navigator.clipboard.writeText(draft.value);status.textContent=t("Copied","کپی شد");}catch{status.textContent=t("Select and copy the draft manually.","پیش‌نویس را انتخاب و دستی کپی کنید.");}});copy.disabled=true;
+ const actions=el("div","clinical-actions");actions.append(make,copy);card.append(actions,draft,status);
+ const src=el("p","clinical-source");src.append(ref(sources.csf,"WHO 2025 · CSF investigations"));card.append(src);
+ panel.append(card);
+ function comments(r){return [...new Set([...r.flags,...r.comments])].map(k=>messages[k][fa()?1:0]);}
+ function update(){
+  current=C.csf({...Object.fromEntries(fields.map(([k])=>[k,$("clinicalCsf-"+k).value])),population:pop.value,gram:gram.value,paired:ch.checked});
+  draft.value="";draft.hidden=true;copy.disabled=true;status.textContent="";
+  result.replaceChildren();
+  const any=Object.keys(current.values).length>0||!!gram.value;
+  make.disabled=!any||current.errors.length>0||!pop.value;
+  if(!any&&!current.errors.length){result.textContent=t("Enter measured results to see suggested comments.","نتایج اندازه‌گیری‌شده را برای دریافت کامنت پیشنهادی وارد کنید.");return;}
+  if(current.errors.length)result.append(el("p","clinical-alert",t("Invalid inputs: check nonnegative values, blood glucose >0, differential percentages totaling 100%, and positive WBC for differential.","ورودی نامعتبر: مقادیر غیرمنفی، گلوکز خون بیشتر از صفر، مجموع افتراق ۱۰۰٪ و WBC مثبت برای افتراق را بررسی کنید.")));
+  if(current.ratio!==null)result.append(el("p",null,t("Glucose ratio: ","نسبت گلوکز: ")+current.ratio.toFixed(3)+(current.ratioConfirmed?"":t(" · unverified"," · تأیید نشده"))));
+  for(const k of [...new Set([...current.flags,...current.comments])])result.append(el("p",current.flags.includes(k)?"clinical-alert":null,messages[k][fa()?1:0]));
+ }
+ card.addEventListener("input",e=>{if(e.target!==draft)update();});update();switchMode(csfActive);
+}
+const calculator=$("csfCalculator");
+if(calculator){const jump=button(t("Open CSF Smart Review","بازبینی هوشمند CSF"),()=>{$("tabSmartReview").click();switchMode(true);});jump.id="clinicalCsfJump";calculator.append(jump);}
+build();
+document.addEventListener("hemo-language",()=>{const v=state();build(v);if($("clinicalCsfJump"))$("clinicalCsfJump").textContent=t("Open CSF Smart Review","بازبینی هوشمند CSF");});
+document.addEventListener("hemo-session-replaced",()=>build({}));
+for(const k of ["sampleId","patientName"])$(k)?.addEventListener("input",()=>build({}));
 })();
 
 ;

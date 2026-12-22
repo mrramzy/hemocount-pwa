@@ -87,7 +87,8 @@ const MORPH = [
   ["RBC Size", "اندازه RBC", true, [
     ["aniso", "Anisocytosis", "آنیزوسیتوز"],
     ["micro", "Microcytosis", "میکروسیتوز"],
-    ["macro", "Macrocytosis", "ماکروسیتوز"]
+    ["macro", "Macrocytosis", "ماکروسیتوز"],
+    ["oval_macro", "Oval Macrocytes", "ماکرو-اوالوسیت"],
   ]],
   ["RBC Chromia", "رنگ‌پذیری RBC", true, [
     ["hypo", "Hypochromia", "هیپوکرومی"],
@@ -174,7 +175,7 @@ let lastStored = null;
 let syncBusy = false, syncMessage = "";
 const defaultProfile = (id = "default", name = "Default Operator", code = "") => ({id,name,code,records:[],counterPrefs:{voice:0,vibration:"normal",layout:"grid",columns:"auto",density:90,order:WBC.map(c=>c.id),customLabels:["Cell A","Cell B","Cell C"]}});
 const freshDb = () => ({activeProfileId:"default",sound:true,vibrate:true,vibrationUnified:true,layout:"grid",lang:"both",profiles:[defaultProfile()],drafts:{},cloudConsent:false,tombstones:[]});
-const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
+const blankSession = () => ({target:100,counts:{},history:[],redo:[],manual:CounterCore.clean(),grades:{},morphEvidence:{},plt:"Adequate",lastId:null,header:{sampleId:"",patientName:"",rawWbc:""}});
 const uuid = () => crypto.randomUUID();
 const validUuid = id => typeof id==="string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 function validDensity(v){return Number.isInteger(v)&&v>=75&&v<=140&&v%5===0?v:90;}
@@ -196,8 +197,9 @@ function cleanSession(value={}) {
   result.lastId=result.history.at(-1)||null;
   for(const [, , graded, items] of MORPH) for(const [id] of items) {
     const v=value.grades?.[id];
-    if((graded?["1+","2+","3+","4+"]:["Present","+"]).includes(v))result.grades[id]=v;
+    if((graded?["1+","2+","3+","4+","Present"]:globalThis.HemoClinical?.rules[id]?["Present","+","2+","3+"]:["Present","+"]).includes(v))result.grades[id]=v;
   }
+  result.morphEvidence=globalThis.HemoClinical?.cleanEvidence(value.morphEvidence,result.grades)||{};
   result.plt=["Adequate","Decreased","Increased"].includes(value.plt)?value.plt:"Adequate";
   for(const k of Object.keys(result.header))result.header[k]=safeText(value.header?.[k]);
   if(validUuid(value.id))result.id=value.id;
@@ -594,6 +596,7 @@ function renderMorph() {
       const row = document.createElement("div");
       row.className = "morph-row";
       const opts = gradeable ? ["1+", "2+", "3+", "4+"] : ["Present"];
+      row.dataset.morphId=id;
       row.innerHTML = `
         <div>
           <div style="font-size:13px;font-weight:600">${en}</div>
@@ -602,10 +605,17 @@ function renderMorph() {
         <div class="grades">${opts.map(o => `<button type="button" class="${cur === o || (o==="Present" && cur==="+") ? "active" : ""}" aria-pressed="${cur === o || (o==="Present" && cur==="+")}" data-val="${o}">${o==="Present" && db.lang!=="en"?"وجود دارد":o}</button>`).join("")}</div>`;
       row.querySelectorAll("button").forEach(b => {
         b.onclick = () => {
+          delete session.morphEvidence[id];
           if (b.classList.contains("active")) delete session.grades[id]; else session.grades[id] = b.dataset.val;
           renderMorph(); renderReport(); renderCounter();
         };
       });
+      if(globalThis.HemoClinical){
+        const guide=document.createElement("button");guide.type="button";guide.className="morph-guide-btn";guide.dataset.morphGuide=id;guide.textContent=db.lang==="en"?"Guide":"راهنما";guide.setAttribute("aria-label",(db.lang==="en"?"Reporting guide: ":"راهنمای گزارش: ")+en);
+        row.firstElementChild.append(guide);
+        const evidence=HemoClinical.evidenceText(id,session.morphEvidence[id],cur,db.lang!=="en");
+        if(evidence||cur==="Present"&&gradeable){const note=document.createElement("small");note.className="morph-evidence";note.textContent=(cur==="Present"?(db.lang==="en"?"Observed":"مشاهده شد"):cur)+evidence;row.firstElementChild.append(note);const clear=document.createElement("button");clear.type="button";clear.className="morph-guide-btn";clear.textContent=db.lang==="en"?"Clear finding":"حذف یافته";clear.onclick=()=>{delete session.morphEvidence[id];delete session.grades[id];renderMorph();renderReport();renderCounter();};row.firstElementChild.append(clear);}
+      }
       card.appendChild(row);
     });
     bodies.get(key)?.append(card);
@@ -646,7 +656,7 @@ function buildReportText(rec = session) {
     const active = items.filter(([id]) => rec.grades[id]);
     if (active.length) {
       lines.push("", `[${catEn.toUpperCase()}]`);
-      active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`));
+      active.forEach(([id, en]) => lines.push(`- ${en}: ${rec.grades[id]}`+(globalThis.HemoClinical?.evidenceText(id,rec.morphEvidence?.[id],rec.grades[id])||"")));
     }
   });
   lines.push(...CounterCore.report(rec.manual||CounterCore.clean()),"", "Generated by HemoCount Version 3.0.0-beta.2 • Oligosoft");
@@ -799,7 +809,7 @@ document.getElementById("btnSaveCase").onclick = () => {
   const id = uuid();
   const rec = {
     id, updatedAt: Date.now(), ...(account && db.cloudConsent && !CounterCore.hasData(session.manual) && !LYMPHOID_DETAILS.some(c=>session.counts[c.id]>0) && [100,200,500].includes(session.target) ? {cloudId:uuid(),dirty:true}:{}), target: session.target, history:[...session.history], manual:CounterCore.clean(session.manual),redo:[...session.redo],
-    counts: { ...session.counts }, grades: { ...session.grades },
+    counts: { ...session.counts }, grades: { ...session.grades }, morphEvidence: globalThis.HemoClinical?.cleanEvidence(session.morphEvidence,session.grades)||{},
     plt: session.plt, header: { ...session.header }
   };
   const idx = p.records.findIndex(x => x.id === id);
