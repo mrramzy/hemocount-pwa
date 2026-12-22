@@ -1,0 +1,17 @@
+name: Clinical guides synthetic QA
+on:
+  push:
+    branches: [clinical-guides-qa-20261223]
+permissions:
+  contents: read
+jobs:
+  clinical-guides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: node build-shell.cjs --check
+      - run: node clinical-guides.test.cjs
+      - run: python -m pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python qa-clinical-guides.py
