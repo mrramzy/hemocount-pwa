@@ -13,7 +13,7 @@
  if(!allowedBackgrounds.includes(background))background='clinical';
  let intensity=Number(read('hemo_background_intensity','34'));
  if(!Number.isFinite(intensity))intensity=34;
- intensity=Math.max(0,65,Math.min(65,intensity));
+ intensity=Math.min(65,Math.max(0,intensity));
  const apply=()=>{
   body.dataset.settingsStyle=style;
   root.dataset.hemoBackground=background;
