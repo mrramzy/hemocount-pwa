@@ -80,3 +80,11 @@ Build and build-integrity check passed. Four Node regression suites passed. Brow
 - PASS: 4/4 Node regression suites, shell integrity and JavaScript syntax checks.
 - WebKit browser is not installed in this environment; WebKit/Safari and physical device acceptance remain pending.
 - Release candidate: 3.0.0-beta.4. This is a UI beta patch, not clinical validation.
+
+## Beta.4 production deployment verified — 2026-12-23
+- PR #13 merged: merge commit 5af612199120e4cf0f27639ab469f14392e31024; feature commit 4cb37886694c5abf783f7a0a7960da7195fd74f8.
+- Established publish.ps1 -Version v3 completed; production publish commit 80d604f.
+- Live domain https://hemo.oligosoft.ir/ serves 3.0.0-beta.4-b3f3cea1de714ed48e29d4f4e5d29434. index.html, release.json and sw.js returned HTTP 200 and identical build IDs.
+- Production Chromium smoke PASS on Pixel 7 and iPhone 13 emulation: active matching service worker/cache, recessed Mini Dock, open/close, hamburger separation, globe Language icon, 320px responsive fit. Desktop 1920px settings popover PASS. Offline cold reload PASS.
+- Regression PASS: dock/header, adaptive UI, locale/dock, mobile shell, beta.1→beta.4 startup migration, counter, voice, update, standalone update and UX Chromium path; 4/4 Node suites; 34 JS syntax checks; root/v3 shell integrity.
+- WebKit/Safari download remains blocked by CDN/DNS; physical iOS/Android acceptance pending. Beta UI only, not clinical validation.
