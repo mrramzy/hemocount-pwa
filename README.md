@@ -1,4 +1,4 @@
-# HemoCount 3.0.0-beta.5 • Oligosoft
+# HemoCount 3.0.0 • Oligosoft
 
 ### Open-source Hematology & Body Fluid Laboratory Assistant
 
