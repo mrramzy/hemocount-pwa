@@ -19,6 +19,7 @@
   root.dataset.hemoBackground=background;
   root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
   dock.dataset.style=style;
+  document.dispatchEvent(new Event('hemo-settings-style'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
   settingsButton.title=tr('Settings','تنظیمات');
   settingsButton.dataset.controlStyle=style;
@@ -67,7 +68,7 @@
   clearTimeout(fadeTimer);
   dock.classList.remove('assistant-idle');
   if(style==='assistant')fadeTimer=setTimeout(()=>{
-   const hoverCapable=matchMedia('(hover:hover)').matches; if((!hoverCapable||(!dock.matches(':hover')&&!dock.contains(document.activeElement)))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
+   const hoverCapable=matchMedia('(hover:hover)').matches,active=dock.contains(document.activeElement)?document.activeElement:null,editing=!!active?.matches('input,select,textarea,[contenteditable=true]'),keyboardFocus=!!active?.matches(':focus-visible');if((!hoverCapable||(!dock.matches(':hover')&&!editing&&!keyboardFocus))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
   },2600);
  };
  ['pointerdown','pointermove','focusin','click'].forEach(type=>dock.addEventListener(type,scheduleFade,{passive:true}));
