@@ -323,3 +323,9 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 
 /* ODS: centered compact navigation */
 @media(max-width:768px){.tabs.is-compact{left:0!important;right:0!important;margin-inline:auto!important;width:min(calc(100% - 16px),340px)!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs.is-compact.labels-hidden{width:min(calc(100% - 16px),300px)!important}}
+
+/* ODS contextual cell details */
+.cell-card,.grouped-card{position:relative}
+.cell-detail-toggle{display:block;width:100%;min-height:32px;margin-top:4px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--accent)}
+.ods-cell-detail{grid-column:1/-1;min-width:0;margin:5px 3px;padding:10px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.ods-cell-detail>.grid-cells{gap:7px}

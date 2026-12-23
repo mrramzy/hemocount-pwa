@@ -247,7 +247,7 @@ function replaceSession(value) {
   stopCountVoice();
   setCounterAlertsOpen(false);
   if(typeof arrangingCells!=="undefined")arrangingCells=false;
-  lymphoidOpen=false;
+  lymphoidOpen=null;
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
   if(!value?.manual?.custom||!CounterCore.sum(value.manual.custom.counts||[])){const labels=activeProfile().counterPrefs.customLabels||["Cell A","Cell B","Cell C"];session.manual.custom={...session.manual.custom,labels:labels.slice(),counts:labels.map(()=>0),hits:[],redo:[]};}
@@ -256,7 +256,7 @@ function replaceSession(value) {
 }
 let arrangingCells=false;
 function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
-let lymphoidOpen=false;
+let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
 function activeProfile(){return db.profiles.find(p=>p.id===db.activeProfileId)||db.profiles[0];}
@@ -518,6 +518,7 @@ function renderCounter() {
         const cnt = session.counts[c.id] || 0;
         const pct = !c.nrbc && tot > 0 ? `${((cnt * 100) / tot).toFixed(1)}%` : "";
         const card = document.createElement("div");
+        card.dataset.cellId=c.id;
         card.className = `grouped-card ${session.lastId === c.id ? "last-hit" : ""}`;
         card.innerHTML = `
           <div class="grouped-badge num">${cnt || ""}</div>
@@ -547,16 +548,28 @@ function renderCounter() {
     container.appendChild(grid);
   }
   if(!arrangingCells){
-    const wrap=document.createElement("details");wrap.className="lymphoid-counter acc-group";wrap.open=lymphoidOpen;
-    const hdr=document.createElement("summary");const total=LYMPHOID_DETAILS.reduce((n,c)=>n+(session.counts[c.id]||0),0);
-    hdr.innerHTML='<span>'+(fa?"زیرگروه‌های لنفوئیدی و پلاسماسل":"Lymphoid & plasma cell detail")+'</span><span class="num">'+total+'</span>';
-    hdr.onclick=e=>{e.preventDefault();lymphoidOpen=!wrap.open;wrap.open=lymphoidOpen;};wrap.append(hdr);
-    const note=document.createElement("p");note.className="sub";note.textContent=fa?"هر سلول فقط یک بار؛ کارت اصلی را دوباره نزنید. در گزارش زیرگروه‌ها به رده اصلی تجمیع می‌شوند. ظاهر سلول تشخیص بیماری نیست.":"Count each cell once; do not tap its parent card again. Subtypes roll up into parent categories in the report. Morphology is not a disease diagnosis.";wrap.append(note);
-    const grid=document.createElement("div");grid.className="grid-cells";const columns=activeProfile().counterPrefs.columns;if(columns!=="auto"){grid.dataset.columns=columns;grid.style.setProperty("--counter-cols",columns);}
-    LYMPHOID_DETAILS.forEach(c=>grid.append(renderCellCardGrid(c,-1,tot)));wrap.append(grid);container.append(wrap);
+    const detailParent=c=>c.parent||"abn_lym";
+    for(const card of container.querySelectorAll("[data-cell-id]")){
+      const parent=card.dataset.cellId;
+      const details=LYMPHOID_DETAILS.filter(c=>detailParent(c)===parent);
+      if(!details.length)continue;
+      const toggle=document.createElement("button");
+      toggle.type="button";toggle.className="cell-detail-toggle";
+      toggle.textContent=lymphoidOpen===parent?"▴":"▾";
+      toggle.setAttribute("aria-label",fa?"زیرگروه‌های سلولی":"Cell subtypes");
+      toggle.setAttribute("aria-expanded",String(lymphoidOpen===parent));
+      toggle.onclick=e=>{e.stopPropagation();lymphoidOpen=lymphoidOpen===parent?null:parent;renderCounter();};
+      card.append(toggle);
+      if(lymphoidOpen!==parent)continue;
+      const panel=document.createElement("section");panel.className="ods-cell-detail";
+      const note=document.createElement("p");note.className="sub";
+      note.textContent=fa?"هر سلول فقط یک بار شمارش شود.":"Count each cell only once; do not tap its parent again.";
+      const grid=document.createElement("div");grid.className="grid-cells";
+      details.forEach(c=>grid.append(renderCellCardGrid(c,-1,tot)));
+      panel.append(note,grid);card.after(panel);
+    }
   }
 }
-
 const morphOpen = new Set();
 const morphSubOpen = new Set();
 function renderMorph() {
