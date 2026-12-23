@@ -258,7 +258,7 @@ function replaceSession(value) {
   document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 let arrangingCells=false;
-function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");return order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
+function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");const tail=["atyp_lym","abn_lym","plasma","nrbc"];return [...order.filter(id=>!tail.includes(id)),...tail].map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
 let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
