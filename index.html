@@ -983,6 +983,25 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  #mobileDock.open .ods-settings-workspace{max-width:560px;margin-inline:auto}
  .ods-settings-workspace .ods-settings-close{flex:none}
 }
+/* Mobile workspace: reserve the entire fixed dock and footer footprint. */
+@media(max-width:768px){
+ body[data-nav-position="bottom"]:not(.counter-focus)>main{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+ #counterDifferential .counter-summary{position:relative!important;top:auto!important;inset-block-start:auto!important;z-index:2!important;margin-bottom:10px!important}
+ #counter .counter-toolbar{position:relative!important;top:auto!important;inset-block-start:auto!important}
+}
+.ods-settings-workspace .settings-action-button:has(svg):before{display:none!important;content:none!important}
+.ods-settings-workspace .settings-action-button svg{width:20px!important;height:20px!important}
+.ods-settings-workspace .settings-profile-row{display:flex!important;align-items:center!important;gap:12px!important}
+.ods-settings-workspace .settings-profile-row .name-edit{flex:1;min-width:0}
+.ods-settings-workspace .settings-account-action{flex:0 0 52px}
+.ods-settings-workspace .settings-quick-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(64px,1fr))!important;gap:8px!important}
+.ods-settings-workspace .settings-section-title,.ods-settings-workspace .adaptive-pref-subtitle{font-size:14px!important}
+.ods-settings-workspace .settings-action-label{font-size:12px!important}
+.ods-settings-workspace details{padding:4px 12px!important}
+.ods-settings-workspace .ods-settings-head{margin:0!important;padding:4px 0!important}
+@media(max-width:768px){
+ body[data-settings-style] #mobileDock.open{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
+}
 </style>
   <style>
     :root {
