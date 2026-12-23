@@ -385,3 +385,9 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  body>main>.tabs button:before{visibility:visible!important;opacity:1!important}
  body>header>.header-shortcuts #mobileSettings{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:10px!important}
 }
+/* Beta 9: contextual picker does not reflow primary tiles. */
+#cellContainer .btn-minus[hidden]{display:none!important}
+#cellContainer .cell-detail-toggle{position:absolute;inset-inline-end:5px;bottom:5px;width:28px;min-height:28px;margin:0;border:0;background:transparent;font-size:20px;line-height:1}
+#cellContainer :is(.cell-card,.grouped-card):has(.cell-detail-toggle) .btn-minus{margin-inline-end:30px}
+#cellContainer .ods-cell-detail{position:fixed;z-index:110;bottom:calc(var(--hemo-safe-bottom,0px) + 76px);left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:60dvh;overflow:auto;box-sizing:border-box;margin:0;padding:14px;border-radius:22px;box-shadow:0 12px 45px #0005;background:var(--surface)}
+.ods-subtype-close{display:block;margin-inline-start:auto;min-height:36px}
