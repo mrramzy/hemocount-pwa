@@ -1038,10 +1038,18 @@ function placeSettings(){
  }else{
   setSettingsOpen(false);
   settingsHeader.append(mainControls);
-  mainControls.insertBefore(settingsButton,settingsMenu);
-  settingsButton.removeAttribute("data-shortcut");
-  settingsButton.innerHTML=originalSettingsIcon;
-  mobileDock.hidden=true;
+  if(document.body.dataset.settingsStyle==="menu"){
+    settingsHeader.querySelector(".header-shortcuts")?.prepend(settingsButton);
+    settingsButton.dataset.shortcut="settings";
+    settingsButton.innerHTML=hamburgerSettingsIcon;
+    settingsButton.setAttribute("aria-label",document.documentElement.lang==="fa"?"تنظیمات":"Settings");
+    mobileDock.hidden=true;
+   }else{
+    mainControls.insertBefore(settingsButton,settingsMenu);
+    settingsButton.removeAttribute("data-shortcut");
+    settingsButton.innerHTML=originalSettingsIcon;
+    mobileDock.hidden=true;
+   }
  }
 }
 settingsButton.setAttribute("aria-controls","settingsMenu");
