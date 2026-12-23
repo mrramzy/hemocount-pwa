@@ -210,9 +210,12 @@
   if(atlasAction.querySelector('span'))atlasAction.querySelector('span').textContent=tr('Open morphology atlas','بازکردن اطلس مورفولوژی');
   if(sourcesSummary)sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
   if(methodNote)methodNote.textContent=tr(methodNote.dataset.en,methodNote.dataset.fa);
-  if(footerDate){const d=new Date();footerDate.dateTime=d.toISOString().slice(0,10);footerDate.textContent=root.lang==='fa'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short',year:'numeric'}).format(d):new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);}
+  if(footerDate){const d=new Date(),fa=root.lang==='fa';footerDate.dateTime=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');footerDate.dir=fa?'rtl':'ltr';footerDate.lang=fa?'fa':'en';const f=new Intl.DateTimeFormat(fa?'fa-IR-u-ca-persian-nu-arabext':'en-GB',{day:'numeric',month:'long',year:'numeric'});const parts=f.formatToParts(d);footerDate.textContent=['day','month','year'].map(k=>parts.find(p=>p.type===k)?.value||'').join(' ');}
  };
  const footerDate=document.getElementById('footerDate');
+ const version=document.getElementById('headerVersion');
+ if(version&&original.update){version.setAttribute('role','button');version.tabIndex=0;const update=()=>original.update.click();version.addEventListener('click',update);version.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();update();}});const labelVersion=()=>{version.title=tr('Check for updates','بررسی به‌روزرسانی');version.setAttribute('aria-label',version.textContent+' — '+version.title);};labelVersion();new MutationObserver(labelVersion).observe(root,{attributes:true,attributeFilter:['lang']});}
+ setInterval(()=>{if(!document.hidden)renderLanguage();},60000);
  renderLanguage();document.addEventListener('hemo-language',renderLanguage);
  const languageObserver=new MutationObserver(renderLanguage);languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
  addEventListener('scroll',updateCompact,{passive:true});addEventListener('resize',updateCompact,{passive:true});

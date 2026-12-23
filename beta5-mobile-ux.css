@@ -458,3 +458,6 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 @media(max-width:768px){
  body[data-settings-style] #mobileDock.open{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
 }
+#headerVersion[role="button"]{cursor:pointer;touch-action:manipulation}
+#headerVersion[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#footerDate{unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}

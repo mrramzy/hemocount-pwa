@@ -11,7 +11,7 @@
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-aUaqNTQfQUzt4rZGt469s9JB3OyginLVbFuuf7r3LGw='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-95L7ag2qvaLzdBCMKQhqsUcMBAaJkgeEZxMx4aaEZXE='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -1002,6 +1002,9 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 @media(max-width:768px){
  body[data-settings-style] #mobileDock.open{padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
 }
+#headerVersion[role="button"]{cursor:pointer;touch-action:manipulation}
+#headerVersion[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#footerDate{unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
   <style>
     :root {
@@ -4625,9 +4628,12 @@ resetCase();localize();setStatus("ready");
   if(atlasAction.querySelector('span'))atlasAction.querySelector('span').textContent=tr('Open morphology atlas','بازکردن اطلس مورفولوژی');
   if(sourcesSummary)sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
   if(methodNote)methodNote.textContent=tr(methodNote.dataset.en,methodNote.dataset.fa);
-  if(footerDate){const d=new Date();footerDate.dateTime=d.toISOString().slice(0,10);footerDate.textContent=root.lang==='fa'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short',year:'numeric'}).format(d):new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);}
+  if(footerDate){const d=new Date(),fa=root.lang==='fa';footerDate.dateTime=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');footerDate.dir=fa?'rtl':'ltr';footerDate.lang=fa?'fa':'en';const f=new Intl.DateTimeFormat(fa?'fa-IR-u-ca-persian-nu-arabext':'en-GB',{day:'numeric',month:'long',year:'numeric'});const parts=f.formatToParts(d);footerDate.textContent=['day','month','year'].map(k=>parts.find(p=>p.type===k)?.value||'').join(' ');}
  };
  const footerDate=document.getElementById('footerDate');
+ const version=document.getElementById('headerVersion');
+ if(version&&original.update){version.setAttribute('role','button');version.tabIndex=0;const update=()=>original.update.click();version.addEventListener('click',update);version.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();update();}});const labelVersion=()=>{version.title=tr('Check for updates','بررسی به‌روزرسانی');version.setAttribute('aria-label',version.textContent+' — '+version.title);};labelVersion();new MutationObserver(labelVersion).observe(root,{attributes:true,attributeFilter:['lang']});}
+ setInterval(()=>{if(!document.hidden)renderLanguage();},60000);
  renderLanguage();document.addEventListener('hemo-language',renderLanguage);
  const languageObserver=new MutationObserver(renderLanguage);languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
  addEventListener('scroll',updateCompact,{passive:true});addEventListener('resize',updateCompact,{passive:true});
