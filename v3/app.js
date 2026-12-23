@@ -480,7 +480,7 @@ function renderCounter() {
   if(c.band>0) alerts.push(fa?"نوتروفیل باند مشاهده شد؛ افزایش آن را با محدوده مرجع آزمایشگاه بررسی کنید.":"Bands present; assess increase against local reference limits.");
   if(c.atyp_lym>0) alerts.push(fa?"لنفوسیت آتیپیک: افتراق واکنشی از غیرطبیعی با بررسی مورفولوژی.":"Atypical lymphocytes: review reactive versus abnormal morphology.");
   if(c.abn_lym>0||c.plasma>0||c.lym_pro>0) alerts.push(fa?"جمعیت لنفوئیدی غیرمعمول؛ بررسی تخصصی طبق دستورالعمل آزمایشگاه.":"Unusual lymphoid population; specialist review per laboratory SOP.");
-  if(tot>0&&tot<session.target) alerts.push(fa?"شمارش دیفرانسیل هنوز کامل نشده است.":"Differential count incomplete.");
+  if(tot>0&&tot<session.target) alerts.push(fa?"شمارش افتراقی هنوز کامل نشده است.":"Differential count incomplete.");
   const alertToggle=document.getElementById("alertToggle"), alertList=document.getElementById("clsiAlerts");
   const priority=blastPct>0;
   alertToggle.hidden=alerts.length===0;
@@ -974,9 +974,9 @@ quickName.addEventListener("keydown",e=>{
 });
 const settingsButton=document.getElementById("mobileSettings");
 const settingsHeader=document.querySelector("header"), settingsMenu=document.getElementById("settingsMenu"),mobileDock=document.getElementById("mobileDock"),mainControls=settingsHeader.querySelector(".controls"),mobileDockQuery=matchMedia("(max-width:760px)");
-const dockSafeArea=document.getElementById("dockSafeArea"),dockSize=52,edgeInset=8;
+const dockSafeArea=document.getElementById("dockSafeArea"),dockSize=54,dockHeight=62,menuDockSize=38,edgeInset=8;
 let dockAnchor={edge:"right",t:1},dockDrag=null,ignoreDockClickUntil=0;
-try{const p=JSON.parse(localStorage.getItem("hemo_dock_anchor")||"null");if(p&&["left","right","bottom"].includes(p.edge)&&Number.isFinite(p.t))dockAnchor={edge:p.edge,t:Math.max(0,Math.min(1,p.t))};}catch{}
+try{const p=JSON.parse(localStorage.getItem("hemo_dock_anchor")||"null");if(p&&["left","right"].includes(p.edge)&&Number.isFinite(p.t))dockAnchor={edge:p.edge,t:Math.max(0,Math.min(1,p.t))};}catch{}
 const clamp=(v,min,max)=>Math.min(Math.max(min,max),Math.max(min,v));
 function dockBounds(){
  const r=dockSafeArea.getBoundingClientRect(),v=window.visualViewport;
@@ -985,8 +985,7 @@ function dockBounds(){
 }
 function anchorPoint(b){
  const t=dockAnchor.t;
- return dockAnchor.edge==="bottom"?{x:b.left+(b.right-b.left-dockSize)*t,y:b.bottom-dockSize}:
- {x:dockAnchor.edge==="left"?b.left:b.right-dockSize,y:b.top+8+Math.max(0,b.bottom-b.top-dockSize-16)*t};
+ return {x:dockAnchor.edge==="left"?b.left:b.right-dockSize,y:b.top+8+Math.max(0,b.bottom-b.top-dockHeight-16)*t};
 }
 function dockXY(x,y){
  mobileDock.style.setProperty("--dock-x",Math.round(x)+"px");mobileDock.style.setProperty("--dock-y",Math.round(y)+"px");
@@ -994,14 +993,18 @@ function dockXY(x,y){
 }
 function positionDock(){
  if(mobileDock.hidden||dockDrag)return;
- const b=dockBounds(),point=anchorPoint(b);mobileDock.dataset.edge=dockAnchor.edge;
+ const b=dockBounds(),point=anchorPoint(b),menu=document.body.dataset.settingsStyle==="menu";mobileDock.dataset.edge=dockAnchor.edge;
+ const gap=8;
+ if(menu){
+  const hr=settingsHeader.getBoundingClientRect(),shortcuts=settingsHeader.querySelector(".header-shortcuts"),sr=shortcuts?.getBoundingClientRect(),size=menuDockSize;
+  if(!mobileDock.classList.contains("open")){const x=sr&&sr.width?sr.left-size-6:hr.right-size-gap;dockXY(clamp(x,b.left+gap,b.right-size-gap),clamp(hr.top+(hr.height-size)/2,b.top+gap,b.bottom-size-gap));return;}
+  mobileDock.style.setProperty("--dock-max-height",Math.max(120,b.bottom-hr.bottom-2*gap)+"px");mobileDock.style.width=Math.max(0,Math.min(340,b.right-b.left-2*gap))+"px";
+  const w=mobileDock.offsetWidth,h=mobileDock.offsetHeight;dockXY(clamp(b.right-gap-w,b.left+gap,b.right-w-gap),clamp(hr.bottom+gap,b.top+gap,b.bottom-h-gap));return;
+ }
  if(!mobileDock.classList.contains("open")){dockXY(point.x,point.y);return;}
- const gap=8;mobileDock.style.setProperty("--dock-max-height",Math.max(80,b.bottom-b.top-2*gap)+"px");
- mobileDock.style.width=Math.max(0,Math.min(350,b.right-b.left-2*gap))+"px";
- const w=mobileDock.offsetWidth,h=mobileDock.offsetHeight;
- const x=dockAnchor.edge==="left"?b.left+gap:dockAnchor.edge==="right"?b.right-gap-w:point.x+dockSize/2-w/2;
- const y=dockAnchor.edge==="bottom"?b.bottom-gap-h:point.y+dockSize/2-h/2;
- dockXY(clamp(x,b.left+gap,b.right-w-gap),clamp(y,b.top+gap,b.bottom-h-gap));
+ mobileDock.style.setProperty("--dock-max-height",Math.max(120,b.bottom-b.top-2*gap)+"px");mobileDock.style.width=Math.max(0,Math.min(350,b.right-b.left-2*gap))+"px";
+ const w=mobileDock.offsetWidth,h=mobileDock.offsetHeight,x=dockAnchor.edge==="left"?b.left+gap:b.right-gap-w,y=clamp(point.y+dockHeight/2-h/2,b.top+gap,b.bottom-h-gap);
+ dockXY(clamp(x,b.left+gap,b.right-w-gap),y);
 }
 function setSettingsOpen(open){
  if(!open&&document.activeElement===quickName)quickName.blur();
@@ -1022,7 +1025,7 @@ settingsButton.addEventListener("pointermove",e=>{
  const d=dockDrag;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
  if(!d.moved&&Math.hypot(dx,dy)<7)return;
  d.moved=true;mobileDock.classList.add("dragging");const b=dockBounds();
- dockXY(clamp(d.left+dx,b.left,b.right-dockSize),clamp(d.top+dy,b.top,b.bottom-dockSize));
+ dockXY(clamp(d.left+dx,b.left,b.right-dockSize),clamp(d.top+dy,b.top,b.bottom-dockHeight));
  if(e.cancelable)e.preventDefault();
 });
 function endDockDrag(e,cancel=false){
@@ -1030,9 +1033,9 @@ function endDockDrag(e,cancel=false){
  if(d.moved){
   ignoreDockClickUntil=performance.now()+350;
   if(!cancel){
-   const b=dockBounds(),r=mobileDock.getBoundingClientRect(),x=r.left+dockSize/2,y=r.top+dockSize/2;
-   let edge="left",distance=x-b.left;if(b.right-x<distance){edge="right";distance=b.right-x;}if(b.bottom-y<distance)edge="bottom";
-   const t=edge==="bottom"?(r.left-b.left)/Math.max(1,b.right-b.left-dockSize):(r.top-b.top-8)/Math.max(1,b.bottom-b.top-dockSize-16);
+   const b=dockBounds(),r=mobileDock.getBoundingClientRect(),x=r.left+dockSize/2,y=r.top+dockHeight/2;
+   let edge="left",distance=x-b.left;if(b.right-x<distance){edge="right";distance=b.right-x;}
+   const t=(r.top-b.top-8)/Math.max(1,b.bottom-b.top-dockHeight-16);
    dockAnchor={edge,t:clamp(t,0,1)};try{localStorage.setItem("hemo_dock_anchor",JSON.stringify(dockAnchor));}catch{}
   }
  }
@@ -1044,6 +1047,7 @@ settingsButton.addEventListener("lostpointercapture",e=>endDockDrag(e,true));
 window.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("scroll",positionDock,{passive:true});
+ document.addEventListener("hemo-settings-style",positionDock);
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(mobileDock.classList.contains("open"))positionDock();}).observe(mobileDock);
 document.addEventListener("click",e=>{
  if(!settingsHeader.classList.contains("settings-open"))return;

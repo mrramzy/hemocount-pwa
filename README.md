@@ -1,4 +1,4 @@
-# HemoCount 3.0.0-beta.4 • Oligosoft
+# HemoCount 3.0.0-beta.5 • Oligosoft
 
 ### Open-source Hematology & Body Fluid Laboratory Assistant
 
@@ -155,7 +155,7 @@ HemoCount پروژه‌ای در حال توسعه است و برای بهتر �
 
 ## وضعیت نسخه
 
-- نسخه فعلی مخزن: **3.0.0-beta.4**
+- نسخه فعلی مخزن: **3.0.0-beta.5**
 - نسخه نگهداری‌شده: پوشه `v3/`
 - شاخه اصلی: `main`
 - نقطه ورود انتشار: ریشه مخزن
@@ -165,7 +165,7 @@ HemoCount پروژه‌ای در حال توسعه است و برای بهتر �
 
 ## Adaptive Interface
 
-Mobile/tablet settings: a recessed edge Mini Dock, translucent Floating Assistant with idle fade, or compact hamburger menu below the header. Responsive header includes compact, non-overlapping Theme and Language shortcuts with a globe icon. Desktop settings use a compact anchored popover, including fullscreen layouts.
+Mobile/tablet UX: sticky compact header, fixed bottom navigation, fixed counter monitor, sticky morphology action bar, recessed side-only Mini Dock, circular Floating Assistant and compact header-aligned hamburger. Theme/Language pins use compact icons. Zoom lock can be toggled in Login and settings. Desktop layout remains independent.
 
 Background presets: Hematology Bokeh, Blood Film, Clinical Glass, Oligosoft Signature, and Plain / Performance. Background intensity is adjustable; light/dark mode is independent. Preferences are stored locally and do not reset count/profile/history data.
 
@@ -196,6 +196,7 @@ Browser suites include:
 - `qa-update.cjs`
 - `qa-standalone-update.cjs`
 - `qa-dock-header-fix.cjs`
+- `qa-beta5-mobile-ux.cjs`
 
 Install `playwright-core`; set `HEMO_QA_BROWSER` to a supported Chromium executable. The latest release notes record the browser emulation results and the outstanding WebKit/physical-device limitations.
 

@@ -52,3 +52,6 @@ All available Chromium emulation suites and Node regressions are green; the main
 - Production Chromium smoke PASS on Pixel 7 and iPhone 13 emulation: active matching service worker/cache, recessed Mini Dock, open/close, hamburger separation, globe Language icon, 320px responsive fit. Desktop 1920px settings popover PASS. Offline cold reload PASS.
 - Regression PASS: dock/header, adaptive UI, locale/dock, mobile shell, beta.1→beta.4 startup migration, counter, voice, update, standalone update and UX Chromium path; 4/4 Node suites; 34 JS syntax checks; root/v3 shell integrity.
 - WebKit/Safari download remains blocked by CDN/DNS; physical iOS/Android acceptance pending. Beta UI only, not clinical validation.
+
+## Beta.5 — Mobile UX Evolution
+See MOBILE_UX_BETA5.md for implementation and QA details. Beta.5 introduces fixed mobile navigation, coordinated sticky counter layers, a sticky morphology reset bar, side-only Mini Dock, circular Floating Assistant, header-aligned hamburger, zoom lock shortcuts, and grouped counter actions. Desktop layout remains unchanged.
