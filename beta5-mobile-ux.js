@@ -2,24 +2,19 @@
 (()=>{
  const root=document.documentElement,body=document.body,small=matchMedia('(max-width:760px)');
  const tabs=[...document.querySelectorAll('.tabs button[data-tab]')];
- const icons={
-  counter:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/>',
-  morphology:'<path d="M12 3v18M4 7h16M6 7l-2 8h6L6 7Zm12 0-4 8h6l-2-8ZM8 21h8"/>',
-  calculators:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h8"/>',
-  smartReview:'<path d="m12 3 2.2 5.2L20 10l-5.8 1.8L12 17l-2.2-5.2L4 10l5.8-1.8L12 3Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/>',
-  report:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h4M10 12h6m-6 4h6"/>',
-  history:'<path d="M4 7v5h5"/><path d="M5.5 17a8 8 0 1 0-.8-8"/> <path d="M12 7v5l3 2"/>'
- };
  const labelsFa={counter:'شمارش',morphology:'مورفولوژی',calculators:'محاسبات',smartReview:'بازبینی هوشمند',report:'گزارش',history:'سوابق'};
  const labelsEn={counter:'Counter',morphology:'Morphology',calculators:'Calculators',smartReview:'Smart Review',report:'Report',history:'History'};
- for(const b of tabs){
-  const key=b.dataset.tab,svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('tab-icon');svg.innerHTML=icons[key]||icons.report;
-  const label=document.createElement('span');label.className='tab-label';label.textContent=b.textContent.trim();b.replaceChildren(svg,label);
-  b.setAttribute('aria-label',label.textContent);b.setAttribute('aria-pressed',String(b.classList.contains('active')));
- }
- const syncTabLanguage=()=>{const fa=root.lang==='fa';for(const b of tabs){const key=b.dataset.tab;let svg=b.querySelector('.tab-icon');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('tab-icon');svg.innerHTML=icons[key]||icons.report;}let label=b.querySelector('.tab-label');if(!label){label=document.createElement('span');label.className='tab-label';}label.textContent=(fa?labelsFa:labelsEn)[key]||label.textContent;b.replaceChildren(svg,label);b.setAttribute('aria-label',label.textContent);}};
- document.addEventListener('hemo-language',syncTabLanguage);new MutationObserver(syncTabLanguage).observe(root,{attributes:true,attributeFilter:['lang']});syncTabLanguage();
+ const syncTabLanguage=()=>{
+  const labels=root.lang==='fa'?labelsFa:labelsEn;
+  for(const b of tabs){
+   const key=b.dataset.tab;let label=b.querySelector('.tab-label');
+   if(!label){const original=b.textContent.trim();b.textContent='';label=document.createElement('span');label.className='tab-label';b.append(label);if(!labels[key])label.textContent=original;}
+   if(labels[key])label.textContent=labels[key];
+   b.setAttribute('aria-label',label.textContent);b.setAttribute('aria-pressed',String(b.classList.contains('active')));
+  }
+ };
+ syncTabLanguage();document.addEventListener('hemo-language',syncTabLanguage);
+ new MutationObserver(syncTabLanguage).observe(root,{attributes:true,attributeFilter:['lang']});
  const header=document.querySelector('body>header'),updateHeaderHeight=()=>{if(header)root.style.setProperty('--hemo-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');};
  updateHeaderHeight();if(typeof ResizeObserver!=='undefined'&&header)new ResizeObserver(updateHeaderHeight).observe(header);addEventListener('resize',updateHeaderHeight,{passive:true});
  const counterToolbar=document.querySelector('#counter .counter-toolbar'),updateCounterToolbarHeight=()=>{if(counterToolbar)root.style.setProperty('--hemo-counter-toolbar-height',Math.ceil(counterToolbar.getBoundingClientRect().height)+'px');};
