@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.6-local" />
+  <meta name="hemo-build" content="3.0.0-beta.7-local" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-UkS3OgZoHQS4Ny2ATtKJ/gRDY3kJzOcNqzsCczyDFQ4='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-4p5f0GZsr8+SP2U+RuFBJMGoymJFIRnfG5RssCf8vs4='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -545,9 +545,7 @@ body>header{background:color-mix(in srgb,var(--surface) 76%,transparent);backdro
 /* Beta 5 mobile-first workspace navigation and clinical action surfaces */
 :root{--hemo-bottom-nav-height:66px;--hemo-header-height:52px}
 @media(max-width:760px){
- body{padding-bottom:calc(var(--hemo-bottom-nav-height) + var(--hemo-safe-bottom,0px) + 12px)!important}
- body>header{position:sticky!important;top:0!important;z-index:80!important;min-height:48px!important;padding:5px 9px!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;background:color-mix(in srgb,var(--surface) 88%,transparent)!important;border-bottom:1px solid var(--border)!important;backdrop-filter:blur(18px) saturate(1.25)!important;-webkit-backdrop-filter:blur(18px) saturate(1.25)!important}
- body>header>.brand{flex:1 1 auto!important;min-width:0!important;overflow:hidden}
+ body{padding-bottom:calc(var(--hemo-bottom-nav-height) + var(--hemo-safe-bottom,0px) + 12px)!important}body>header>.brand{flex:1 1 auto!important;min-width:0!important;overflow:hidden}
  body>header>.brand>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body>header>.header-shortcuts{display:flex!important;flex:0 0 auto!important;align-items:center;gap:3px!important;order:3}
  body>header>.header-shortcuts button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex:0 0 36px!important;border-radius:11px!important;padding:0!important}
@@ -658,51 +656,45 @@ body>header{background:color-mix(in srgb,var(--surface) 76%,transparent);backdro
 .auth-quick-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 12px}
 .auth-quick-actions button{min-height:36px!important;margin:0!important;padding:6px 10px;font-size:12px;border-radius:10px}
 
-/* Beta 6: preserve the original HemoCount tab bar; only change its mobile dock position. */
-:root{--hemo-nav-height:72px}
+/* Beta 7 — compact original navigation, preserving ODS glass/droplet motion. */
+:root{--hemo-nav-height:60px}
 .beta6-nav-position{grid-column:1/-1}
 @media(max-width:760px){
- body{padding-bottom:calc(var(--hemo-nav-height) + var(--hemo-safe-bottom,0px) + 22px)!important}
- main{padding-top:10px!important}
- .tabs{
-  position:fixed!important;left:9px!important;right:9px!important;width:auto!important;
-  top:auto!important;bottom:calc(var(--hemo-safe-bottom,0px) + 8px)!important;
-  z-index:85!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  align-items:stretch!important;gap:4px!important;min-height:var(--hemo-nav-height)!important;height:var(--hemo-nav-height)!important;
-  margin:0!important;padding:6px!important;border:1px solid color-mix(in srgb,var(--border) 88%,var(--accent) 12%)!important;
-  border-radius:18px!important;background:color-mix(in srgb,var(--surface) 92%,transparent)!important;
-  box-shadow:0 8px 28px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.10)!important;
-  backdrop-filter:blur(22px) saturate(1.28)!important;-webkit-backdrop-filter:blur(22px) saturate(1.28)!important;
-  overflow:visible!important;transform:none!important
- }
- .tabs button,.tabs.is-floating button{
-  display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
-  min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;padding:3px 1px!important;
-  border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;
-  outline-offset:-2px!important;color:var(--muted)!important;font-size:clamp(8px,2.25vw,10px)!important;font-weight:550!important;
-  line-height:1.1!important;white-space:normal!important;overflow:hidden!important;transition:background .2s ease,border-color .2s ease,color .2s ease!important
- }
- .tabs button .tab-icon{display:block!important;width:21px!important;height:21px!important;flex:0 0 21px!important;opacity:.92}
- .tabs button .tab-label{display:-webkit-box!important;max-width:100%!important;font-size:inherit!important;line-height:1.1!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
- .tabs button.active,.tabs.is-floating button.active{
-  color:var(--accent)!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--badge) 8%,transparent))!important;
-  border-color:color-mix(in srgb,var(--accent) 52%,var(--border))!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px color-mix(in srgb,var(--accent) 10%,transparent)!important;font-weight:700!important
- }
- .tabs button.active:after{left:30%!important;right:30%!important;bottom:2px!important;height:2px!important}
+ body{padding-bottom:calc(var(--hemo-nav-height) + var(--hemo-safe-bottom,0px) + 18px)!important}
+ main{padding-top:8px!important}
+ .tabs{position:fixed!important;left:8px!important;right:8px!important;width:auto!important;top:auto!important;bottom:calc(var(--hemo-safe-bottom,0px) + 7px)!important;z-index:75!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;align-items:stretch!important;gap:1px!important;min-height:var(--hemo-nav-height)!important;height:var(--hemo-nav-height)!important;margin-block:0!important;padding:4px!important;box-sizing:border-box!important;border:1px solid color-mix(in srgb,var(--border) 82%,transparent)!important;border-radius:16px!important;background:var(--glass)!important;box-shadow:0 7px 22px #0002!important;backdrop-filter:blur(24px) saturate(1.3)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3)!important;overflow:visible!important}
+ .tabs button,.tabs.is-floating button{position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;padding:2px 0!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font-size:0!important;line-height:1.05!important;white-space:normal!important;overflow:hidden!important}
+ .tabs button:before{content:""!important;display:block!important;width:18px!important;height:18px!important;flex:0 0 18px!important;background:currentColor!important;mask:var(--tab-icon) center/contain no-repeat!important;-webkit-mask:var(--tab-icon) center/contain no-repeat!important;opacity:.92}
+ .tabs button .tab-label{display:-webkit-box!important;max-width:100%!important;padding:0 1px!important;font-size:8.5px!important;font-weight:550!important;line-height:1.08!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
+ .tabs button.active,.tabs.is-floating button.active{color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 10%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 32%,transparent)!important;box-shadow:inset 0 1px 0 #ffffff12!important;font-weight:700!important}
+ .tabs button.active:after{left:34%!important;right:34%!important;bottom:1px!important;height:2px!important}
  body[data-nav-position="top"]{padding-bottom:12px!important}
  body[data-nav-position="top"] main{padding-top:calc(var(--hemo-nav-height) + 12px)!important}
- body[data-nav-position="top"] .tabs{top:calc(var(--hemo-safe-top,0px) + var(--hemo-header-height,52px) + 8px)!important;bottom:auto!important}
- body[data-nav-position="top"] #counter .counter-toolbar{top:calc(var(--hemo-header-height,52px) + var(--hemo-nav-height) + 14px)!important}
- body[data-nav-position="top"] #counterDifferential .counter-summary{top:calc(var(--hemo-header-height,52px) + var(--hemo-nav-height) + var(--hemo-counter-toolbar-height,52px) + 16px)!important}
- body[data-nav-position="top"] #morphology .morphology-action-bar{bottom:8px!important}
+ body[data-nav-position="top"] .tabs{top:calc(var(--hemo-safe-top,0px) + var(--hemo-header-height,52px) + 7px)!important;bottom:auto!important}
+ body[data-nav-position="top"] #counter .counter-toolbar{top:calc(var(--hemo-header-height,52px) + var(--hemo-nav-height) + 12px)!important}
+ body[data-nav-position="top"] #counterDifferential .counter-summary{top:calc(var(--hemo-header-height,52px) + var(--hemo-nav-height) + var(--hemo-counter-toolbar-height,52px) + 14px)!important}
+ body[data-nav-position="top"] #morphology .morphology-action-bar{bottom:7px!important}
  body.counter-focus .tabs{display:none!important}
- body.counter-focus main{padding-top:9px!important}
+ body.counter-focus main{padding-top:8px!important}
  body.counter-focus{padding-bottom:var(--hemo-safe-bottom,0px)!important}
  body:has(#authDialog[open]) .tabs{display:none!important}
 }
+@media(max-width:360px){:root{--hemo-nav-height:58px}.tabs button:before{width:17px!important;height:17px!important;flex-basis:17px!important}.tabs button .tab-label{font-size:8px!important}}
 @media(min-width:761px){.beta6-nav-position{display:none!important}}
 @media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none!important}}
+/* Beta 7: align the hamburger as the first native header shortcut. */
+@media(max-width:760px){
+ body>header>.header-shortcuts{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;flex:0 0 auto!important;min-width:0!important}
+ body>header>.header-shortcuts button{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;max-width:40px!important;max-height:40px!important;flex:0 0 40px!important;padding:0!important;border-radius:12px!important;display:grid!important;place-items:center!important}
+ body>header>.header-shortcuts button svg{display:block!important;width:19px!important;height:19px!important}
+ body>header>.header-shortcuts button[data-shortcut="settings"]{background:color-mix(in srgb,var(--surface-2) 72%,transparent)!important;border:1px solid color-mix(in srgb,var(--border) 82%,transparent)!important;box-shadow:0 2px 8px #0001!important}
+}
+/* Preserve the original ODS droplet-detach/recoil glass behavior on the compact dock. */
+@media(max-width:760px){
+ .tabs.ods-glass{margin-inline:calc(var(--detach,0)*10px)!important;transform:translateY(calc(var(--detach,0)*12px))!important;border-radius:calc(var(--detach,0)*22px + var(--recoil,0px)) calc(var(--detach,0)*22px - var(--recoil,0px)) calc(22px + var(--recoil,0px)*.45) calc(22px - var(--recoil,0px)*.45)!important;background:color-mix(in srgb,var(--surface) calc(100% - var(--detach,0)*30%),transparent)!important;border:1px solid color-mix(in srgb,var(--border) calc(var(--detach,0)*100%),transparent)!important;backdrop-filter:blur(28px) saturate(125%)!important;-webkit-backdrop-filter:blur(28px) saturate(125%)!important;box-shadow:0 calc(var(--detach,0)*8px) calc(var(--detach,0)*24px) rgba(0,0,0,.19)!important;transition:none!important}
+}
+/* Restore the original translucent header surface and subtle border. */
+body>header{background:color-mix(in srgb,var(--surface) 76%,transparent)!important;backdrop-filter:blur(22px) saturate(1.25)!important;-webkit-backdrop-filter:blur(22px) saturate(1.25)!important;border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;padding-top:calc(8px + var(--hemo-safe-top,0px))!important}
 
 </style>
   <style>
@@ -1176,7 +1168,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
 </style>
 </head>
 <body>
-  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.2 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
+  <div id="splash" role="status"><img src="./assets/logo.png" alt="Oligosoft"><strong>HemoCount</strong><span>Version 3.0.0-beta.7 • Oligosoft</span><span id="bootStatus">Starting HemoCount…</span>
     <div id="bootRecovery"><p id="bootHelp">Startup unavailable. Retry online. Your saved counts are not deleted.</p><small id="bootCode" class="sub" aria-live="polite"></small><a id="bootRetry" href="./?hemo_recovery=1">Retry online</a><button type="button" id="bootExport" hidden>Export local recovery backup</button></div>
     <noscript>Enable JavaScript and retry.</noscript>
   </div>
@@ -1337,7 +1329,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
   <footer class="no-print">
     <div class="footer-inner">
       <div>
-        <strong>HemoCount Version 3.0.0-beta.5</strong> • <strong>Oligosoft</strong>
+        <strong>HemoCount Version 3.0.0-beta.7</strong> • <strong>Oligosoft</strong>
       </div>
       <div class="footer-links">
         <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
@@ -2817,13 +2809,46 @@ function positionDock(){
  const w=mobileDock.offsetWidth,h=mobileDock.offsetHeight,x=dockAnchor.edge==="left"?b.left+gap:b.right-gap-w,y=clamp(point.y+dockHeight/2-h/2,b.top+gap,b.bottom-h-gap);
  dockXY(clamp(x,b.left+gap,b.right-w-gap),y);
 }
+const originalSettingsIcon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></svg>';
+const hamburgerSettingsIcon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 function setSettingsOpen(open){
  if(!open&&document.activeElement===quickName)quickName.blur();
  settingsHeader.classList.toggle("settings-open",open);mobileDock.classList.toggle("open",open);settingsButton.setAttribute("aria-expanded",String(open));
+ if(mobileDockQuery.matches&&document.body.dataset.settingsStyle==="menu")mobileDock.hidden=!open;
  if(!open)mobileDock.style.removeProperty("width");positionDock();
 }
-function placeSettings(){setSettingsOpen(false);if(mobileDockQuery.matches){mobileDock.append(mainControls);mobileDock.hidden=false;positionDock();}else{settingsHeader.append(mainControls);mobileDock.hidden=true;}}
+function placeSettings(){
+ const wasOpen=settingsHeader.classList.contains("settings-open");
+ if(mobileDockQuery.matches){
+  mobileDock.append(mainControls);
+  if(document.body.dataset.settingsStyle==="menu"){
+   settingsHeader.querySelector(".header-shortcuts")?.prepend(settingsButton);
+   settingsButton.dataset.shortcut="settings";
+   settingsButton.innerHTML=hamburgerSettingsIcon;
+   settingsButton.setAttribute("aria-label",document.documentElement.lang==="fa"?"تنظیمات":"Settings");
+   mobileDock.hidden=!wasOpen;
+  }else{
+   mainControls.insertBefore(settingsButton,settingsMenu);
+   settingsButton.removeAttribute("data-shortcut");
+   settingsButton.innerHTML=originalSettingsIcon;
+   mobileDock.hidden=false;
+  }
+  settingsHeader.classList.toggle("settings-open",wasOpen);
+  mobileDock.classList.toggle("open",wasOpen);
+  settingsButton.setAttribute("aria-expanded",String(wasOpen));
+  if(!wasOpen)mobileDock.style.removeProperty("width");
+  positionDock();
+ }else{
+  setSettingsOpen(false);
+  settingsHeader.append(mainControls);
+  mainControls.insertBefore(settingsButton,settingsMenu);
+  settingsButton.removeAttribute("data-shortcut");
+  settingsButton.innerHTML=originalSettingsIcon;
+  mobileDock.hidden=true;
+ }
+}
 settingsButton.setAttribute("aria-controls","settingsMenu");
+document.addEventListener("hemo-language",()=>{if(settingsButton.dataset.shortcut==="settings")settingsButton.setAttribute("aria-label",document.documentElement.lang==="fa"?"تنظیمات":"Settings");});
 settingsButton.onclick=()=>{if(performance.now()<ignoreDockClickUntil)return;setSettingsOpen(!settingsHeader.classList.contains("settings-open"));};
 // Move the collapsed handle to either side or anywhere on the bottom edge.
 // A drag never toggles the settings and never enters the counter's swipe region.
@@ -2858,11 +2883,11 @@ settingsButton.addEventListener("lostpointercapture",e=>endDockDrag(e,true));
 window.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("scroll",positionDock,{passive:true});
- document.addEventListener("hemo-settings-style",positionDock);
+ document.addEventListener("hemo-settings-style",placeSettings);
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(mobileDock.classList.contains("open"))positionDock();}).observe(mobileDock);
 document.addEventListener("click",e=>{
  if(!settingsHeader.classList.contains("settings-open"))return;
- if(mainControls.contains(e.target))return;
+ if(mainControls.contains(e.target)||settingsButton.contains(e.target))return;
  const tab=e.target.closest?.(".tabs button");
  setSettingsOpen(false);
  if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
@@ -4157,24 +4182,19 @@ resetCase();localize();setStatus("ready");
 (()=>{
  const root=document.documentElement,body=document.body,small=matchMedia('(max-width:760px)');
  const tabs=[...document.querySelectorAll('.tabs button[data-tab]')];
- const icons={
-  counter:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2"/>',
-  morphology:'<path d="M12 3v18M4 7h16M6 7l-2 8h6L6 7Zm12 0-4 8h6l-2-8ZM8 21h8"/>',
-  calculators:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m4 0h2m-8 4h2m4 0h2m-8 3h8"/>',
-  smartReview:'<path d="m12 3 2.2 5.2L20 10l-5.8 1.8L12 17l-2.2-5.2L4 10l5.8-1.8L12 3Z"/><path d="m19 16 .9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z"/>',
-  report:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h4M10 12h6m-6 4h6"/>',
-  history:'<path d="M4 7v5h5"/><path d="M5.5 17a8 8 0 1 0-.8-8"/> <path d="M12 7v5l3 2"/>'
- };
  const labelsFa={counter:'شمارش',morphology:'مورفولوژی',calculators:'محاسبات',smartReview:'بازبینی هوشمند',report:'گزارش',history:'سوابق'};
  const labelsEn={counter:'Counter',morphology:'Morphology',calculators:'Calculators',smartReview:'Smart Review',report:'Report',history:'History'};
- for(const b of tabs){
-  const key=b.dataset.tab,svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('tab-icon');svg.innerHTML=icons[key]||icons.report;
-  const label=document.createElement('span');label.className='tab-label';label.textContent=b.textContent.trim();b.replaceChildren(svg,label);
-  b.setAttribute('aria-label',label.textContent);b.setAttribute('aria-pressed',String(b.classList.contains('active')));
- }
- const syncTabLanguage=()=>{const fa=root.lang==='fa';for(const b of tabs){const key=b.dataset.tab;let svg=b.querySelector('.tab-icon');if(!svg){svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('tab-icon');svg.innerHTML=icons[key]||icons.report;}let label=b.querySelector('.tab-label');if(!label){label=document.createElement('span');label.className='tab-label';}label.textContent=(fa?labelsFa:labelsEn)[key]||label.textContent;b.replaceChildren(svg,label);b.setAttribute('aria-label',label.textContent);}};
- document.addEventListener('hemo-language',syncTabLanguage);new MutationObserver(syncTabLanguage).observe(root,{attributes:true,attributeFilter:['lang']});syncTabLanguage();
+ const syncTabLanguage=()=>{
+  const labels=root.lang==='fa'?labelsFa:labelsEn;
+  for(const b of tabs){
+   const key=b.dataset.tab;let label=b.querySelector('.tab-label');
+   if(!label){const original=b.textContent.trim();b.textContent='';label=document.createElement('span');label.className='tab-label';b.append(label);if(!labels[key])label.textContent=original;}
+   if(labels[key])label.textContent=labels[key];
+   b.setAttribute('aria-label',label.textContent);b.setAttribute('aria-pressed',String(b.classList.contains('active')));
+  }
+ };
+ syncTabLanguage();document.addEventListener('hemo-language',syncTabLanguage);
+ new MutationObserver(syncTabLanguage).observe(root,{attributes:true,attributeFilter:['lang']});
  const header=document.querySelector('body>header'),updateHeaderHeight=()=>{if(header)root.style.setProperty('--hemo-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');};
  updateHeaderHeight();if(typeof ResizeObserver!=='undefined'&&header)new ResizeObserver(updateHeaderHeight).observe(header);addEventListener('resize',updateHeaderHeight,{passive:true});
  const counterToolbar=document.querySelector('#counter .counter-toolbar'),updateCounterToolbarHeight=()=>{if(counterToolbar)root.style.setProperty('--hemo-counter-toolbar-height',Math.ceil(counterToolbar.getBoundingClientRect().height)+'px');};
@@ -4240,7 +4260,6 @@ resetCase();localize();setStatus("ready");
 })();
 
 ;
-
 window.HemoBoot.finish();
 </script>
   <!-- hemocount-shell-complete -->
