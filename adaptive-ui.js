@@ -23,7 +23,7 @@
  };
  const updateCompact=()=>{
   if(!tabs)return;
-  tabs.classList.toggle('is-compact',compactOnScroll&&window.scrollY>18);
+  tabs.classList.toggle('is-compact',document.body.dataset.navPosition!=="top"||(compactOnScroll&&window.scrollY>18));
  };
  const apply=()=>{
   body.dataset.settingsStyle=style;

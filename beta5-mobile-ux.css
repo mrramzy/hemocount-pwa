@@ -320,3 +320,6 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 @media(min-width:761px){
  body[data-settings-style="menu"]>header>.header-shortcuts #mobileSettings{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;padding:0!important;border:1px solid var(--border)!important;border-radius:10px!important;background:var(--surface-2)!important}
 }
+
+/* ODS: centered compact navigation */
+@media(max-width:768px){.tabs.is-compact{left:0!important;right:0!important;margin-inline:auto!important;width:min(calc(100% - 16px),340px)!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs.is-compact.labels-hidden{width:min(calc(100% - 16px),300px)!important}}

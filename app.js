@@ -416,14 +416,14 @@ function renderCellCardGrid(c, idx, tot) {
   el.innerHTML = `
     <div class="cell-top">
       <span class="code ${c.imm ? "imm" : ""}">${c.code}${idx >= 0 && idx < 9 ? ` [${idx + 1}]` : ""}</span>
-      <span class="cnt num">${cnt}</span>
+      <span class="cnt num">${cnt || ""}</span>
     </div>
     <div class="cell-name">
       <div class="cell-name-en">${c.en}</div>
       <div class="sub">${db.lang === "en" ? "" : `<span class="rtl">${c.fa}</span>`}</div>
     </div>
     <div class="cell-actions">
-      <span class="sub num">${pct || (c.nrbc ? "/100 WBC" : "0.0%")}</span>
+      <span class="sub num">${cnt ? (pct || (c.nrbc ? "/100 WBC" : "")) : ""}</span>
       <button type="button" class="btn-minus" title="-1">−</button>
     </div>`;
   if(arrangingCells&&!c.detail){
@@ -520,14 +520,14 @@ function renderCounter() {
         const card = document.createElement("div");
         card.className = `grouped-card ${session.lastId === c.id ? "last-hit" : ""}`;
         card.innerHTML = `
-          <div class="grouped-badge num">${cnt}</div>
+          <div class="grouped-badge num">${cnt || ""}</div>
           <div class="grouped-mid">
             <div class="code ${c.imm ? "imm" : ""}">${c.code}</div>
             <div class="cell-name-en">${c.en}</div>
             ${db.lang === "en" ? "" : `<div class="sub rtl">${c.fa}</div>`}
           </div>
           <div class="grouped-foot">
-            <span class="num">${pct || (c.nrbc ? "NRBC" : "0%")}</span>
+            <span class="num">${cnt ? (pct || (c.nrbc ? "NRBC" : "")) : ""}</span>
             <button type="button" class="btn-minus" title="-1">−</button>
           </div>`;
         card.onclick = () => incrementCell(c);
