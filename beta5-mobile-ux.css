@@ -409,3 +409,12 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  body>main>.tabs button.active{color:var(--accent)!important;border-color:transparent!important}
  body>main>.tabs:not(.labels-hidden) .tab-label{display:inline!important;font-size:12px!important;color:inherit!important}
 }
+/* Beta 9: footer occupies the lowest viewport strip; dock sits above it. */
+@media screen and (max-width:768px){
+ body[data-nav-position="bottom"]:not(.counter-focus){padding-bottom:0!important}
+ body[data-nav-position="bottom"]:not(.counter-focus)>main{padding-bottom:78px!important}
+ body[data-nav-position="bottom"]:not(.counter-focus)>footer{position:fixed!important;inset:auto 0 0!important;z-index:74!important;margin:0!important;padding:4px 10px calc(4px + var(--hemo-safe-bottom,0px))!important;background:var(--bg)!important}
+ body[data-nav-position="bottom"]:not(.counter-focus) .tabs.ods-glass{bottom:calc(var(--hemo-safe-bottom,0px) + 32px)!important}
+ #cellContainer :is(.cell-card,.grouped-card) .cell-name-en{font-size:clamp(9px,2.35vw,12px)!important;line-height:1.18!important;overflow-wrap:anywhere}
+ #cellContainer :is(.cell-card,.grouped-card) .cell-name .sub{font-size:clamp(9px,2.2vw,11px)!important;line-height:1.15!important;overflow-wrap:anywhere}
+}
