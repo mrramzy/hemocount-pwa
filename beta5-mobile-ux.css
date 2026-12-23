@@ -354,3 +354,17 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  #mobileDock.open .settings-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px;width:100%}
  #mobileDock.open .ods-settings-head{position:sticky;top:0;z-index:12;background:var(--surface)}
 }
+/* ODS: fixed floating bottom navigation, independent of scroll detachment. */
+@media(max-width:768px){
+ body[data-nav-position="bottom"] .tabs.ods-glass{
+  left:max(10px,var(--hemo-safe-left,0px))!important;right:max(10px,var(--hemo-safe-right,0px))!important;
+  bottom:calc(var(--hemo-safe-bottom,0px) + 12px)!important;top:auto!important;
+  margin-inline:auto!important;border-radius:24px!important;transform:none!important;
+  padding:5px 7px!important;gap:2px!important;border:1px solid var(--border)!important;
+  box-shadow:0 5px 18px #0002!important;background:var(--glass)!important;
+ }
+ body[data-nav-position="bottom"] .tabs.ods-glass button{border-radius:16px!important}
+ .tabs.ods-glass.is-compact button.active{border:1px solid transparent!important;outline:none!important;background:color-mix(in srgb,var(--accent) 9%,transparent)!important;box-shadow:none!important}
+ .tabs.ods-glass.is-compact button.active:after{height:2px!important;bottom:3px!important;left:40%!important;right:40%!important;border-radius:2px!important}
+ .tabs.ods-glass.is-compact button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-3px!important}
+}
