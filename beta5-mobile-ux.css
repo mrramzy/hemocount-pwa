@@ -342,3 +342,15 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  body[data-settings-style="assistant"] #mobileDock.assistant-idle:not(.open)[data-ods-edge="right"]{transform:translateX(22px)!important;opacity:.75!important}
  body[data-settings-style="assistant"] #mobileDock:not(.open):focus-within{transform:none!important;opacity:1!important}
 }
+/* ODS responsive settings workspace: full-screen on phones, existing panel on desktop. */
+.ods-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.ods-settings-close{min-width:44px;min-height:44px;border-radius:50%;font-size:24px}
+.ods-settings-disclosure>summary{list-style-position:inside}
+.ods-settings-disclosure>button{width:100%;margin-block:6px;min-height:44px}
+@media(max-width:768px){
+ body[data-settings-style] #mobileDock.open{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;transform:none!important;animation:none!important;background:var(--surface)!important;padding:calc(var(--hemo-safe-top,0px) + 12px) 14px calc(var(--hemo-safe-bottom,0px) + 16px)!important;box-sizing:border-box!important;z-index:1000!important;overflow-y:auto!important}
+ body[data-settings-style] #mobileDock.open .controls{display:block!important;width:100%!important}
+ body[data-settings-style] #mobileDock.open #mobileSettings{display:none!important}
+ #mobileDock.open .settings-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px;width:100%}
+ #mobileDock.open .ods-settings-head{position:sticky;top:0;z-index:12;background:var(--surface)}
+}
