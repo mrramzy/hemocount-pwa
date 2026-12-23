@@ -391,3 +391,21 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 #cellContainer :is(.cell-card,.grouped-card):has(.cell-detail-toggle) .btn-minus{margin-inline-end:30px}
 #cellContainer .ods-cell-detail{position:fixed;z-index:110;bottom:calc(var(--hemo-safe-bottom,0px) + 76px);left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:60dvh;overflow:auto;box-sizing:border-box;margin:0;padding:14px;border-radius:22px;box-shadow:0 12px 45px #0005;background:var(--surface)}
 .ods-subtype-close{display:block;margin-inline-start:auto;min-height:36px}
+/* Beta 9: final viewport spacing and desktop icon parity. */
+@media screen{
+ body>footer{background:transparent!important;border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent)!important;padding:8px 16px!important}
+ #cellContainer [data-cell-id="nrbc"]{background:color-mix(in srgb,#dc2626 9%,var(--surface))!important;border-color:color-mix(in srgb,#dc2626 42%,var(--border))!important}
+}
+@media screen and (max-width:768px){
+ body[data-nav-position="bottom"]>footer{padding:8px 10px!important}
+ #cellContainer .btn-minus{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;font-size:13px!important;border-radius:8px!important}
+}
+@media screen and (min-width:769px){
+ body>header>.brand{margin-inline-end:auto!important}
+ body>header>.header-shortcuts{margin-inline-start:auto!important;order:8!important}
+ body>header>.controls{order:9!important}
+ body>main>.tabs button:before{content:""!important;display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important;background:currentColor!important;mask:var(--tab-icon) center/contain no-repeat!important;-webkit-mask:var(--tab-icon) center/contain no-repeat!important}
+ body>main>.tabs button{color:var(--text)!important;gap:6px!important}
+ body>main>.tabs button.active{color:var(--accent)!important;border-color:transparent!important}
+ body>main>.tabs:not(.labels-hidden) .tab-label{display:inline!important;font-size:12px!important;color:inherit!important}
+}

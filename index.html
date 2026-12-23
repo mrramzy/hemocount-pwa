@@ -11,7 +11,7 @@
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-y9KJk+YG39F8Ftrfmzpgic7cOZHsVFqj/SQCqHbTj40='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-ITgae8mP8H+Y6HY1OXl3b/RZ+nr5E5pDBhkvTI1h0bA='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -935,6 +935,24 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 #cellContainer :is(.cell-card,.grouped-card):has(.cell-detail-toggle) .btn-minus{margin-inline-end:30px}
 #cellContainer .ods-cell-detail{position:fixed;z-index:110;bottom:calc(var(--hemo-safe-bottom,0px) + 76px);left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:60dvh;overflow:auto;box-sizing:border-box;margin:0;padding:14px;border-radius:22px;box-shadow:0 12px 45px #0005;background:var(--surface)}
 .ods-subtype-close{display:block;margin-inline-start:auto;min-height:36px}
+/* Beta 9: final viewport spacing and desktop icon parity. */
+@media screen{
+ body>footer{background:transparent!important;border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent)!important;padding:8px 16px!important}
+ #cellContainer [data-cell-id="nrbc"]{background:color-mix(in srgb,#dc2626 9%,var(--surface))!important;border-color:color-mix(in srgb,#dc2626 42%,var(--border))!important}
+}
+@media screen and (max-width:768px){
+ body[data-nav-position="bottom"]>footer{padding:8px 10px!important}
+ #cellContainer .btn-minus{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;padding:0!important;font-size:13px!important;border-radius:8px!important}
+}
+@media screen and (min-width:769px){
+ body>header>.brand{margin-inline-end:auto!important}
+ body>header>.header-shortcuts{margin-inline-start:auto!important;order:8!important}
+ body>header>.controls{order:9!important}
+ body>main>.tabs button:before{content:""!important;display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important;background:currentColor!important;mask:var(--tab-icon) center/contain no-repeat!important;-webkit-mask:var(--tab-icon) center/contain no-repeat!important}
+ body>main>.tabs button{color:var(--text)!important;gap:6px!important}
+ body>main>.tabs button.active{color:var(--accent)!important;border-color:transparent!important}
+ body>main>.tabs:not(.labels-hidden) .tab-label{display:inline!important;font-size:12px!important;color:inherit!important}
+}
 </style>
   <style>
     :root {
@@ -2289,7 +2307,7 @@ function replaceSession(value) {
   document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 let arrangingCells=false;
-function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");return order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
+function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");const tail=["atyp_lym","abn_lym","plasma","nrbc"];return [...order.filter(id=>!tail.includes(id)),...tail].map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
 let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
