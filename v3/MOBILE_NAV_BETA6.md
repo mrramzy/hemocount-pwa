@@ -26,3 +26,13 @@ Beta 5 replaced the original, carefully styled header tabs on mobile with a visu
 - PASS qa-adaptive-ui.cjs, qa-locale-dock.cjs, qa-mobile-shell.cjs, qa-counter.cjs, qa-count-voice.cjs, qa-update.cjs, qa-standalone-update.cjs and qa-ux.cjs.
 - PASS 4/4 Node suites: counter-core, count-voice, ESR and swipe.
 - qa-startup.cjs: first-visit, offline, damaged-bundle and recovery scenarios pass; its historical beta.1-to-current migration segment cannot run in this clean worktree because its required v3.0-beta.1 fixture folder is not present. This is a missing legacy test fixture, not a navigation regression.
+
+
+## Production deployment — 2026-12-23
+- PR #15 merged successfully: merge commit `052c5db8c49f03d541da38abb97a145c919d1c95`.
+- Published with the established `publish.ps1 -Version v3` workflow; deployment commit `4d6b3b8`.
+- Live build: `3.0.0-beta.6-e8e45a5e9b8042e99b11cc8b061ebb57` at https://hemo.oligosoft.ir/.
+- Production Chromium smoke PASS on Pixel 7 and iPhone 13 emulation: six original tabs/icons/labels, Top/Bottom dock, saved preference across reload, sticky toolbar clearance, matching active Service Worker, normal root navigation served from the active worker, and 320px width.
+- Production desktop 1920px smoke PASS; desktop tabs remain in their original position and layout.
+- Note: Enzonic's cached bare `/` HTML briefly continued to return Beta 5. The versioned `?v=<build>`/`?hemo_v=<build>` shell, release.json and sw.js returned Beta 6; after the Beta 6 Service Worker became active, the normal root URL correctly served the Beta 6 shell. Existing installed clients update through that worker.
+- WebKit/Safari and physical-device acceptance remain pending. This is a navigation UX beta patch, not clinical validation.
