@@ -23,14 +23,14 @@
  };
  const updateCompact=()=>{
   if(!tabs)return;
-  tabs.classList.toggle('is-compact',document.body.dataset.navPosition!=="top"||(compactOnScroll&&window.scrollY>18));
+  tabs.classList.toggle('is-compact',(matchMedia("(max-width:768px)").matches&&document.body.dataset.navPosition!=="top")||(compactOnScroll&&window.scrollY>18));
  };
  const apply=()=>{
   body.dataset.settingsStyle=style;
   root.dataset.hemoBackground=background;
   root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
   dock.dataset.style=style;
-  if(shortcutBar)shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
+  if(shortcutBar)shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&style!=='menu';
   applyNavPrefs();
   document.dispatchEvent(new Event('hemo-settings-style'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
@@ -46,7 +46,7 @@
  const renderPins=()=>{
   shortcutBar.querySelector('[data-shortcut="theme"]').hidden=!pinned.theme;
   shortcutBar.querySelector('[data-shortcut="language"]').hidden=!pinned.language;
-  shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
+  shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&style!=='menu';
   const t=settings.querySelector('#pinTheme'),l=settings.querySelector('#pinLanguage');
   if(t)t.checked=pinned.theme;if(l)l.checked=pinned.language;
  };
@@ -146,7 +146,7 @@
   const github=footerLinks.querySelector('a[href*="github.com/mrramzy/hemocount-pwa"]');if(github){github.classList.add('settings-support-link');supportList.append(github);}
  }
  support.section.append(supportList);
- const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'3.0.0-beta.8');support.section.append(buildInfo);
+ const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'3.0.0-beta.9');support.section.append(buildInfo);
  const native=document.createElement('div');native.className='settings-native-controls';if(original.desktopTheme)native.append(original.desktopTheme);
  settings.replaceChildren(layout);
  layout.append(profile.section,quick.section,prefs,sources,support.section,native);
