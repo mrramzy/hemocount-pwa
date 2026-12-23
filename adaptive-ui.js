@@ -23,7 +23,7 @@
  };
  const updateCompact=()=>{
   if(!tabs)return;
-  tabs.classList.toggle('is-compact',compactOnScroll&&window.scrollY>18);
+  tabs.classList.toggle('is-compact',document.body.dataset.navPosition!=="top"||(compactOnScroll&&window.scrollY>18));
  };
  const apply=()=>{
   body.dataset.settingsStyle=style;
@@ -115,11 +115,22 @@
   '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span data-en="Language" data-fa="زبان">Language</span></label>'+
   '<p class="adaptive-pref-note" data-en="Your choices are saved on this device and remain available after app updates." data-fa="انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p></div>'+
   '<div class="adaptive-pref-section" id="accessibilityPrefs"><div class="adaptive-pref-subtitle" data-en="Accessibility" data-fa="دسترس‌پذیری">'+tr('Accessibility','دسترس‌پذیری')+'</div></div>';
+ for(const section of prefs.querySelectorAll('.adaptive-pref-section')){
+  const heading=section.querySelector('.adaptive-pref-subtitle');if(!heading)continue;
+  const disclosure=document.createElement('details');disclosure.className='adaptive-pref-section ods-settings-disclosure';disclosure.id=section.id;
+  const summary=document.createElement('summary');summary.className=heading.className;
+  summary.dataset.en=heading.dataset.en;summary.dataset.fa=heading.dataset.fa;summary.textContent=heading.textContent;
+  heading.remove();disclosure.append(summary,...section.childNodes);section.replaceWith(disclosure);
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!dock.classList.contains('open')||dock.contains(e.target)||header.contains(e.target))return;
+  settingsButton.click();
+ });
  const sources=document.createElement('details');sources.className='settings-section settings-disclosure';sources.id='settingsResources';
  const sourcesSummary=document.createElement('summary');sourcesSummary.className='settings-section-title';sourcesSummary.dataset.en='Resources & references';sourcesSummary.dataset.fa='منابع و مراجع';sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
  const sourceContent=document.createElement('div');sourceContent.className='settings-resource-content';
  const atlasAction=document.createElement('button');atlasAction.id='settingsOpenAtlas';atlasAction.type='button';atlasAction.className='settings-atlas-open';atlasAction.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-2-9 .5Zm0 0v14"/></svg><span data-en="Open morphology atlas" data-fa="بازکردن اطلس مورفولوژی">'+tr('Open morphology atlas','بازکردن اطلس مورفولوژی')+'</span>';
- atlasAction.addEventListener('click',()=>{if(settingsHeader.classList.contains('settings-open'))settingsButton.click();window.HemoMorphologyAtlas?.open();});
+ atlasAction.addEventListener('click',()=>{if(header.classList.contains('settings-open')||dock.classList.contains('open'))settingsButton.click();window.HemoMorphologyAtlas?.open();});
  sourceContent.append(atlasAction);
  const calculatorRefs=document.getElementById('calculatorReferences');
  if(calculatorRefs){calculatorRefs.classList.add('settings-reference-block');sourceContent.append(calculatorRefs);}
@@ -139,6 +150,25 @@
  const native=document.createElement('div');native.className='settings-native-controls';if(original.desktopTheme)native.append(original.desktopTheme);
  settings.replaceChildren(layout);
  layout.append(profile.section,quick.section,prefs,sources,support.section,native);
+ const pageHead=document.createElement('div');pageHead.className='ods-settings-head';
+ const pageTitle=document.createElement('strong');pageTitle.dataset.en='Settings';pageTitle.dataset.fa='تنظیمات';pageTitle.textContent=tr('Settings','تنظیمات');
+ const close=document.createElement('button');close.type='button';close.className='ods-settings-close';close.textContent='×';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));close.onclick=()=>settingsButton.click();
+ pageHead.append(pageTitle,close);layout.prepend(pageHead);
+ const group=(id,en,fa,nodes)=>{
+  const d=document.createElement('details');d.id=id;d.className='settings-section ods-settings-disclosure';
+  const h=document.createElement('summary');h.className='settings-section-title';h.dataset.en=en;h.dataset.fa=fa;h.textContent=tr(en,fa);d.append(h,...nodes);return d;
+ };
+ const counting=group('odsCounting','Counting & laboratory','شمارش و آزمایشگاه',[]);
+ const counterLink=document.createElement('button');counterLink.type='button';counterLink.dataset.en='Open counter preferences';counterLink.dataset.fa='تنظیمات اختصاصی شمارنده';counterLink.textContent=tr(counterLink.dataset.en,counterLink.dataset.fa);
+ counterLink.onclick=()=>{settingsButton.click();document.getElementById('tabCounter')?.click();const b=document.getElementById('counterPrefsToggle');if(b?.getAttribute('aria-expanded')!=='true')b?.click();};counting.append(counterLink);
+ const language=group('odsLanguage','Language','زبان',[]);
+ const languageAction=original.language?.closest('.settings-action');if(languageAction)language.append(languageAction);
+ const updates=group('odsUpdates','App & updates','برنامه و به‌روزرسانی',[]);
+ const updateAction=original.update?.closest('.settings-action');if(updateAction)updates.append(updateAction);
+ if(original.install)updates.append(original.install);if(original.status)updates.append(original.status);
+ if(original.logout)profile.section.append(original.logout);
+ layout.insertBefore(counting,sources);layout.insertBefore(language,sources);layout.insertBefore(updates,support.section);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(dock.classList.contains('open')||header.classList.contains('settings-open'))){e.preventDefault();settingsButton.click();}});
  const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
  styleSelect.value=style;bgSelect.value=background;slider.value=String(intensity);value.value=intensity+'%';
  styleSelect.addEventListener('change',()=>{style=styleSelect.value;write('hemo_settings_style',style);apply();});
@@ -187,6 +217,32 @@
  dock.addEventListener('pointerleave',scheduleFade);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFade();});
  scheduleFade();
+ // Persist a movable assistant handle, snapping to the nearest side.
+ let drag=null,suppressClick=false;
+ const placeAssistant=(side,y)=>{
+  dock.style.setProperty('--ods-assistant-x',side);
+  dock.style.setProperty('--ods-assistant-y',Math.max(0,Math.min(1,y)));
+  dock.dataset.odsEdge=side;
+ };
+ const savedSide=read('hemo_assistant_edge','right');
+ placeAssistant(savedSide==='left'?'left':'right',Number(read('hemo_assistant_y','0.65'))||0);
+ settingsButton.addEventListener('pointerdown',e=>{
+  if(style!=='assistant'||dock.classList.contains('open')||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};settingsButton.setPointerCapture(e.pointerId);
+ });
+ settingsButton.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;
+  if(drag.moved){dock.classList.remove('assistant-idle');placeAssistant(e.clientX<innerWidth/2?'left':'right',e.clientY/innerHeight);}
+ });
+ const endDrag=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(drag.moved){suppressClick=true;write('hemo_assistant_edge',dock.dataset.odsEdge);write('hemo_assistant_y',dock.style.getPropertyValue('--ods-assistant-y'));setTimeout(()=>suppressClick=false,350);}
+  drag=null;
+ };
+ settingsButton.addEventListener('pointerup',endDrag);settingsButton.addEventListener('pointercancel',endDrag);
+ settingsButton.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;}},true);
+ new MutationObserver(updateCompact).observe(body,{attributes:true,attributeFilter:['data-nav-position']});
  // Collect method references into the central resource index without deleting
  // citations shown at the point of use in clinical workflows.
  const sourceHost=sourceContent;

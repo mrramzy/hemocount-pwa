@@ -34,6 +34,9 @@ const LYMPHOID_DETAILS = [
  {id:"lym_clefted",code:"CLY",en:"Clefted Lymphocyte",fa:"لنفوسیت با هسته شکاف‌دار",parent:"abn_lym"},
  {id:"lym_flower",code:"FLY",en:"Flower-like Lymphocyte",fa:"لنفوسیت با هسته گل‌مانند",parent:"abn_lym"},
  {id:"lym_pro",code:"PLL",en:"Prolymphocyte",fa:"پرولنفوسیت"},
+ {id:"lym_reactive_plasmacytoid",code:"RPL",en:"Reactive plasmacytoid lymphocyte",fa:"لنفوسیت واکنشی پلاسماسیتوئید",parent:"atyp_lym"},
+ {id:"lym_reactive_immunoblast",code:"RIB",en:"Reactive immunoblast",fa:"ایمونوبلاست واکنشی",parent:"atyp_lym"},
+ {id:"plasma_flame",code:"FLP",en:"Flame plasma cell",fa:"پلاسماسل شعله‌ای",parent:"plasma"},
  {id:"plasma_mott",code:"MOT",en:"Mott Cell (Plasma Cell)",fa:"مات سل (پلاسماسل)",parent:"plasma"}
 ].map(c=>({...c,group:"lymphoid",detail:true,imm:c.parent!=="lymph"}));
 WBC.push(...LYMPHOID_DETAILS);
@@ -247,7 +250,7 @@ function replaceSession(value) {
   stopCountVoice();
   setCounterAlertsOpen(false);
   if(typeof arrangingCells!=="undefined")arrangingCells=false;
-  lymphoidOpen=false;
+  lymphoidOpen=null;
   for(const key of Object.keys(session))delete session[key];
   Object.assign(session,cleanSession(value));
   if(!value?.manual?.custom||!CounterCore.sum(value.manual.custom.counts||[])){const labels=activeProfile().counterPrefs.customLabels||["Cell A","Cell B","Cell C"];session.manual.custom={...session.manual.custom,labels:labels.slice(),counts:labels.map(()=>0),hits:[],redo:[]};}
@@ -256,7 +259,7 @@ function replaceSession(value) {
 }
 let arrangingCells=false;
 function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
-let lymphoidOpen=false;
+let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
 function activeProfile(){return db.profiles.find(p=>p.id===db.activeProfileId)||db.profiles[0];}
@@ -416,14 +419,14 @@ function renderCellCardGrid(c, idx, tot) {
   el.innerHTML = `
     <div class="cell-top">
       <span class="code ${c.imm ? "imm" : ""}">${c.code}${idx >= 0 && idx < 9 ? ` [${idx + 1}]` : ""}</span>
-      <span class="cnt num">${cnt}</span>
+      <span class="cnt num">${cnt || ""}</span>
     </div>
     <div class="cell-name">
       <div class="cell-name-en">${c.en}</div>
       <div class="sub">${db.lang === "en" ? "" : `<span class="rtl">${c.fa}</span>`}</div>
     </div>
     <div class="cell-actions">
-      <span class="sub num">${pct || (c.nrbc ? "/100 WBC" : "0.0%")}</span>
+      <span class="sub num">${cnt ? (pct || (c.nrbc ? "/100 WBC" : "")) : ""}</span>
       <button type="button" class="btn-minus" title="-1">−</button>
     </div>`;
   if(arrangingCells&&!c.detail){
@@ -518,16 +521,17 @@ function renderCounter() {
         const cnt = session.counts[c.id] || 0;
         const pct = !c.nrbc && tot > 0 ? `${((cnt * 100) / tot).toFixed(1)}%` : "";
         const card = document.createElement("div");
+        card.dataset.cellId=c.id;
         card.className = `grouped-card ${session.lastId === c.id ? "last-hit" : ""}`;
         card.innerHTML = `
-          <div class="grouped-badge num">${cnt}</div>
+          <div class="grouped-badge num">${cnt || ""}</div>
           <div class="grouped-mid">
             <div class="code ${c.imm ? "imm" : ""}">${c.code}</div>
             <div class="cell-name-en">${c.en}</div>
             ${db.lang === "en" ? "" : `<div class="sub rtl">${c.fa}</div>`}
           </div>
           <div class="grouped-foot">
-            <span class="num">${pct || (c.nrbc ? "NRBC" : "0%")}</span>
+            <span class="num">${cnt ? (pct || (c.nrbc ? "NRBC" : "")) : ""}</span>
             <button type="button" class="btn-minus" title="-1">−</button>
           </div>`;
         card.onclick = () => incrementCell(c);
@@ -547,16 +551,28 @@ function renderCounter() {
     container.appendChild(grid);
   }
   if(!arrangingCells){
-    const wrap=document.createElement("details");wrap.className="lymphoid-counter acc-group";wrap.open=lymphoidOpen;
-    const hdr=document.createElement("summary");const total=LYMPHOID_DETAILS.reduce((n,c)=>n+(session.counts[c.id]||0),0);
-    hdr.innerHTML='<span>'+(fa?"زیرگروه‌های لنفوئیدی و پلاسماسل":"Lymphoid & plasma cell detail")+'</span><span class="num">'+total+'</span>';
-    hdr.onclick=e=>{e.preventDefault();lymphoidOpen=!wrap.open;wrap.open=lymphoidOpen;};wrap.append(hdr);
-    const note=document.createElement("p");note.className="sub";note.textContent=fa?"هر سلول فقط یک بار؛ کارت اصلی را دوباره نزنید. در گزارش زیرگروه‌ها به رده اصلی تجمیع می‌شوند. ظاهر سلول تشخیص بیماری نیست.":"Count each cell once; do not tap its parent card again. Subtypes roll up into parent categories in the report. Morphology is not a disease diagnosis.";wrap.append(note);
-    const grid=document.createElement("div");grid.className="grid-cells";const columns=activeProfile().counterPrefs.columns;if(columns!=="auto"){grid.dataset.columns=columns;grid.style.setProperty("--counter-cols",columns);}
-    LYMPHOID_DETAILS.forEach(c=>grid.append(renderCellCardGrid(c,-1,tot)));wrap.append(grid);container.append(wrap);
+    const detailParent=c=>c.parent||"abn_lym";
+    for(const card of container.querySelectorAll("[data-cell-id]")){
+      const parent=card.dataset.cellId;
+      const details=LYMPHOID_DETAILS.filter(c=>detailParent(c)===parent);
+      if(!details.length)continue;
+      const toggle=document.createElement("button");
+      toggle.type="button";toggle.className="cell-detail-toggle";
+      toggle.textContent=lymphoidOpen===parent?"▴":"▾";
+      toggle.setAttribute("aria-label",fa?"زیرگروه‌های سلولی":"Cell subtypes");
+      toggle.setAttribute("aria-expanded",String(lymphoidOpen===parent));
+      toggle.onclick=e=>{e.stopPropagation();lymphoidOpen=lymphoidOpen===parent?null:parent;renderCounter();};
+      card.append(toggle);
+      if(lymphoidOpen!==parent)continue;
+      const panel=document.createElement("section");panel.className="ods-cell-detail";
+      const note=document.createElement("p");note.className="sub";
+      note.textContent=fa?"هر سلول فقط یک بار شمارش شود.":"Count each cell only once; do not tap its parent again.";
+      const grid=document.createElement("div");grid.className="grid-cells";
+      details.forEach(c=>grid.append(renderCellCardGrid(c,-1,tot)));
+      panel.append(note,grid);card.after(panel);
+    }
   }
 }
-
 const morphOpen = new Set();
 const morphSubOpen = new Set();
 function renderMorph() {

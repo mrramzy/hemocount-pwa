@@ -320,3 +320,37 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 @media(min-width:761px){
  body[data-settings-style="menu"]>header>.header-shortcuts #mobileSettings{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;padding:0!important;border:1px solid var(--border)!important;border-radius:10px!important;background:var(--surface-2)!important}
 }
+
+/* ODS: centered compact navigation */
+@media(max-width:768px){.tabs.is-compact{left:0!important;right:0!important;margin-inline:auto!important;width:min(calc(100% - 16px),340px)!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs.is-compact.labels-hidden{width:min(calc(100% - 16px),300px)!important}}
+
+/* ODS contextual cell details */
+.cell-card,.grouped-card{position:relative}
+.cell-detail-toggle{display:block;width:100%;min-height:32px;margin-top:4px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--accent)}
+.ods-cell-detail{grid-column:1/-1;min-width:0;margin:5px 3px;padding:10px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.ods-cell-detail>.grid-cells{gap:7px}
+@media(max-width:768px){
+ body[data-settings-style="assistant"] #mobileDock:not(.open)[data-ods-edge]{top:clamp(calc(var(--hemo-safe-top,0px) + 60px),calc(var(--ods-assistant-y,.65)*100dvh - 24px),calc(100dvh - var(--hemo-safe-bottom,0px) - 115px))!important;bottom:auto!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open)[data-ods-edge="left"]{left:calc(var(--hemo-safe-left,0px) + 4px)!important;right:auto!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open)[data-ods-edge="right"]{right:calc(var(--hemo-safe-right,0px) + 4px)!important;left:auto!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open) #mobileSettings{touch-action:none}
+}
+.ods-settings-disclosure>summary{cursor:pointer;min-height:36px;padding:8px 0}
+/* ODS: retain a visible touch target when the assistant rests at an edge. */
+@media(max-width:768px){
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle:not(.open)[data-ods-edge="left"]{transform:translateX(-22px)!important;opacity:.75!important}
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle:not(.open)[data-ods-edge="right"]{transform:translateX(22px)!important;opacity:.75!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open):focus-within{transform:none!important;opacity:1!important}
+}
+/* ODS responsive settings workspace: full-screen on phones, existing panel on desktop. */
+.ods-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.ods-settings-close{min-width:44px;min-height:44px;border-radius:50%;font-size:24px}
+.ods-settings-disclosure>summary{list-style-position:inside}
+.ods-settings-disclosure>button{width:100%;margin-block:6px;min-height:44px}
+@media(max-width:768px){
+ body[data-settings-style] #mobileDock.open{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;transform:none!important;animation:none!important;background:var(--surface)!important;padding:calc(var(--hemo-safe-top,0px) + 12px) 14px calc(var(--hemo-safe-bottom,0px) + 16px)!important;box-sizing:border-box!important;z-index:1000!important;overflow-y:auto!important}
+ body[data-settings-style] #mobileDock.open .controls{display:block!important;width:100%!important}
+ body[data-settings-style] #mobileDock.open #mobileSettings{display:none!important}
+ #mobileDock.open .settings-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px;width:100%}
+ #mobileDock.open .ods-settings-head{position:sticky;top:0;z-index:12;background:var(--surface)}
+}
