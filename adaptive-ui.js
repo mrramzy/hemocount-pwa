@@ -115,6 +115,17 @@
   '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span data-en="Language" data-fa="زبان">Language</span></label>'+
   '<p class="adaptive-pref-note" data-en="Your choices are saved on this device and remain available after app updates." data-fa="انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p></div>'+
   '<div class="adaptive-pref-section" id="accessibilityPrefs"><div class="adaptive-pref-subtitle" data-en="Accessibility" data-fa="دسترس‌پذیری">'+tr('Accessibility','دسترس‌پذیری')+'</div></div>';
+ for(const section of prefs.querySelectorAll('.adaptive-pref-section')){
+  const heading=section.querySelector('.adaptive-pref-subtitle');if(!heading)continue;
+  const disclosure=document.createElement('details');disclosure.className='adaptive-pref-section ods-settings-disclosure';disclosure.id=section.id;
+  const summary=document.createElement('summary');summary.className=heading.className;
+  summary.dataset.en=heading.dataset.en;summary.dataset.fa=heading.dataset.fa;summary.textContent=heading.textContent;
+  heading.remove();disclosure.append(summary,...section.childNodes);section.replaceWith(disclosure);
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!dock.classList.contains('open')||dock.contains(e.target)||header.contains(e.target))return;
+  settingsButton.click();
+ });
  const sources=document.createElement('details');sources.className='settings-section settings-disclosure';sources.id='settingsResources';
  const sourcesSummary=document.createElement('summary');sourcesSummary.className='settings-section-title';sourcesSummary.dataset.en='Resources & references';sourcesSummary.dataset.fa='منابع و مراجع';sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
  const sourceContent=document.createElement('div');sourceContent.className='settings-resource-content';

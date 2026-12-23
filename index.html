@@ -11,7 +11,7 @@
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-zR0pb9NrgzdUMeEzxdi3T3Z9jkZRxZWKcqqGxmGiOz0='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-nhAZrOgdusxTc0awomSkRadVID+beoAZSQaoYCv4t0Q='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -4398,6 +4398,17 @@ resetCase();localize();setStatus("ready");
   '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span data-en="Language" data-fa="زبان">Language</span></label>'+
   '<p class="adaptive-pref-note" data-en="Your choices are saved on this device and remain available after app updates." data-fa="انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p></div>'+
   '<div class="adaptive-pref-section" id="accessibilityPrefs"><div class="adaptive-pref-subtitle" data-en="Accessibility" data-fa="دسترس‌پذیری">'+tr('Accessibility','دسترس‌پذیری')+'</div></div>';
+ for(const section of prefs.querySelectorAll('.adaptive-pref-section')){
+  const heading=section.querySelector('.adaptive-pref-subtitle');if(!heading)continue;
+  const disclosure=document.createElement('details');disclosure.className='adaptive-pref-section ods-settings-disclosure';disclosure.id=section.id;
+  const summary=document.createElement('summary');summary.className=heading.className;
+  summary.dataset.en=heading.dataset.en;summary.dataset.fa=heading.dataset.fa;summary.textContent=heading.textContent;
+  heading.remove();disclosure.append(summary,...section.childNodes);section.replaceWith(disclosure);
+ }
+ document.addEventListener('pointerdown',e=>{
+  if(!dock.classList.contains('open')||dock.contains(e.target)||header.contains(e.target))return;
+  settingsButton.click();
+ });
  const sources=document.createElement('details');sources.className='settings-section settings-disclosure';sources.id='settingsResources';
  const sourcesSummary=document.createElement('summary');sourcesSummary.className='settings-section-title';sourcesSummary.dataset.en='Resources & references';sourcesSummary.dataset.fa='منابع و مراجع';sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
  const sourceContent=document.createElement('div');sourceContent.className='settings-resource-content';
