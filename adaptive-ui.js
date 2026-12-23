@@ -168,6 +168,20 @@
  if(original.install)updates.append(original.install);if(original.status)updates.append(original.status);
  if(original.logout)profile.section.append(original.logout);
  layout.insertBefore(counting,sources);layout.insertBefore(language,sources);layout.insertBefore(updates,support.section);
+ // One settings workspace, with a single expanded category and preserved controls.
+ layout.classList.add('ods-settings-workspace');
+ const sections=[...layout.querySelectorAll('details.ods-settings-disclosure'),sources].filter(x=>x instanceof HTMLDetailsElement);
+ for(const section of sections){
+  section.addEventListener('toggle',()=>{if(section.open)for(const other of sections)if(other!==section&&!other.contains(section)&&!section.contains(other))other.open=false;});
+ }
+ const search=document.createElement('input');search.type='search';search.className='ods-settings-search';
+ search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);
+ pageHead.after(search);
+ search.addEventListener('input',()=>{
+  const q=search.value.trim().toLocaleLowerCase();
+  for(const section of sections){section.hidden=!!q&&!section.textContent.toLocaleLowerCase().includes(q);}
+ });
+ new MutationObserver(()=>{search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);}).observe(root,{attributes:true,attributeFilter:['lang']});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(dock.classList.contains('open')||header.classList.contains('settings-open'))){e.preventDefault();settingsButton.click();}});
  const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
  styleSelect.value=style;bgSelect.value=background;slider.value=String(intensity);value.value=intensity+'%';
