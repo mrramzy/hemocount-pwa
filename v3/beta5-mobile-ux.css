@@ -113,3 +113,49 @@
 }
 .auth-quick-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 12px}
 .auth-quick-actions button{min-height:36px!important;margin:0!important;padding:6px 10px;font-size:12px;border-radius:10px}
+
+/* Beta 6: preserve the original HemoCount tab bar; only change its mobile dock position. */
+:root{--hemo-nav-height:72px}
+.beta6-nav-position{grid-column:1/-1}
+@media(max-width:760px){
+ body{padding-bottom:calc(var(--hemo-nav-height) + var(--hemo-safe-bottom,0px) + 22px)!important}
+ main{padding-top:10px!important}
+ .tabs{
+  position:fixed!important;left:9px!important;right:9px!important;width:auto!important;
+  top:auto!important;bottom:calc(var(--hemo-safe-bottom,0px) + 8px)!important;
+  z-index:85!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:4px!important;min-height:var(--hemo-nav-height)!important;height:var(--hemo-nav-height)!important;
+  margin:0!important;padding:6px!important;border:1px solid color-mix(in srgb,var(--border) 88%,var(--accent) 12%)!important;
+  border-radius:18px!important;background:color-mix(in srgb,var(--surface) 92%,transparent)!important;
+  box-shadow:0 8px 28px rgba(15,23,42,.18),inset 0 1px 0 rgba(255,255,255,.10)!important;
+  backdrop-filter:blur(22px) saturate(1.28)!important;-webkit-backdrop-filter:blur(22px) saturate(1.28)!important;
+  overflow:visible!important;transform:none!important
+ }
+ .tabs button,.tabs.is-floating button{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  min-width:0!important;width:100%!important;height:100%!important;min-height:0!important;padding:3px 1px!important;
+  border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;
+  outline-offset:-2px!important;color:var(--muted)!important;font-size:clamp(8px,2.25vw,10px)!important;font-weight:550!important;
+  line-height:1.1!important;white-space:normal!important;overflow:hidden!important;transition:background .2s ease,border-color .2s ease,color .2s ease!important
+ }
+ .tabs button .tab-icon{display:block!important;width:21px!important;height:21px!important;flex:0 0 21px!important;opacity:.92}
+ .tabs button .tab-label{display:-webkit-box!important;max-width:100%!important;font-size:inherit!important;line-height:1.1!important;text-align:center!important;white-space:normal!important;overflow:hidden!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important}
+ .tabs button.active,.tabs.is-floating button.active{
+  color:var(--accent)!important;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--badge) 8%,transparent))!important;
+  border-color:color-mix(in srgb,var(--accent) 52%,var(--border))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px color-mix(in srgb,var(--accent) 10%,transparent)!important;font-weight:700!important
+ }
+ .tabs button.active:after{left:30%!important;right:30%!important;bottom:2px!important;height:2px!important}
+ body[data-nav-position="top"]{padding-bottom:12px!important}
+ body[data-nav-position="top"] main{padding-top:calc(var(--hemo-nav-height) + 12px)!important}
+ body[data-nav-position="top"] .tabs{top:calc(var(--hemo-safe-top,0px) + var(--hemo-header-height,52px) + 8px)!important;bottom:auto!important}
+ body[data-nav-position="top"] #counter .counter-toolbar{top:calc(var(--hemo-header-height,52px) + var(--hemo-nav-height) + 14px)!important}
+ body[data-nav-position="top"] #counterDifferential .counter-summary{top:calc(var(--hemo-header-height,52px) + var(--hemo-nav-height) + var(--hemo-counter-toolbar-height,52px) + 16px)!important}
+ body[data-nav-position="top"] #morphology .morphology-action-bar{bottom:8px!important}
+ body.counter-focus .tabs{display:none!important}
+ body.counter-focus main{padding-top:9px!important}
+ body.counter-focus{padding-bottom:var(--hemo-safe-bottom,0px)!important}
+ body:has(#authDialog[open]) .tabs{display:none!important}
+}
+@media(min-width:761px){.beta6-nav-position{display:none!important}}
+@media(prefers-reduced-motion:reduce){.tabs,.tabs button{transition:none!important}}

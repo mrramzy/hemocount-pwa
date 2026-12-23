@@ -225,3 +225,7 @@ Never commit patient data, secret keys or tokens. Local backups are plaintext; k
 **Designed and developed by Hooman Ramezany • Oligosoft**
 
 *Built for laboratory professionals, developed with the laboratory community.*
+
+
+## Beta 6 — Original mobile navigation dock
+The existing HemoCount tab bar and its six original destinations are retained. On mobile only, the same tab bar is presented as a compact rounded glass dock, fixed at the top below the app header or at the bottom above the safe area. Users choose the position in Settings -> Interface preferences -> Main navigation position. The choice persists locally across reloads and updates. Desktop navigation and all clinical workflows remain unchanged.
