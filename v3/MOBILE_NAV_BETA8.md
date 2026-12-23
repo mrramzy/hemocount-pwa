@@ -81,3 +81,12 @@ PASS:
 - This is a GUI/UX beta release, not clinical validation.
 - iOS Safari/WebKit and physical iPhone/Android device acceptance remain outstanding; the iPhone 13 test above is Chromium device emulation.
 - The historical beta.1-to-current service-worker migration test is not run in this clean branch because the old beta.1 fixture directory is absent. Current offline/update regression suites pass.
+
+
+## Production deployment — 2026-12-23
+- PR #17 merged successfully (merge commit ca78099dca5e91e9b08c6076532fd8f6f152c7b6).
+- Published with the established publish.ps1 -Version v3 workflow (deployment commit db8babf).
+- Live build ID: 3.0.0-beta.8-a5369bdfd1974dfc81bdf8191f1acb61.
+- Production HTTP verification: root /, /index.html, /release.json and /sw.js returned HTTP 200; root HTML, release.json and Service Worker all reported the same Beta 8 build ID. The Service Worker BUILD constant matched exactly.
+- Production Playwright navigation attempt from the remote test browser encountered ERR_CONNECTION_RESET; this was a browser-to-site connection failure, not a UI assertion. Full Chromium regression suites against the exact release source passed locally. Physical-device Safari/WebKit acceptance remains pending.
+- The temporary beta8 worktree was based on current GitHub main. The older local checkout was not reset or overwritten because it contains untracked version folders and is behind main; the clean beta8 worktree remains the current source workspace.
