@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.8-a5369bdfd1974dfc81bdf8191f1acb61" />
+  <meta name="hemo-build" content="3.0.0-beta.9-9619d7f3683e4f70826b1d16978bf276" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-OoZUGaWIdrKe6ewgCbln3o00CZRwRJyiViUXy/DOKZo='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-y9KJk+YG39F8Ftrfmzpgic7cOZHsVFqj/SQCqHbTj40='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -912,6 +912,29 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  .tabs.ods-glass.is-compact button.active:after{height:2px!important;bottom:3px!important;left:40%!important;right:40%!important;border-radius:2px!important}
  .tabs.ods-glass.is-compact button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-3px!important}
 }
+/* Beta 9: viewport footer in normal flow; desktop navigation remains visible. */
+@media screen{
+ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+ body>main{flex:1 0 auto;min-width:0}
+ body>footer{position:static!important;flex:0 0 auto;margin-top:auto!important;margin-bottom:0!important;width:100%;box-sizing:border-box}
+}
+@media screen and (max-width:768px){
+ body[data-nav-position="bottom"]>footer{padding-bottom:calc(76px + var(--hemo-safe-bottom,0px))!important}
+}
+@media screen and (min-width:769px){
+ body>header{overflow:visible!important}
+ body>header>.header-shortcuts:not([hidden]){display:flex!important;align-items:center!important;flex-shrink:0!important}
+ body>main>.tabs{display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;border-radius:18px!important;min-height:48px!important}
+ body>main>.tabs button{display:flex!important;visibility:visible!important;opacity:1!important;min-width:44px!important;align-items:center!important;justify-content:center!important}
+ body>main>.tabs button:before{visibility:visible!important;opacity:1!important}
+ body>header>.header-shortcuts #mobileSettings{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:10px!important}
+}
+/* Beta 9: contextual picker does not reflow primary tiles. */
+#cellContainer .btn-minus[hidden]{display:none!important}
+#cellContainer .cell-detail-toggle{position:absolute;inset-inline-end:5px;bottom:5px;width:28px;min-height:28px;margin:0;border:0;background:transparent;font-size:20px;line-height:1}
+#cellContainer :is(.cell-card,.grouped-card):has(.cell-detail-toggle) .btn-minus{margin-inline-end:30px}
+#cellContainer .ods-cell-detail{position:fixed;z-index:110;bottom:calc(var(--hemo-safe-bottom,0px) + 76px);left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:60dvh;overflow:auto;box-sizing:border-box;margin:0;padding:14px;border-radius:22px;box-shadow:0 12px 45px #0005;background:var(--surface)}
+.ods-subtype-close{display:block;margin-inline-start:auto;min-height:36px}
 </style>
   <style>
     :root {
@@ -1424,7 +1447,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
         </svg>
       </span>
       <span id="netDot" class="dot" title="Online"></span>
-      <span class="brand-name">HemoCount</span><small id="headerVersion" class="brand-version">ver 3.0 β8</small>
+      <span class="brand-name">HemoCount</span><small id="headerVersion" class="brand-version">ver 3.0 β9</small>
     </div>
     <div class="controls">
       <button id="accountButton" type="button" title="Profile" aria-label="Profile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
@@ -2046,7 +2069,7 @@ const LYMPHOID_DETAILS = [
  {id:"lym_reactive_immunoblast",code:"RIB",en:"Reactive immunoblast",fa:"ایمونوبلاست واکنشی",parent:"atyp_lym"},
  {id:"plasma_flame",code:"FLP",en:"Flame plasma cell",fa:"پلاسماسل شعله‌ای",parent:"plasma"},
  {id:"plasma_mott",code:"MOT",en:"Mott Cell (Plasma Cell)",fa:"مات سل (پلاسماسل)",parent:"plasma"}
-].map(c=>({...c,group:"lymphoid",detail:true,imm:c.parent!=="lymph"}));
+].map(c=>({...c,group:c.id==="lym_lgl"?"white":"lymphoid",detail:c.id!=="lym_lgl",imm:c.parent!=="lymph"}));
 WBC.push(...LYMPHOID_DETAILS);
 function reportingCounts(counts){
  const out={...counts};for(const cell of LYMPHOID_DETAILS)if(cell.parent){out[cell.parent]=(out[cell.parent]||0)+(out[cell.id]||0);delete out[cell.id];}return out;
@@ -2266,7 +2289,7 @@ function replaceSession(value) {
   document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 let arrangingCells=false;
-function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
+function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");return order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
 let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
@@ -2435,7 +2458,7 @@ function renderCellCardGrid(c, idx, tot) {
     </div>
     <div class="cell-actions">
       <span class="sub num">${cnt ? (pct || (c.nrbc ? "/100 WBC" : "")) : ""}</span>
-      <button type="button" class="btn-minus" title="-1">−</button>
+      <button type="button" class="btn-minus" ${cnt ? "" : "hidden disabled"} title="-1">−</button>
     </div>`;
   if(arrangingCells&&!c.detail){
     el.querySelector(".btn-minus").hidden=true;
@@ -2540,7 +2563,7 @@ function renderCounter() {
           </div>
           <div class="grouped-foot">
             <span class="num">${cnt ? (pct || (c.nrbc ? "NRBC" : "")) : ""}</span>
-            <button type="button" class="btn-minus" title="-1">−</button>
+            <button type="button" class="btn-minus" ${cnt ? "" : "hidden disabled"} title="-1">−</button>
           </div>`;
         card.onclick = () => incrementCell(c);
         card.querySelector(".btn-minus").onclick = (e) => { e.stopPropagation(); decrementCell(c.id); };
@@ -2562,11 +2585,11 @@ function renderCounter() {
     const detailParent=c=>c.parent||"abn_lym";
     for(const card of container.querySelectorAll("[data-cell-id]")){
       const parent=card.dataset.cellId;
-      const details=LYMPHOID_DETAILS.filter(c=>detailParent(c)===parent);
+      const details=LYMPHOID_DETAILS.filter(c=>c.detail&&detailParent(c)===parent);
       if(!details.length)continue;
       const toggle=document.createElement("button");
       toggle.type="button";toggle.className="cell-detail-toggle";
-      toggle.textContent=lymphoidOpen===parent?"▴":"▾";
+      toggle.textContent="⋯";
       toggle.setAttribute("aria-label",fa?"زیرگروه‌های سلولی":"Cell subtypes");
       toggle.setAttribute("aria-expanded",String(lymphoidOpen===parent));
       toggle.onclick=e=>{e.stopPropagation();lymphoidOpen=lymphoidOpen===parent?null:parent;renderCounter();};
@@ -2577,7 +2600,7 @@ function renderCounter() {
       note.textContent=fa?"هر سلول فقط یک بار شمارش شود.":"Count each cell only once; do not tap its parent again.";
       const grid=document.createElement("div");grid.className="grid-cells";
       details.forEach(c=>grid.append(renderCellCardGrid(c,-1,tot)));
-      panel.append(note,grid);card.after(panel);
+      const close=document.createElement("button");close.type="button";close.className="ods-subtype-close";close.textContent=fa?"بستن":"Close";close.onclick=()=>{lymphoidOpen=null;renderCounter();};panel.append(close,note,grid);container.append(panel);
     }
   }
 }
@@ -4348,14 +4371,14 @@ resetCase();localize();setStatus("ready");
  };
  const updateCompact=()=>{
   if(!tabs)return;
-  tabs.classList.toggle('is-compact',document.body.dataset.navPosition!=="top"||(compactOnScroll&&window.scrollY>18));
+  tabs.classList.toggle('is-compact',(matchMedia("(max-width:768px)").matches&&document.body.dataset.navPosition!=="top")||(compactOnScroll&&window.scrollY>18));
  };
  const apply=()=>{
   body.dataset.settingsStyle=style;
   root.dataset.hemoBackground=background;
   root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
   dock.dataset.style=style;
-  if(shortcutBar)shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
+  if(shortcutBar)shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&style!=='menu';
   applyNavPrefs();
   document.dispatchEvent(new Event('hemo-settings-style'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
@@ -4371,7 +4394,7 @@ resetCase();localize();setStatus("ready");
  const renderPins=()=>{
   shortcutBar.querySelector('[data-shortcut="theme"]').hidden=!pinned.theme;
   shortcutBar.querySelector('[data-shortcut="language"]').hidden=!pinned.language;
-  shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
+  shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&style!=='menu';
   const t=settings.querySelector('#pinTheme'),l=settings.querySelector('#pinLanguage');
   if(t)t.checked=pinned.theme;if(l)l.checked=pinned.language;
  };
@@ -4471,7 +4494,7 @@ resetCase();localize();setStatus("ready");
   const github=footerLinks.querySelector('a[href*="github.com/mrramzy/hemocount-pwa"]');if(github){github.classList.add('settings-support-link');supportList.append(github);}
  }
  support.section.append(supportList);
- const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'3.0.0-beta.8');support.section.append(buildInfo);
+ const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'3.0.0-beta.9');support.section.append(buildInfo);
  const native=document.createElement('div');native.className='settings-native-controls';if(original.desktopTheme)native.append(original.desktopTheme);
  settings.replaceChildren(layout);
  layout.append(profile.section,quick.section,prefs,sources,support.section,native);

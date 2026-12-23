@@ -38,7 +38,7 @@ const LYMPHOID_DETAILS = [
  {id:"lym_reactive_immunoblast",code:"RIB",en:"Reactive immunoblast",fa:"ایمونوبلاست واکنشی",parent:"atyp_lym"},
  {id:"plasma_flame",code:"FLP",en:"Flame plasma cell",fa:"پلاسماسل شعله‌ای",parent:"plasma"},
  {id:"plasma_mott",code:"MOT",en:"Mott Cell (Plasma Cell)",fa:"مات سل (پلاسماسل)",parent:"plasma"}
-].map(c=>({...c,group:"lymphoid",detail:true,imm:c.parent!=="lymph"}));
+].map(c=>({...c,group:c.id==="lym_lgl"?"white":"lymphoid",detail:c.id!=="lym_lgl",imm:c.parent!=="lymph"}));
 WBC.push(...LYMPHOID_DETAILS);
 function reportingCounts(counts){
  const out={...counts};for(const cell of LYMPHOID_DETAILS)if(cell.parent){out[cell.parent]=(out[cell.parent]||0)+(out[cell.id]||0);delete out[cell.id];}return out;
@@ -258,7 +258,7 @@ function replaceSession(value) {
   document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 let arrangingCells=false;
-function orderedWbc(){return activeProfile().counterPrefs.order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
+function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");return order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
 let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
@@ -427,7 +427,7 @@ function renderCellCardGrid(c, idx, tot) {
     </div>
     <div class="cell-actions">
       <span class="sub num">${cnt ? (pct || (c.nrbc ? "/100 WBC" : "")) : ""}</span>
-      <button type="button" class="btn-minus" title="-1">−</button>
+      <button type="button" class="btn-minus" ${cnt ? "" : "hidden disabled"} title="-1">−</button>
     </div>`;
   if(arrangingCells&&!c.detail){
     el.querySelector(".btn-minus").hidden=true;
@@ -532,7 +532,7 @@ function renderCounter() {
           </div>
           <div class="grouped-foot">
             <span class="num">${cnt ? (pct || (c.nrbc ? "NRBC" : "")) : ""}</span>
-            <button type="button" class="btn-minus" title="-1">−</button>
+            <button type="button" class="btn-minus" ${cnt ? "" : "hidden disabled"} title="-1">−</button>
           </div>`;
         card.onclick = () => incrementCell(c);
         card.querySelector(".btn-minus").onclick = (e) => { e.stopPropagation(); decrementCell(c.id); };
@@ -554,11 +554,11 @@ function renderCounter() {
     const detailParent=c=>c.parent||"abn_lym";
     for(const card of container.querySelectorAll("[data-cell-id]")){
       const parent=card.dataset.cellId;
-      const details=LYMPHOID_DETAILS.filter(c=>detailParent(c)===parent);
+      const details=LYMPHOID_DETAILS.filter(c=>c.detail&&detailParent(c)===parent);
       if(!details.length)continue;
       const toggle=document.createElement("button");
       toggle.type="button";toggle.className="cell-detail-toggle";
-      toggle.textContent=lymphoidOpen===parent?"▴":"▾";
+      toggle.textContent="⋯";
       toggle.setAttribute("aria-label",fa?"زیرگروه‌های سلولی":"Cell subtypes");
       toggle.setAttribute("aria-expanded",String(lymphoidOpen===parent));
       toggle.onclick=e=>{e.stopPropagation();lymphoidOpen=lymphoidOpen===parent?null:parent;renderCounter();};
@@ -569,7 +569,7 @@ function renderCounter() {
       note.textContent=fa?"هر سلول فقط یک بار شمارش شود.":"Count each cell only once; do not tap its parent again.";
       const grid=document.createElement("div");grid.className="grid-cells";
       details.forEach(c=>grid.append(renderCellCardGrid(c,-1,tot)));
-      panel.append(note,grid);card.after(panel);
+      const close=document.createElement("button");close.type="button";close.className="ods-subtype-close";close.textContent=fa?"بستن":"Close";close.onclick=()=>{lymphoidOpen=null;renderCounter();};panel.append(close,note,grid);container.append(panel);
     }
   }
 }

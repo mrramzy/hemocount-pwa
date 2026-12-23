@@ -7,8 +7,8 @@ for(const device of ['Pixel 7','iPhone 13']){
  await p.addInitScript(()=>{localStorage.setItem('hemo_guest_preference','1');localStorage.setItem('hemo_install_prompt_seen','1');localStorage.setItem('hemo_settings_style','menu');localStorage.setItem('hemo_pin_theme','1');localStorage.setItem('hemo_pin_language','1');localStorage.setItem('hemo_nav_labels','1');localStorage.setItem('hemo_nav_compact','1');localStorage.setItem('hemo_navigation_position','bottom')});
  await p.goto('http://127.0.0.1:'+server.address().port);await p.waitForFunction(()=>window.HemoBoot?.isReady());
  const q=s=>p.locator(s),rect=s=>q(s).boundingBox(),v=()=>p.evaluate(()=>({w:innerWidth,h:innerHeight}));
- assert.match(await q('meta[name="hemo-build"]').getAttribute('content'),/^3\.0\.0-beta\.8-/);
- assert.equal((await q('#headerVersion').innerText()).trim(),'ver 3.0 β8');
+ assert.match(await q('meta[name="hemo-build"]').getAttribute('content'),/^3\.0\.0-beta\.9-/);
+ assert.equal((await q('#headerVersion').innerText()).trim(),'ver 3.0 β9');
  assert.match(await q('footer').innerText(),/Oligosoft/);assert.doesNotMatch(await q('footer').innerText(),/GitHub|Feedback|HemoCount Version/);assert.equal(await q('footer a').count(),0);assert.ok((await q('#footerDate').innerText()).length>0);
  assert.equal(await q('.tabs button').count(),6);assert.equal(await q('.tabs .tab-label').count(),6);
  assert.equal(await q('.tabs').evaluate(e=>getComputedStyle(e).position),'fixed');assert.equal(await q('.tabs').evaluate(e=>e.classList.contains('ods-glass')),true);

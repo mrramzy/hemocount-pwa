@@ -368,3 +368,26 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  .tabs.ods-glass.is-compact button.active:after{height:2px!important;bottom:3px!important;left:40%!important;right:40%!important;border-radius:2px!important}
  .tabs.ods-glass.is-compact button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-3px!important}
 }
+/* Beta 9: viewport footer in normal flow; desktop navigation remains visible. */
+@media screen{
+ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+ body>main{flex:1 0 auto;min-width:0}
+ body>footer{position:static!important;flex:0 0 auto;margin-top:auto!important;margin-bottom:0!important;width:100%;box-sizing:border-box}
+}
+@media screen and (max-width:768px){
+ body[data-nav-position="bottom"]>footer{padding-bottom:calc(76px + var(--hemo-safe-bottom,0px))!important}
+}
+@media screen and (min-width:769px){
+ body>header{overflow:visible!important}
+ body>header>.header-shortcuts:not([hidden]){display:flex!important;align-items:center!important;flex-shrink:0!important}
+ body>main>.tabs{display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;border-radius:18px!important;min-height:48px!important}
+ body>main>.tabs button{display:flex!important;visibility:visible!important;opacity:1!important;min-width:44px!important;align-items:center!important;justify-content:center!important}
+ body>main>.tabs button:before{visibility:visible!important;opacity:1!important}
+ body>header>.header-shortcuts #mobileSettings{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;border-radius:10px!important}
+}
+/* Beta 9: contextual picker does not reflow primary tiles. */
+#cellContainer .btn-minus[hidden]{display:none!important}
+#cellContainer .cell-detail-toggle{position:absolute;inset-inline-end:5px;bottom:5px;width:28px;min-height:28px;margin:0;border:0;background:transparent;font-size:20px;line-height:1}
+#cellContainer :is(.cell-card,.grouped-card):has(.cell-detail-toggle) .btn-minus{margin-inline-end:30px}
+#cellContainer .ods-cell-detail{position:fixed;z-index:110;bottom:calc(var(--hemo-safe-bottom,0px) + 76px);left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));max-height:60dvh;overflow:auto;box-sizing:border-box;margin:0;padding:14px;border-radius:22px;box-shadow:0 12px 45px #0005;background:var(--surface)}
+.ods-subtype-close{display:block;margin-inline-start:auto;min-height:36px}
