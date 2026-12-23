@@ -27,3 +27,12 @@ Base: HemoCount 3.0.0-beta.4 on main; feature branch feat/mobile-ux-evolution-be
 - No patient data used.
 - Morphology reset is scoped to unsaved current morphology findings and platelet estimate; saved records are not changed.
 - This is a beta UX release, not clinical validation.
+
+
+## Production deployment — 2026-12-23
+- PR #14 merged successfully (merge commit 6c58880bf1241aae9c1e8b27033eb5d402d62f0f).
+- Established publisher completed successfully; production publish commit 1025d1b.
+- Live domain https://hemo.oligosoft.ir/ serves build 3.0.0-beta.5-37584102ff8541ed96036012edf4d794. Root index.html, release.json and sw.js were verified; release.json and Service Worker report the same build ID, and a no-cache HTML fetch confirms the matching index build.
+- Production Chromium smoke PASS on Pixel 7 and iPhone 13 emulation: sticky header/navigation, sticky counter toolbar and monitor, morphology action/reset, Mini Dock, circular Floating idle/reveal, header-aligned hamburger, language shortcut, zoom controls, 320px responsive layout, active matching Service Worker/cache and offline cold reload.
+- Production desktop 1920px smoke PASS; original desktop navigation remains in place.
+- WebKit/Safari and physical iOS/Android acceptance remain pending. This is a beta UX release, not clinical validation.
