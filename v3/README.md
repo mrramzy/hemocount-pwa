@@ -229,3 +229,13 @@ Never commit patient data, secret keys or tokens. Local backups are plaintext; k
 
 ## Beta 6 — Original mobile navigation dock
 The existing HemoCount tab bar and its six original destinations are retained. On mobile only, the same tab bar is presented as a compact rounded glass dock, fixed at the top below the app header or at the bottom above the safe area. Users choose the position in Settings -> Interface preferences -> Main navigation position. The choice persists locally across reloads and updates. Desktop navigation and all clinical workflows remain unchanged.
+
+
+## Beta 7 — Compact navigation and restored ODS header
+- Restored original tab icon presentation: desktop no longer receives oversized inline SVGs; mobile reuses the original CSS-masked icon artwork.
+- Compact mobile dock: 60px high (58px on narrow screens), tighter gaps and smaller labels/icons.
+- Restored the original frosted header surface and subtle border. ODS scroll-linked glass detachment, dynamic corners and recoil remain active.
+- Hamburger mode now uses the actual settings button as the first 40×40 header shortcut, aligned with theme and language. The drawer opens below the header.
+- Preserved Top/Bottom position preference, Mini Dock, Floating Assistant, safe-area behavior and all clinical workflows.
+- QA: Pixel 7/iPhone 13 Chromium emulation, desktop 1366/1920, all 9 browser suites and 4 Node regression suites passed; 46 JS/CJS syntax checks passed. Safari/WebKit and physical devices remain pending.
+- Detailed record: MOBILE_NAV_BETA7.md.
