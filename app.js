@@ -258,7 +258,7 @@ function replaceSession(value) {
   document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 let arrangingCells=false;
-function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");const tail=["atyp_lym","abn_lym","plasma","nrbc"];return [...order.filter(id=>!tail.includes(id)),...tail].map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
+function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");const tail=["atyp_lym","abn_lym","plasma","nrbc"];const normalized=[...order.filter(id=>!tail.includes(id)),...tail];if(order.join()!==normalized.join())order.splice(0,order.length,...normalized);return order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
 let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
@@ -432,7 +432,7 @@ function renderCellCardGrid(c, idx, tot) {
   if(arrangingCells&&!c.detail){
     el.querySelector(".btn-minus").hidden=true;
     const row=document.createElement("div");row.className="layout-arrange";
-    for(const [step,label] of [[-1,"←"],[1,"→"]]){const btn=document.createElement("button");btn.textContent=label;const primary=orderedWbc();btn.disabled=idx+step<0||idx+step>=primary.length;btn.onclick=()=>{const o=activeProfile().counterPrefs.order,a=o.indexOf(c.id),b=o.indexOf(primary[idx+step].id);[o[a],o[b]]=[o[b],o[a]];saveDb();renderCounter();};row.append(btn);}el.append(row);
+    for(const [step,label] of [[-1,"←"],[1,"→"]]){const btn=document.createElement("button");btn.textContent=label;const primary=orderedWbc();btn.disabled=idx+step<0||idx+step>=primary.length||["atyp_lym","abn_lym","plasma","nrbc"].includes(c.id)||["atyp_lym","abn_lym","plasma","nrbc"].includes(primary[idx+step]?.id);btn.onclick=()=>{const o=activeProfile().counterPrefs.order,a=o.indexOf(c.id),b=o.indexOf(primary[idx+step].id);[o[a],o[b]]=[o[b],o[a]];saveDb();renderCounter();};row.append(btn);}el.append(row);
     return el;
   }
   el.dataset.cellId=c.id;

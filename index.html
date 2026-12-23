@@ -11,7 +11,7 @@
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-ITgae8mP8H+Y6HY1OXl3b/RZ+nr5E5pDBhkvTI1h0bA='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-Km3mmoUAIwUP0KF6Svk47RTJfs0FUURcVYQpIM91hJs='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -952,6 +952,15 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  body>main>.tabs button{color:var(--text)!important;gap:6px!important}
  body>main>.tabs button.active{color:var(--accent)!important;border-color:transparent!important}
  body>main>.tabs:not(.labels-hidden) .tab-label{display:inline!important;font-size:12px!important;color:inherit!important}
+}
+/* Beta 9: footer occupies the lowest viewport strip; dock sits above it. */
+@media screen and (max-width:768px){
+ body[data-nav-position="bottom"]:not(.counter-focus){padding-bottom:0!important}
+ body[data-nav-position="bottom"]:not(.counter-focus)>main{padding-bottom:78px!important}
+ body[data-nav-position="bottom"]:not(.counter-focus)>footer{position:fixed!important;inset:auto 0 0!important;z-index:74!important;margin:0!important;padding:4px 10px calc(4px + var(--hemo-safe-bottom,0px))!important;background:var(--bg)!important}
+ body[data-nav-position="bottom"]:not(.counter-focus) .tabs.ods-glass{bottom:calc(var(--hemo-safe-bottom,0px) + 32px)!important}
+ #cellContainer :is(.cell-card,.grouped-card) .cell-name-en{font-size:clamp(9px,2.35vw,12px)!important;line-height:1.18!important;overflow-wrap:anywhere}
+ #cellContainer :is(.cell-card,.grouped-card) .cell-name .sub{font-size:clamp(9px,2.2vw,11px)!important;line-height:1.15!important;overflow-wrap:anywhere}
 }
 </style>
   <style>
@@ -2307,7 +2316,7 @@ function replaceSession(value) {
   document.dispatchEvent(new Event("hemo-session-replaced"));
 }
 let arrangingCells=false;
-function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");const tail=["atyp_lym","abn_lym","plasma","nrbc"];return [...order.filter(id=>!tail.includes(id)),...tail].map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
+function orderedWbc(){const order=activeProfile().counterPrefs.order;if(!order.includes("lym_lgl"))order.splice(Math.max(0,order.indexOf("lymph")+1),0,"lym_lgl");const tail=["atyp_lym","abn_lym","plasma","nrbc"];const normalized=[...order.filter(id=>!tail.includes(id)),...tail];if(order.join()!==normalized.join())order.splice(0,order.length,...normalized);return order.map(id=>WBC.find(c=>c.id===id)).filter(c=>c&&!c.detail);}
 let lymphoidOpen=null;
 const openGroups = {white:true,abnormal:true,red:true};
 function t(){return db.lang==="en"?UI_TEXT.en:UI_TEXT.fa;}
@@ -2481,7 +2490,7 @@ function renderCellCardGrid(c, idx, tot) {
   if(arrangingCells&&!c.detail){
     el.querySelector(".btn-minus").hidden=true;
     const row=document.createElement("div");row.className="layout-arrange";
-    for(const [step,label] of [[-1,"←"],[1,"→"]]){const btn=document.createElement("button");btn.textContent=label;const primary=orderedWbc();btn.disabled=idx+step<0||idx+step>=primary.length;btn.onclick=()=>{const o=activeProfile().counterPrefs.order,a=o.indexOf(c.id),b=o.indexOf(primary[idx+step].id);[o[a],o[b]]=[o[b],o[a]];saveDb();renderCounter();};row.append(btn);}el.append(row);
+    for(const [step,label] of [[-1,"←"],[1,"→"]]){const btn=document.createElement("button");btn.textContent=label;const primary=orderedWbc();btn.disabled=idx+step<0||idx+step>=primary.length||["atyp_lym","abn_lym","plasma","nrbc"].includes(c.id)||["atyp_lym","abn_lym","plasma","nrbc"].includes(primary[idx+step]?.id);btn.onclick=()=>{const o=activeProfile().counterPrefs.order,a=o.indexOf(c.id),b=o.indexOf(primary[idx+step].id);[o[a],o[b]]=[o[b],o[a]];saveDb();renderCounter();};row.append(btn);}el.append(row);
     return el;
   }
   el.dataset.cellId=c.id;
