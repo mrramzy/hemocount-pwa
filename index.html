@@ -11,7 +11,7 @@
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-nhAZrOgdusxTc0awomSkRadVID+beoAZSQaoYCv4t0Q='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-YgCZfOkIN9s6jbepmi6wRhbcEnmKN9MfO2v6NVv2CnI='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -873,6 +873,13 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 .cell-detail-toggle{display:block;width:100%;min-height:32px;margin-top:4px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--accent)}
 .ods-cell-detail{grid-column:1/-1;min-width:0;margin:5px 3px;padding:10px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
 .ods-cell-detail>.grid-cells{gap:7px}
+@media(max-width:768px){
+ body[data-settings-style="assistant"] #mobileDock:not(.open)[data-ods-edge]{top:clamp(calc(var(--hemo-safe-top,0px) + 60px),calc(var(--ods-assistant-y,.65)*100dvh - 24px),calc(100dvh - var(--hemo-safe-bottom,0px) - 115px))!important;bottom:auto!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open)[data-ods-edge="left"]{left:calc(var(--hemo-safe-left,0px) + 4px)!important;right:auto!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open)[data-ods-edge="right"]{right:calc(var(--hemo-safe-right,0px) + 4px)!important;left:auto!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open) #mobileSettings{touch-action:none}
+}
+.ods-settings-disclosure>summary{cursor:pointer;min-height:36px;padding:8px 0}
 </style>
   <style>
     :root {
@@ -4481,6 +4488,32 @@ resetCase();localize();setStatus("ready");
  dock.addEventListener('pointerleave',scheduleFade);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFade();});
  scheduleFade();
+ // Persist a movable assistant handle, snapping to the nearest side.
+ let drag=null,suppressClick=false;
+ const placeAssistant=(side,y)=>{
+  dock.style.setProperty('--ods-assistant-x',side);
+  dock.style.setProperty('--ods-assistant-y',Math.max(0,Math.min(1,y)));
+  dock.dataset.odsEdge=side;
+ };
+ const savedSide=read('hemo_assistant_edge','right');
+ placeAssistant(savedSide==='left'?'left':'right',Number(read('hemo_assistant_y','0.65'))||0);
+ settingsButton.addEventListener('pointerdown',e=>{
+  if(style!=='assistant'||dock.classList.contains('open')||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};settingsButton.setPointerCapture(e.pointerId);
+ });
+ settingsButton.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;
+  if(drag.moved){dock.classList.remove('assistant-idle');placeAssistant(e.clientX<innerWidth/2?'left':'right',e.clientY/innerHeight);}
+ });
+ const endDrag=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(drag.moved){suppressClick=true;write('hemo_assistant_edge',dock.dataset.odsEdge);write('hemo_assistant_y',dock.style.getPropertyValue('--ods-assistant-y'));setTimeout(()=>suppressClick=false,350);}
+  drag=null;
+ };
+ settingsButton.addEventListener('pointerup',endDrag);settingsButton.addEventListener('pointercancel',endDrag);
+ settingsButton.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;}},true);
+ new MutationObserver(updateCompact).observe(body,{attributes:true,attributeFilter:['data-nav-position']});
  // Collect method references into the central resource index without deleting
  // citations shown at the point of use in clinical workflows.
  const sourceHost=sourceContent;

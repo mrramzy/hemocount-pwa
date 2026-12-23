@@ -198,6 +198,32 @@
  dock.addEventListener('pointerleave',scheduleFade);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFade();});
  scheduleFade();
+ // Persist a movable assistant handle, snapping to the nearest side.
+ let drag=null,suppressClick=false;
+ const placeAssistant=(side,y)=>{
+  dock.style.setProperty('--ods-assistant-x',side);
+  dock.style.setProperty('--ods-assistant-y',Math.max(0,Math.min(1,y)));
+  dock.dataset.odsEdge=side;
+ };
+ const savedSide=read('hemo_assistant_edge','right');
+ placeAssistant(savedSide==='left'?'left':'right',Number(read('hemo_assistant_y','0.65'))||0);
+ settingsButton.addEventListener('pointerdown',e=>{
+  if(style!=='assistant'||dock.classList.contains('open')||e.button!==0)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};settingsButton.setPointerCapture(e.pointerId);
+ });
+ settingsButton.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;
+  if(drag.moved){dock.classList.remove('assistant-idle');placeAssistant(e.clientX<innerWidth/2?'left':'right',e.clientY/innerHeight);}
+ });
+ const endDrag=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(drag.moved){suppressClick=true;write('hemo_assistant_edge',dock.dataset.odsEdge);write('hemo_assistant_y',dock.style.getPropertyValue('--ods-assistant-y'));setTimeout(()=>suppressClick=false,350);}
+  drag=null;
+ };
+ settingsButton.addEventListener('pointerup',endDrag);settingsButton.addEventListener('pointercancel',endDrag);
+ settingsButton.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();suppressClick=false;}},true);
+ new MutationObserver(updateCompact).observe(body,{attributes:true,attributeFilter:['data-nav-position']});
  // Collect method references into the central resource index without deleting
  // citations shown at the point of use in clinical workflows.
  const sourceHost=sourceContent;
