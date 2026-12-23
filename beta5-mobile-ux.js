@@ -21,9 +21,9 @@
  updateCounterToolbarHeight();if(typeof ResizeObserver!=='undefined'&&counterToolbar)new ResizeObserver(updateCounterToolbarHeight).observe(counterToolbar);addEventListener('resize',updateCounterToolbarHeight,{passive:true});
  const zoomKey='hemo_zoom_lock';let zoomLocked=true;try{zoomLocked=localStorage.getItem(zoomKey)!=='0';}catch{}
  const zoomAuth=document.getElementById('authZoomToggle');
- const settings=document.getElementById('settingsMenu'),prefs=settings?.querySelector('.adaptive-preferences');
+ const settings=document.getElementById('settingsMenu'),prefs=settings?.querySelector('.adaptive-preferences'),accessibilityPrefs=prefs?.querySelector('#accessibilityPrefs');
  const zoomPref=document.createElement('label');zoomPref.className='adaptive-pin beta5-zoom-pref';zoomPref.innerHTML='<input id="zoomLockPreference" type="checkbox"><span></span>';
- const zoomPrefText=zoomPref.querySelector('span');if(prefs){const note=prefs.querySelector('.adaptive-pref-note');note?.before(zoomPref);}
+ const zoomPrefText=zoomPref.querySelector('span');if(prefs){if(accessibilityPrefs)accessibilityPrefs.append(zoomPref);else prefs?.append(zoomPref);}
  const zoomPrefInput=zoomPref.querySelector('input');
  function renderZoom(){root.dataset.zoomLocked=zoomLocked?'true':'false';if(zoomPrefInput)zoomPrefInput.checked=zoomLocked;if(zoomAuth){zoomAuth.setAttribute('aria-pressed',String(zoomLocked));zoomAuth.textContent=root.lang==='fa'?(zoomLocked?'قفل بزرگ‌نمایی: روشن':'قفل بزرگ‌نمایی: خاموش'):(zoomLocked?'Zoom locked':'Zoom enabled');}if(zoomPrefText)zoomPrefText.textContent=root.lang==='fa'?'جلوگیری از بزرگ‌نمایی صفحه':'Prevent page zoom';}
  function setZoom(v){zoomLocked=!!v;try{localStorage.setItem(zoomKey,zoomLocked?'1':'0');}catch{}renderZoom();}
@@ -49,7 +49,7 @@
 (()=>{
  const root=document.documentElement,body=document.body,settings=document.getElementById('settingsMenu');
  const nav=document.querySelector('main>.tabs');
- const navPrefs=settings?.querySelector('.adaptive-preferences');
+ const navPrefs=settings?.querySelector('#navPrefs');
  const navPositionKey='hemo_navigation_position';
  let navPosition='bottom';
  try{navPosition=localStorage.getItem(navPositionKey)||'bottom';}catch{}
@@ -74,7 +74,7 @@
   renderNavPosition();
  };
  navSelect.addEventListener('change',()=>setNavPosition(navSelect.value));
- if(navPrefs){const note=navPrefs.querySelector('.adaptive-pref-note');if(note)note.before(navField);else navPrefs.append(navField);}
+ if(navPrefs)navPrefs.append(navField);
  renderNavPosition();
  document.addEventListener('hemo-language',renderNavPosition);
 })();

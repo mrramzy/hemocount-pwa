@@ -1,11 +1,10 @@
-/* Adaptive mobile controls, header shortcuts and persistent visual themes. */
+/* Adaptive controls, compact settings and persistent visual preferences. */
 (()=> {
  const root=document.documentElement,body=document.body,header=document.querySelector('body>header');
- const dock=document.getElementById('mobileDock'),settings=document.getElementById('settingsMenu');
- const settingsButton=document.getElementById('mobileSettings');
+ const dock=document.getElementById('mobileDock'),settings=document.getElementById('settingsMenu'),settingsButton=document.getElementById('mobileSettings');
  if(!header||!dock||!settings||!settingsButton)return;
- const tr=(en,fa)=>document.documentElement.lang==='fa'?fa:en;
- const read=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
+ const tr=(en,fa)=>root.lang==='fa'?fa:en;
+ const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
  const write=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
  const allowedStyles=['pip','assistant','menu'],allowedBackgrounds=['clinical','bloodfilm','glass','oligosoft','plain'];
  let style=read('hemo_settings_style','pip'),background=read('hemo_background','clinical');
@@ -14,11 +13,25 @@
  let intensity=Number(read('hemo_background_intensity','34'));
  if(!Number.isFinite(intensity))intensity=34;
  intensity=Math.min(65,Math.max(0,intensity));
+ let labelsVisible=read('hemo_nav_labels','1')!=='0',compactOnScroll=read('hemo_nav_compact','1')!=='0';
+ const tabs=document.querySelector('.tabs');
+ const applyNavPrefs=()=>{
+  if(tabs)tabs.classList.toggle('labels-hidden',!labelsVisible);
+  body.dataset.navLabels=labelsVisible?'visible':'hidden';
+  body.dataset.navCompact=compactOnScroll?'1':'0';
+  updateCompact();
+ };
+ const updateCompact=()=>{
+  if(!tabs)return;
+  tabs.classList.toggle('is-compact',compactOnScroll&&window.scrollY>18);
+ };
  const apply=()=>{
   body.dataset.settingsStyle=style;
   root.dataset.hemoBackground=background;
   root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
   dock.dataset.style=style;
+  if(shortcutBar)shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
+  applyNavPrefs();
   document.dispatchEvent(new Event('hemo-settings-style'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
   settingsButton.title=tr('Settings','تنظیمات');
@@ -26,14 +39,14 @@
  };
  const shortcutBar=document.createElement('nav');
  shortcutBar.className='header-shortcuts';
- shortcutBar.setAttribute('aria-label','Quick settings');
+ shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
  shortcutBar.innerHTML='<button type="button" data-shortcut="theme" aria-label="Toggle theme" title="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"/><path d="M16.5 3v4m-2-2h4"/></svg></button><button type="button" data-shortcut="language" aria-label="Switch language" title="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5.6 6.5h12.8M5.6 17.5h12.8"/></svg></button>';
  header.insertBefore(shortcutBar,header.querySelector('.controls'));
  const pinned={theme:read('hemo_pin_theme','1')!=='0',language:read('hemo_pin_language','1')!=='0'};
  const renderPins=()=>{
   shortcutBar.querySelector('[data-shortcut="theme"]').hidden=!pinned.theme;
   shortcutBar.querySelector('[data-shortcut="language"]').hidden=!pinned.language;
-  shortcutBar.hidden=!pinned.theme&&!pinned.language;
+  shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
   const t=settings.querySelector('#pinTheme'),l=settings.querySelector('#pinLanguage');
   if(t)t.checked=pinned.theme;if(l)l.checked=pinned.language;
  };
@@ -42,33 +55,130 @@
   if(b.dataset.shortcut==='theme')document.getElementById('mobileTheme')?.click();
   if(b.dataset.shortcut==='language')document.getElementById('btnLang')?.click();
  });
- const prefs=document.createElement('section');
- prefs.className='adaptive-preferences';
+ const original={
+  name:settings.querySelector('.name-edit'),
+  profile:settings.querySelector('#profileSelect'),
+  sound:settings.querySelector('#btnSound'),
+  language:settings.querySelector('#btnLang'),
+  install:settings.querySelector('#btnInstall'),
+  update:settings.querySelector('#btnCheckUpdate'),
+  logout:settings.querySelector('#logoutQuick'),
+  status:settings.querySelector('#pwaStatus'),
+  account:document.getElementById('accountButton'),
+  theme:document.getElementById('mobileTheme'),
+  desktopTheme:document.getElementById('btnTheme')
+ };
+ const layout=document.createElement('div');layout.className='settings-layout';
+ const makeSection=(name,en,fa,cls='')=>{
+  const section=document.createElement('section');section.className='settings-section '+cls;
+  const heading=document.createElement('div');heading.className='settings-section-title';heading.dataset.en=en;heading.dataset.fa=fa;heading.textContent=tr(en,fa);
+  section.append(heading);return {section,heading};
+ };
+ const profile=makeSection('','Account & profile','حساب کاربری و پروفایل','settings-profile');
+ const profileRow=document.createElement('div');profileRow.className='settings-profile-row';
+ if(original.name)profileRow.append(original.name);
+ if(original.account){const accountWrap=document.createElement('div');accountWrap.className='settings-account-action';original.account.setAttribute('aria-label',tr('Account','حساب کاربری'));original.account.title=tr('Account','حساب کاربری');accountWrap.append(original.account);const accountLabel=document.createElement('small');accountLabel.textContent=tr('Account','حساب کاربری');accountLabel.dataset.en='Account';accountLabel.dataset.fa='حساب کاربری';accountWrap.append(accountLabel);profileRow.append(accountWrap);}
+ profile.section.append(profileRow);
+ if(original.profile)profile.section.append(original.profile);
+ const quick=makeSection('','Quick controls','دسترسی سریع','settings-quick');
+ const quickGrid=document.createElement('div');quickGrid.className='settings-quick-grid';
+ const action=(el,en,fa,glyph)=>{
+  if(!el)return;
+  const wrap=document.createElement('div');wrap.className='settings-action';
+  el.classList.add('settings-action-button');el.dataset.glyph=glyph;el.type='button';
+  el.setAttribute('aria-label',tr(en,fa));el.title=tr(en,fa);
+  const label=document.createElement('span');label.className='settings-action-label';label.dataset.en=en;label.dataset.fa=fa;label.textContent=tr(en,fa);
+  wrap.append(el,label);quickGrid.append(wrap);
+ };
+ action(original.theme,'Theme','تم','theme');
+ action(original.language,'Language','زبان','language');
+ action(original.sound,'Sound','صدا','sound');
+ action(original.update,'Check updates','بررسی به‌روزرسانی','update');
+ quick.section.append(quickGrid);
+ const secondary=document.createElement('div');secondary.className='settings-secondary-actions';
+ if(original.install)secondary.append(original.install);
+ if(original.logout)secondary.append(original.logout);
+ if(original.status)secondary.append(original.status);
+ quick.section.append(secondary);
+ const prefs=document.createElement('section');prefs.className='adaptive-preferences settings-preferences';
  prefs.innerHTML=
-  '<div class="adaptive-pref-heading">'+tr('Interface preferences','شخصی‌سازی محیط')+'</div>'+
-  '<label class="adaptive-pref-field"><span>'+tr('Settings control','نحوه نمایش تنظیمات')+'</span><select id="adaptiveSettingsStyle"><option value="pip">'+tr('Mini Dock · Picture-in-Picture','مینی‌داک · پنجره شناور')+'</option><option value="assistant">'+tr('Floating Assistant','دستیار شناور')+'</option><option value="menu">'+tr('Minimal hamburger','منوی همبرگری')+'</option></select></label>'+
-  '<label class="adaptive-pref-field"><span>'+tr('Background theme','پس‌زمینه')+'</span><select id="adaptiveBackground"><option value="clinical">'+tr('Hematology Bokeh','بوکه هماتولوژی')+'</option><option value="bloodfilm">'+tr('Blood Film','اسمیر خون')+'</option><option value="glass">'+tr('Clinical Glass','شیشه‌ای بالینی')+'</option><option value="oligosoft">'+tr('Oligosoft Signature','امضای الیگوسافت')+'</option><option value="plain">'+tr('Plain / Performance','ساده / کم‌مصرف')+'</option></select></label>'+
-  '<label class="adaptive-pref-field adaptive-intensity"><span>'+tr('Background intensity','شدت پس‌زمینه')+' <output id="adaptiveIntensityValue"></output></span><input id="adaptiveIntensity" type="range" min="0" max="65" step="5"></label>'+
-  '<div class="adaptive-pin-heading">'+tr('Pin shortcuts to header','پین میانبرها در هدر')+'</div>'+
-  '<label class="adaptive-pin"><input id="pinTheme" type="checkbox"><span>'+tr('Theme','تم')+'</span></label>'+
-  '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span>'+tr('Language','زبان')+'</span></label>'+
-  '<p class="adaptive-pref-note">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p>';
- settings.append(prefs);
+  '<div class="adaptive-pref-heading" data-en="Personalize your workspace" data-fa="شخصی‌سازی محیط">'+tr('Personalize your workspace','شخصی‌سازی محیط')+'</div>'+
+  '<div class="adaptive-pref-section" id="appearancePrefs"><div class="adaptive-pref-subtitle" data-en="Appearance" data-fa="ظاهر و پس‌زمینه">'+tr('Appearance','ظاهر و پس‌زمینه')+'</div>'+
+  '<label class="adaptive-pref-field"><span data-en="Background theme" data-fa="پس‌زمینه">'+tr('Background theme','پس‌زمینه')+'</span><select id="adaptiveBackground"><option value="clinical">'+tr('Hematology Bokeh','بوکه هماتولوژی')+'</option><option value="bloodfilm">'+tr('Blood Film','اسمیر خون')+'</option><option value="glass">'+tr('Clinical Glass','شیشه‌ای بالینی')+'</option><option value="oligosoft">'+tr('Oligosoft Signature','امضای الیگوسافت')+'</option><option value="plain">'+tr('Plain / Performance','ساده / کم‌مصرف')+'</option></select></label>'+
+  '<label class="adaptive-pref-field adaptive-intensity"><span><span data-en="Background intensity" data-fa="شدت پس‌زمینه">'+tr('Background intensity','شدت پس‌زمینه')+'</span> <output id="adaptiveIntensityValue"></output></span><input id="adaptiveIntensity" type="range" min="0" max="65" step="5"></label></div>'+
+  '<div class="adaptive-pref-section" id="navPrefs"><div class="adaptive-pref-subtitle" data-en="Navigation" data-fa="ناوبری">'+tr('Navigation','ناوبری')+'</div>'+
+  '<label class="adaptive-pref-field"><span data-en="Settings control" data-fa="نحوه نمایش تنظیمات">'+tr('Settings control','نحوه نمایش تنظیمات')+'</span><select id="adaptiveSettingsStyle"><option value="pip">'+tr('Mini Dock · Picture-in-Picture','مینی‌داک · پنجره شناور')+'</option><option value="assistant">'+tr('Floating Assistant','دستیار شناور')+'</option><option value="menu">'+tr('Minimal hamburger','منوی همبرگری')+'</option></select></label>'+
+  '<label class="adaptive-pin"><input id="navLabelsVisible" type="checkbox"><span data-en="Show navigation labels" data-fa="نمایش نام تب‌ها">'+tr('Show navigation labels','نمایش نام تب‌ها')+'</span></label>'+
+  '<label class="adaptive-pin"><input id="navCompactEnabled" type="checkbox"><span data-en="Compact navigation on scroll" data-fa="فشرده‌شدن منو هنگام اسکرول">'+tr('Compact navigation on scroll','فشرده‌شدن منو هنگام اسکرول')+'</span></label>'+
+  '<div class="adaptive-pin-heading" data-en="Pin shortcuts to header" data-fa="پین میانبرها در سربرگ">'+tr('Pin shortcuts to header','پین میانبرها در سربرگ')+'</div>'+
+  '<label class="adaptive-pin"><input id="pinTheme" type="checkbox"><span data-en="Theme" data-fa="تم">Theme</span></label>'+
+  '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span data-en="Language" data-fa="زبان">Language</span></label>'+
+  '<p class="adaptive-pref-note" data-en="Your choices are saved on this device and remain available after app updates." data-fa="انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p></div>'+
+  '<div class="adaptive-pref-section" id="accessibilityPrefs"><div class="adaptive-pref-subtitle" data-en="Accessibility" data-fa="دسترس‌پذیری">'+tr('Accessibility','دسترس‌پذیری')+'</div></div>';
+ const sources=document.createElement('details');sources.className='settings-section settings-disclosure';sources.id='settingsResources';
+ const sourcesSummary=document.createElement('summary');sourcesSummary.className='settings-section-title';sourcesSummary.dataset.en='Resources & references';sourcesSummary.dataset.fa='منابع و مراجع';sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
+ const sourceContent=document.createElement('div');sourceContent.className='settings-resource-content';
+ const atlasAction=document.createElement('button');atlasAction.id='settingsOpenAtlas';atlasAction.type='button';atlasAction.className='settings-atlas-open';atlasAction.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-2-9 .5Zm0 0v14"/></svg><span data-en="Open morphology atlas" data-fa="بازکردن اطلس مورفولوژی">'+tr('Open morphology atlas','بازکردن اطلس مورفولوژی')+'</span>';
+ atlasAction.addEventListener('click',()=>{if(settingsHeader.classList.contains('settings-open'))settingsButton.click();window.HemoMorphologyAtlas?.open();});
+ sourceContent.append(atlasAction);
+ const calculatorRefs=document.getElementById('calculatorReferences');
+ if(calculatorRefs){calculatorRefs.classList.add('settings-reference-block');sourceContent.append(calculatorRefs);}
+ const methodNote=document.createElement('p');methodNote.className='settings-resource-note';methodNote.dataset.en='Method-specific citations remain available beside the relevant clinical method.';methodNote.dataset.fa='ارجاعات اختصاصی هر روش نیز کنار همان روش بالینی حفظ می‌شوند.';methodNote.textContent=tr(methodNote.dataset.en,methodNote.dataset.fa);sourceContent.append(methodNote);
+ sources.append(sourcesSummary,sourceContent);
+ const support=makeSection('','Support & about','پشتیبانی و درباره','settings-support');
+ const footerLinks=settings.querySelector('#appLinks')||document.querySelector('footer .footer-links');
+ const supportList=document.createElement('div');supportList.className='settings-support-links';
+ if(footerLinks){
+  for(const id of ['linkSupport','linkFeedback','linkTelegram']){
+   const a=footerLinks.querySelector('#'+id);if(a){a.classList.add('settings-support-link');supportList.append(a);}
+  }
+  const github=footerLinks.querySelector('a[href*="github.com/mrramzy/hemocount-pwa"]');if(github){github.classList.add('settings-support-link');supportList.append(github);}
+ }
+ support.section.append(supportList);
+ const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'3.0.0-beta.8');support.section.append(buildInfo);
+ const native=document.createElement('div');native.className='settings-native-controls';if(original.desktopTheme)native.append(original.desktopTheme);
+ settings.replaceChildren(layout);
+ layout.append(profile.section,quick.section,prefs,sources,support.section,native);
  const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
  styleSelect.value=style;bgSelect.value=background;slider.value=String(intensity);value.value=intensity+'%';
  styleSelect.addEventListener('change',()=>{style=styleSelect.value;write('hemo_settings_style',style);apply();});
  bgSelect.addEventListener('change',()=>{background=bgSelect.value;write('hemo_background',background);apply();});
  slider.addEventListener('input',()=>{intensity=Number(slider.value);value.value=intensity+'%';write('hemo_background_intensity',String(intensity));apply();});
+ prefs.querySelector('#navLabelsVisible').checked=labelsVisible;
+ prefs.querySelector('#navLabelsVisible').addEventListener('change',e=>{labelsVisible=e.target.checked;write('hemo_nav_labels',labelsVisible?'1':'0');applyNavPrefs();});
+ prefs.querySelector('#navCompactEnabled').checked=compactOnScroll;
+ prefs.querySelector('#navCompactEnabled').addEventListener('change',e=>{compactOnScroll=e.target.checked;write('hemo_nav_compact',compactOnScroll?'1':'0');applyNavPrefs();});
  prefs.querySelector('#pinTheme').addEventListener('change',e=>{pinned.theme=e.target.checked;write('hemo_pin_theme',pinned.theme?'1':'0');renderPins();});
  prefs.querySelector('#pinLanguage').addEventListener('change',e=>{pinned.language=e.target.checked;write('hemo_pin_language',pinned.language?'1':'0');renderPins();});
  apply();renderPins();
- // The assistant fades only while idle; focus, hover and touch reveal it immediately.
+ const labels={
+  '.settings-profile .settings-section-title':['Account & profile','حساب کاربری و پروفایل'],
+  '.settings-quick .settings-section-title':['Quick controls','دسترسی سریع'],
+  '.settings-support .settings-section-title':['Support & about','پشتیبانی و درباره']
+ };
+ const renderLanguage=()=>{
+  document.querySelectorAll('[data-en][data-fa]').forEach(el=>{if(el.id==='headerVersion')return;const key=root.lang==='fa'?'data-fa':'data-en';if(el.dataset[key])el.textContent=el.dataset[key];});
+  for(const [selector,pair] of Object.entries(labels)){const el=settings.querySelector(selector);if(el)el.textContent=tr(pair[0],pair[1]);}
+  shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
+  settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
+  settingsButton.title=tr('Settings','تنظیمات');
+  if(original.account){original.account.setAttribute('aria-label',tr('Account','حساب کاربری'));original.account.title=tr('Account','حساب کاربری');}
+  if(atlasAction.querySelector('span'))atlasAction.querySelector('span').textContent=tr('Open morphology atlas','بازکردن اطلس مورفولوژی');
+  if(sourcesSummary)sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
+  if(methodNote)methodNote.textContent=tr(methodNote.dataset.en,methodNote.dataset.fa);
+  if(footerDate){const d=new Date();footerDate.dateTime=d.toISOString().slice(0,10);footerDate.textContent=root.lang==='fa'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short',year:'numeric'}).format(d):new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);}
+ };
+ const footerDate=document.getElementById('footerDate');
+ renderLanguage();document.addEventListener('hemo-language',renderLanguage);
+ const languageObserver=new MutationObserver(renderLanguage);languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
+ addEventListener('scroll',updateCompact,{passive:true});addEventListener('resize',updateCompact,{passive:true});
+ // Assistant fades only while idle; interaction and keyboard focus reveal it.
  let fadeTimer=0;
  const scheduleFade=()=>{
-  clearTimeout(fadeTimer);
-  dock.classList.remove('assistant-idle');
+  clearTimeout(fadeTimer);dock.classList.remove('assistant-idle');
   if(style==='assistant')fadeTimer=setTimeout(()=>{
-   const hoverCapable=matchMedia('(hover:hover)').matches,active=dock.contains(document.activeElement)?document.activeElement:null,editing=!!active?.matches('input,select,textarea,[contenteditable=true]'),keyboardFocus=!!active?.matches(':focus-visible');if((!hoverCapable||(!dock.matches(':hover')&&!editing&&!keyboardFocus))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
+   const hoverCapable=matchMedia('(hover:hover)').matches,active=dock.contains(document.activeElement)?document.activeElement:null,editing=!!active?.matches('input,select,textarea,[contenteditable=true]'),keyboardFocus=!!active?.matches(':focus-visible');
+   if((!hoverCapable||(!dock.matches(':hover')&&!editing&&!keyboardFocus))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
   },2600);
  };
  ['pointerdown','pointermove','focusin','click'].forEach(type=>dock.addEventListener(type,scheduleFade,{passive:true}));
@@ -76,7 +186,18 @@
  dock.addEventListener('pointerenter',()=>dock.classList.remove('assistant-idle'));
  dock.addEventListener('pointerleave',scheduleFade);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFade();});
- const languageObserver=new MutationObserver(()=>{prefs.querySelector('.adaptive-pref-heading').textContent=tr('Interface preferences','شخصی‌سازی محیط');});
- languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
  scheduleFade();
+ // Collect method references into the central resource index without deleting
+ // citations shown at the point of use in clinical workflows.
+ const sourceHost=sourceContent;
+ const sourceSeen=new Set([...sourceHost.querySelectorAll('a[href]')].map(a=>a.href));
+ const collectMethodSources=()=>{
+  document.querySelectorAll('#counterManual a[href^="http"],#pltEstimateControls a[href^="http"],#morphList a[href^="http"]').forEach(a=>{
+   if(sourceSeen.has(a.href))return;sourceSeen.add(a.href);
+   const row=document.createElement('a');row.className='settings-reference-link';row.href=a.href;row.target='_blank';row.rel='noopener noreferrer';row.textContent=a.textContent.trim()||a.href;sourceHost.append(row);
+  });
+ };
+ collectMethodSources();
+ const sourceObserver=new MutationObserver(collectMethodSources);
+ const sourceRoot=document.getElementById('counterManual');if(sourceRoot)sourceObserver.observe(sourceRoot,{childList:true,subtree:true});
 })();

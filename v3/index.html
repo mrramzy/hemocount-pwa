@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.7-local" />
+  <meta name="hemo-build" content="3.0.0-beta.8-local" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-4p5f0GZsr8+SP2U+RuFBJMGoymJFIRnfG5RssCf8vs4='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-du8XN1N/xk2WLUeC0zlKoGRZPhxDCJu4/4mqZYQvB+w='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -696,6 +696,175 @@ body>header{background:color-mix(in srgb,var(--surface) 76%,transparent);backdro
 /* Restore the original translucent header surface and subtle border. */
 body>header{background:color-mix(in srgb,var(--surface) 76%,transparent)!important;backdrop-filter:blur(22px) saturate(1.25)!important;-webkit-backdrop-filter:blur(22px) saturate(1.25)!important;border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;padding-top:calc(8px + var(--hemo-safe-top,0px))!important}
 
+/* Beta 8 — compact navigation, structured settings, shared atlas and morphology cards. */
+.brand-name{white-space:nowrap}
+.brand-version{display:inline-flex;align-items:center;margin-inline-start:5px;padding:2px 6px;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);border-radius:999px;background:color-mix(in srgb,var(--surface-2) 72%,transparent);color:var(--muted);font-size:9px;font-weight:650;line-height:1.35;white-space:nowrap}
+.footer-minimal{justify-content:center;gap:7px;padding:3px 0;text-align:center}
+.footer-minimal strong{color:var(--text);font-size:11px}
+.footer-minimal time{font-size:11px;font-variant-numeric:tabular-nums}
+#settingsMenu{width:min(430px,calc(100vw - 32px));max-height:min(82dvh,760px);overflow:auto;overscroll-behavior:contain;padding:12px!important;gap:10px!important;align-items:stretch!important;background:color-mix(in srgb,var(--surface) 86%,transparent)!important;border:1px solid color-mix(in srgb,var(--border) 85%,transparent)!important;border-radius:20px!important;backdrop-filter:blur(28px) saturate(1.25)!important;-webkit-backdrop-filter:blur(28px) saturate(1.25)!important;box-shadow:0 18px 48px #0003!important}
+.settings-layout{display:grid;gap:10px;min-width:0}
+.settings-section{display:grid;gap:9px;min-width:0;padding:11px;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);border-radius:16px;background:color-mix(in srgb,var(--surface-2) 54%,transparent)}
+.settings-section-title{font-size:12px;font-weight:750;letter-spacing:.01em;color:var(--text)}
+.settings-profile-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:9px;align-items:center}
+.settings-profile .name-edit{width:100%;min-width:0;min-height:44px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
+.settings-profile .name-edit input{width:100%;min-width:0;min-height:42px;padding:8px 10px;font-size:14px}
+.settings-profile .name-edit button{min-width:38px;min-height:40px;border-inline-start:1px solid var(--border);border-radius:0}
+.settings-account-action{display:grid;justify-items:center;gap:2px}
+.settings-account-action #accountButton{display:grid!important;place-items:center;width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.settings-account-action #accountButton .ui-icon{width:19px;height:19px}
+.settings-account-action small{font-size:9px;color:var(--muted)}
+.settings-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.settings-action{display:grid;justify-items:center;gap:4px;min-width:0}
+.settings-action-button{position:relative;display:grid!important;place-items:center;width:100%;height:46px;min-width:0;min-height:46px;padding:0!important;border:1px solid var(--border)!important;border-radius:12px!important;background:var(--surface)!important;color:var(--text)!important;font-size:0!important;box-shadow:0 1px 3px #0001}
+.settings-action-button:before{content:"";display:block;width:20px;height:20px;background:currentColor;mask:var(--settings-icon) center/contain no-repeat;-webkit-mask:var(--settings-icon) center/contain no-repeat}
+.settings-action-button[data-glyph="theme"]{--settings-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 15a8.5 8.5 0 0 1-11-11A9 9 0 1 0 20 15Z'/%3E%3C/svg%3E")}
+.settings-action-button[data-glyph="language"]{--settings-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18'/%3E%3C/svg%3E")}
+.settings-action-button[data-glyph="sound"]{--settings-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18 5a9 9 0 0 1 0 14'/%3E%3C/svg%3E")}
+.settings-action-button[data-glyph="update"]{--settings-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 7v5h-5M4 17v-5h5M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2-1a7 7 0 0 0 12.5-3'/%3E%3C/svg%3E")}
+.settings-action-label{max-width:100%;font-size:10px;line-height:1.2;text-align:center;color:var(--muted);white-space:normal}
+.settings-secondary-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.settings-secondary-actions #btnInstall,.settings-secondary-actions #logoutQuick{flex:1 1 130px;min-height:36px;border-radius:10px;font-size:11px}
+.settings-secondary-actions #logoutQuick{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--border))}
+.settings-secondary-actions #pwaStatus{flex:1 1 100%;max-width:none;margin:0;font-size:10px;line-height:1.4}
+.settings-preferences{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin:0;padding:0;border:0}
+.settings-preferences>.adaptive-pref-heading{font-size:12px;font-weight:750;color:var(--text);margin:0}
+.adaptive-pref-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;padding:10px;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);border-radius:15px;background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.adaptive-pref-subtitle{grid-column:1/-1;font-size:11px;font-weight:750;color:var(--text)}
+.adaptive-pref-field{min-width:0;gap:5px;font-size:10px}
+.adaptive-pref-field select{min-height:36px;border-radius:10px;font-size:11px}
+.adaptive-intensity{grid-column:1/-1}
+.adaptive-pin{min-width:0;min-height:34px;border-radius:10px;font-size:10px}
+#navPrefs .beta6-nav-position{grid-column:1/-1}
+#navPrefs .adaptive-pref-note{grid-column:1/-1}
+#accessibilityPrefs .beta5-zoom-pref{grid-column:1/-1}
+.settings-disclosure{padding:0;overflow:hidden}
+.settings-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:11px;cursor:pointer;list-style:none}
+.settings-disclosure>summary::-webkit-details-marker{display:none}
+.settings-disclosure>summary:after{content:"";width:7px;height:7px;border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted);transform:rotate(45deg);transition:transform .18s ease}
+.settings-disclosure[open]>summary:after{transform:rotate(225deg)}
+.settings-resource-content{display:grid;gap:9px;padding:0 11px 11px}
+.settings-atlas-open{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:40px;border-radius:11px;font-size:11px}
+.settings-atlas-open .ui-icon{width:19px;height:19px}
+.settings-reference-block{display:grid;gap:7px;margin:0!important;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.settings-reference-block a,.settings-reference-link{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.settings-reference-link{padding:7px 9px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.settings-resource-note{margin:0;font-size:10px;line-height:1.5;color:var(--muted)}
+.settings-support-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.settings-support-link{display:flex;align-items:center;min-height:36px;padding:7px 9px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font-size:10px;text-decoration:none;color:var(--accent);overflow-wrap:anywhere}
+.settings-build-info{font-size:9px;color:var(--muted);text-align:end;font-variant-numeric:tabular-nums}
+.settings-native-controls{display:none!important}
+#profileSelect{display:none!important}
+#atlasMorph,#atlasCounter{display:grid!important;place-items:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0!important;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);font-size:0!important}
+#atlasMorph .ui-icon,#atlasCounter .ui-icon{display:block;width:20px;height:20px}
+#atlasMorph:hover,#atlasCounter:hover{border-color:var(--accent);color:var(--accent)}
+/* Optional labels: icons and accessible names remain available in every layout. */
+.tabs.labels-hidden .tab-label{display:none!important}
+.tabs.labels-hidden button{font-size:0!important}
+.tabs.labels-hidden button:before{margin:0!important}
+body[data-nav-labels="hidden"] .tabs button{min-width:42px}
+body[data-nav-labels="hidden"] .tabs{justify-content:space-around}
+body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
+/* Scroll-linked compactness uses the same ODS is-floating state and eases back on scroll-up. */
+.tabs{transition:gap .32s cubic-bezier(.22,1,.36,1),padding .32s cubic-bezier(.22,1,.36,1),min-height .32s cubic-bezier(.22,1,.36,1),height .32s cubic-bezier(.22,1,.36,1),border-radius .32s ease,background .32s ease}
+.tabs.is-compact{gap:2px!important;padding:3px 5px!important}
+.tabs.is-compact button{min-height:38px!important;padding-block:2px!important}
+.tabs.is-compact button:before{width:18px!important;height:18px!important}
+.tabs.is-compact .tab-label{font-size:10px!important;line-height:1!important}
+.tabs.labels-hidden.is-compact button:before{width:19px!important;height:19px!important}
+@media(max-width:760px){
+ .settings-layout{gap:8px}
+ #settingsMenu{width:min(390px,calc(100vw - 20px))!important;max-height:calc(100dvh - var(--hemo-safe-top,0px) - var(--hemo-safe-bottom,0px) - 20px)!important;padding:10px!important;border-radius:18px!important}
+ .settings-section{padding:9px;border-radius:14px;gap:8px}
+ .settings-quick-grid{gap:5px}
+ .settings-action-button{height:42px;min-height:42px;border-radius:11px!important}
+ .settings-action-button:before{width:18px;height:18px}
+ .settings-action-label{font-size:9px}
+ .settings-profile-row{grid-template-columns:minmax(0,1fr) 58px}
+ .settings-account-action #accountButton{width:40px;height:40px;min-width:40px;min-height:40px}
+ .settings-preferences{gap:8px}
+ .adaptive-pref-section{padding:8px;gap:7px;border-radius:13px}
+ .settings-support-links{gap:5px}
+ .settings-support-link{min-height:34px;padding:6px 7px}
+ .tabs.is-compact{gap:1px!important;padding:2px 4px!important}
+ .tabs.is-compact button{min-height:34px!important;padding:1px 0!important}
+ .tabs.is-compact button:before{width:16px!important;height:16px!important}
+ .tabs.is-compact .tab-label{font-size:9px!important}
+ body[data-nav-labels="hidden"] .tabs button{min-width:0}
+}
+@media(max-width:380px){
+ .settings-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .settings-action-label{font-size:8px}
+ .adaptive-pref-section{grid-template-columns:minmax(0,1fr)}
+ .adaptive-pref-subtitle,.adaptive-intensity,#navPrefs .beta6-nav-position,#navPrefs .adaptive-pref-note,#accessibilityPrefs .beta5-zoom-pref{grid-column:1}
+}
+@media(min-width:761px){
+ body>header .brand{gap:6px}
+ .brand-version{font-size:9px}
+ .settings-layout{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .tabs,.tabs button,.settings-disclosure>summary:after{transition:none!important}
+}
+/* Lymphoid sub-count: detached inner note and cell panel, balanced inset and radius. */
+.lymphoid-counter.acc-group{padding:7px 8px 9px;border:1px solid color-mix(in srgb,var(--border) 88%,transparent);border-radius:19px;background:color-mix(in srgb,var(--glass) 82%,transparent);overflow:visible}
+.lymphoid-counter.acc-group>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;margin:0 0 8px;padding:10px 13px;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:12px;font-weight:700;list-style:none}
+.lymphoid-counter.acc-group>summary::-webkit-details-marker{display:none}
+.lymphoid-counter.acc-group>summary .num{display:inline-flex;align-items:center;justify-content:center;min-width:27px;min-height:25px;padding:2px 7px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);font-size:11px}
+.lymphoid-counter.acc-group>.sub{margin:0 2px 9px;padding:10px 12px;border:1px solid var(--border);border-radius:13px;background:color-mix(in srgb,var(--surface-2) 78%,transparent);font-size:11px;line-height:1.55}
+.lymphoid-counter.acc-group>.grid-cells{margin:0 2px;padding:8px;border:1px solid color-mix(in srgb,var(--border) 82%,transparent);border-radius:15px;background:color-mix(in srgb,var(--surface) 76%,transparent);gap:7px}
+.lymphoid-counter.acc-group>.grid-cells .cell-card{border-radius:12px}
+@media(max-width:600px){
+ .lymphoid-counter.acc-group{padding:6px;border-radius:17px}
+ .lymphoid-counter.acc-group>summary{min-height:44px;padding:9px 11px;border-radius:13px;margin-bottom:7px}
+ .lymphoid-counter.acc-group>.sub{margin-bottom:7px;padding:9px 10px;border-radius:12px}
+ .lymphoid-counter.acc-group>.grid-cells{padding:6px;border-radius:13px;gap:6px}
+}
+/* Morphology groups and nested categories become independent, rounded surfaces. */
+#morphList .morph-group{padding:7px;border-radius:18px;background:color-mix(in srgb,var(--glass) 88%,transparent);border:1px solid color-mix(in srgb,var(--border) 88%,transparent);overflow:visible}
+#morphList .morph-group>summary{margin:0 0 8px;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--surface);grid-template-columns:40px minmax(0,1fr) auto 10px;min-height:58px}
+#morphList .morph-group[open]>summary{margin-bottom:9px}
+#morphList .morph-body{display:grid;gap:8px;padding:0 2px 3px}
+#morphList .morph-category{margin:0;padding:5px 8px 8px;border:1px solid var(--border);border-radius:15px;background:color-mix(in srgb,var(--surface-2) 58%,transparent);overflow:hidden}
+#morphList .morph-category>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -1px 6px;padding:9px 10px;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);border-radius:11px;background:var(--surface);font-size:12px}
+#morphList .morph-category[open]>summary{border-color:color-mix(in srgb,var(--accent) 35%,var(--border))}
+#morphList .morph-category .morph-row{margin:5px 0;padding:7px 8px;border:1px solid color-mix(in srgb,var(--border) 78%,transparent);border-radius:12px;background:var(--surface);gap:8px}
+#morphList .morph-category .morph-row:last-child{margin-bottom:0}
+#morphList .morph-category .morph-row .grades button:before{border-radius:9px;inset:5px 0}
+#morphList .morph-category .morph-row .grades button{min-height:40px}
+#morphList .morph-category .morph-estimate{margin:5px 0;padding:9px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+@media(max-width:600px){
+ #morphList .morph-group{padding:6px;border-radius:16px}
+ #morphList .morph-group>summary{grid-template-columns:34px minmax(0,1fr) auto 9px;gap:7px;padding:9px;border-radius:13px;min-height:54px}
+ #morphList .morph-category{padding:4px 6px 7px;border-radius:13px}
+ #morphList .morph-category>summary{padding:8px;border-radius:10px}
+ #morphList .morph-category .morph-row{margin:4px 0;padding:6px;border-radius:10px}
+}
+
+/* Beta 8 shortcut alignment: hamburger is the first item in the same compact group. */
+@media(max-width:760px){
+ body>header>.header-shortcuts{gap:3px!important}
+ body>header>.header-shortcuts button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;flex:0 0 36px!important;border-radius:10px!important}
+ body>header>.header-shortcuts button svg{width:17px!important;height:17px!important}
+ body[data-settings-style="menu"]>header>.header-shortcuts #mobileSettings{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;padding:0!important;border:1px solid var(--border)!important;border-radius:10px!important;background:var(--surface-2)!important}
+}
+@media(min-width:761px){
+ body[data-settings-style="menu"]>header>.header-shortcuts{display:flex!important;align-items:center;gap:4px!important}
+ body[data-settings-style="menu"]>header>.header-shortcuts button{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;padding:0!important;border-radius:10px!important}
+ body[data-settings-style="menu"]>header>.header-shortcuts button svg{width:17px!important;height:17px!important}
+}
+
+@media(max-width:760px){
+ .tabs.is-compact{height:52px!important;min-height:52px!important}
+}
+@media(max-width:380px){
+ .tabs.is-compact{height:50px!important;min-height:50px!important}
+}
+
+@media(min-width:761px){
+ body[data-settings-style="menu"]>header>.header-shortcuts #mobileSettings{display:grid!important;place-items:center!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;max-height:36px!important;padding:0!important;border:1px solid var(--border)!important;border-radius:10px!important;background:var(--surface-2)!important}
+}
+
 </style>
   <style>
     :root {
@@ -1208,7 +1377,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
         </svg>
       </span>
       <span id="netDot" class="dot" title="Online"></span>
-      <span>HemoCount</span>
+      <span class="brand-name">HemoCount</span><small id="headerVersion" class="brand-version">ver 3.0 β8</small>
     </div>
     <div class="controls">
       <button id="accountButton" type="button" title="Profile" aria-label="Profile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
@@ -1222,6 +1391,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
       <button id="btnCheckUpdate" type="button">Check for updates</button>
       <button id="logoutQuick" hidden>Sign out</button>
       <small id="pwaStatus" role="status" class="pwa-status"></small>
+       <div id="appLinks" hidden><a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a><a id="linkFeedback" href="#" target="_blank" rel="noopener">Send Feedback</a><a id="linkTelegram" href="https://t.me/oligosoft" target="_blank" rel="noopener">oligosoft</a><a href="https://github.com/mrramzy/hemocount-pwa" target="_blank" rel="noopener">GitHub</a></div>
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
     </div>
   </header>
@@ -1272,7 +1442,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
 
     <section id="morphology" class="panel">
       <div class="card">
-        <div style="display:flex;gap:6px;align-items:center"><input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" /><button type="button" id="atlasMorph">Atlas</button></div>
+        <div style="display:flex;gap:6px;align-items:center"><input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" /><button type="button" id="atlasMorph" class="counter-prefs-toggle atlas-trigger" title="Morphology reference atlas" aria-label="Morphology reference atlas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-1.5-9 .5Zm0 0v14"/></svg></button></div>
         <div id="morphEstimateParking" hidden><div id="pltEstimateControls" class="morph-estimate"><span class="sub" id="pltEstLabel">Platelet Estimate:</span>
           <button class="plt-btn active" data-plt="Adequate">Adequate</button>
           <button class="plt-btn" data-plt="Decreased">Decreased</button>
@@ -1327,22 +1497,10 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
   </main>
 
   <footer class="no-print">
-    <div class="footer-inner">
-      <div>
-        <strong>HemoCount Version 3.0.0-beta.7</strong> • <strong>Oligosoft</strong>
-      </div>
-      <div class="footer-links">
-        <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
-        <a id="linkFeedback" href="#" target="_blank" rel="noopener">Send Feedback</a>
-        <a id="linkTelegram" href="https://t.me/oligosoft" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-          </svg>
-          <span>oligosoft</span>
-        </a>
-        <a href="https://github.com/mrramzy/hemocount-pwa" target="_blank" rel="noopener">GitHub</a>
-        <span class="sub">© 2026 Oligosoft</span>
-      </div>
+    <div class="footer-inner footer-minimal">
+      <strong>Oligosoft</strong>
+      <span aria-hidden="true">·</span>
+      <time id="footerDate" datetime="2026-12-23">23 Dec 2026</time>
     </div>
   </footer>
 
@@ -2841,10 +2999,18 @@ function placeSettings(){
  }else{
   setSettingsOpen(false);
   settingsHeader.append(mainControls);
-  mainControls.insertBefore(settingsButton,settingsMenu);
-  settingsButton.removeAttribute("data-shortcut");
-  settingsButton.innerHTML=originalSettingsIcon;
-  mobileDock.hidden=true;
+  if(document.body.dataset.settingsStyle==="menu"){
+    settingsHeader.querySelector(".header-shortcuts")?.prepend(settingsButton);
+    settingsButton.dataset.shortcut="settings";
+    settingsButton.innerHTML=hamburgerSettingsIcon;
+    settingsButton.setAttribute("aria-label",document.documentElement.lang==="fa"?"تنظیمات":"Settings");
+    mobileDock.hidden=true;
+   }else{
+    mainControls.insertBefore(settingsButton,settingsMenu);
+    settingsButton.removeAttribute("data-shortcut");
+    settingsButton.innerHTML=originalSettingsIcon;
+    mobileDock.hidden=true;
+   }
  }
 }
 settingsButton.setAttribute("aria-controls","settingsMenu");
@@ -3264,8 +3430,8 @@ const dialog=document.createElement("dialog");dialog.style.cssText="width:min(50
 dialog.innerHTML='<button type="button" id="atlasClose" style="float:right" aria-label="Close">×</button><strong>Oligosoft Morphology Atlas</strong><p class="manual-note" id="atlasInfo"></p><input id="atlasQuery" placeholder="Search / جستجو"><div class="atlas-links" id="atlasResults" style="margin-top:10px"></div>';document.body.append(dialog);
 const $=id=>document.getElementById(id);
 function render(){const fa=db.lang!=="en",q=$("atlasQuery").value.toLowerCase().trim();$("atlasInfo").textContent=fa?"منابع تصویری آموزشی با ذکر مؤلف؛ باز کردن پیوند نیازمند اینترنت است.":"Educational image references with attribution; opening links requires internet.";const out=$("atlasResults");out.replaceChildren();for(const r of rows.filter(r=>r.join(" ").toLowerCase().includes(q))){const a=document.createElement("a");a.href=r[4];a.target="_blank";a.rel="noopener noreferrer";a.textContent=(fa?r[1]:r[0])+" · "+r[2];const info=document.createElement("small");info.style.display="block";info.style.color="var(--muted)";info.textContent=r[3]+" · ASH Image Bank";a.append(info);out.append(a);}if(!out.children.length){out.textContent=fa?"موردی یافت نشد":"No matching reference";}}
-$("atlasQuery").oninput=render;$("atlasClose").onclick=()=>dialog.close();for(const id of ["atlasCounter","atlasMorph"]){const el=$(id);el.onclick=()=>{$("atlasQuery").value="";render();dialog.showModal();};}
-document.addEventListener("hemo-language",()=>{$("atlasMorph").textContent=db.lang==="en"?"Atlas":"اطلس";$("atlasCounter").title=db.lang==="en"?"Morphology atlas":"اطلس مورفولوژی";$("atlasCounter").setAttribute("aria-label",$("atlasCounter").title);if(dialog.open)render();});
+$("atlasQuery").oninput=render;$("atlasClose").onclick=()=>dialog.close();function openAtlas(){$("atlasQuery").value="";render();if(!dialog.open)dialog.showModal();}window.HemoMorphologyAtlas=Object.freeze({open:openAtlas,close:()=>dialog.close()});for(const id of ["atlasCounter","atlasMorph"]){const el=$(id);el.onclick=openAtlas;}
+document.addEventListener("hemo-language",()=>{const title=db.lang==="en"?"Morphology atlas":"اطلس مورفولوژی";for(const id of ["atlasMorph","atlasCounter"]){const el=$(id);el.title=title;el.setAttribute("aria-label",title);}if(dialog.open)render();});
 })();
 
 ;
@@ -4094,14 +4260,13 @@ resetCase();localize();setStatus("ready");
 
 ;
 /* HemoCount module: adaptive-ui.js */
-/* Adaptive mobile controls, header shortcuts and persistent visual themes. */
+/* Adaptive controls, compact settings and persistent visual preferences. */
 (()=> {
  const root=document.documentElement,body=document.body,header=document.querySelector('body>header');
- const dock=document.getElementById('mobileDock'),settings=document.getElementById('settingsMenu');
- const settingsButton=document.getElementById('mobileSettings');
+ const dock=document.getElementById('mobileDock'),settings=document.getElementById('settingsMenu'),settingsButton=document.getElementById('mobileSettings');
  if(!header||!dock||!settings||!settingsButton)return;
- const tr=(en,fa)=>document.documentElement.lang==='fa'?fa:en;
- const read=(key,fallback)=>{try{return localStorage.getItem(key)||fallback;}catch{return fallback;}};
+ const tr=(en,fa)=>root.lang==='fa'?fa:en;
+ const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
  const write=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
  const allowedStyles=['pip','assistant','menu'],allowedBackgrounds=['clinical','bloodfilm','glass','oligosoft','plain'];
  let style=read('hemo_settings_style','pip'),background=read('hemo_background','clinical');
@@ -4110,11 +4275,25 @@ resetCase();localize();setStatus("ready");
  let intensity=Number(read('hemo_background_intensity','34'));
  if(!Number.isFinite(intensity))intensity=34;
  intensity=Math.min(65,Math.max(0,intensity));
+ let labelsVisible=read('hemo_nav_labels','1')!=='0',compactOnScroll=read('hemo_nav_compact','1')!=='0';
+ const tabs=document.querySelector('.tabs');
+ const applyNavPrefs=()=>{
+  if(tabs)tabs.classList.toggle('labels-hidden',!labelsVisible);
+  body.dataset.navLabels=labelsVisible?'visible':'hidden';
+  body.dataset.navCompact=compactOnScroll?'1':'0';
+  updateCompact();
+ };
+ const updateCompact=()=>{
+  if(!tabs)return;
+  tabs.classList.toggle('is-compact',compactOnScroll&&window.scrollY>18);
+ };
  const apply=()=>{
   body.dataset.settingsStyle=style;
   root.dataset.hemoBackground=background;
   root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
   dock.dataset.style=style;
+  if(shortcutBar)shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
+  applyNavPrefs();
   document.dispatchEvent(new Event('hemo-settings-style'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
   settingsButton.title=tr('Settings','تنظیمات');
@@ -4122,14 +4301,14 @@ resetCase();localize();setStatus("ready");
  };
  const shortcutBar=document.createElement('nav');
  shortcutBar.className='header-shortcuts';
- shortcutBar.setAttribute('aria-label','Quick settings');
+ shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
  shortcutBar.innerHTML='<button type="button" data-shortcut="theme" aria-label="Toggle theme" title="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"/><path d="M16.5 3v4m-2-2h4"/></svg></button><button type="button" data-shortcut="language" aria-label="Switch language" title="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5.6 6.5h12.8M5.6 17.5h12.8"/></svg></button>';
  header.insertBefore(shortcutBar,header.querySelector('.controls'));
  const pinned={theme:read('hemo_pin_theme','1')!=='0',language:read('hemo_pin_language','1')!=='0'};
  const renderPins=()=>{
   shortcutBar.querySelector('[data-shortcut="theme"]').hidden=!pinned.theme;
   shortcutBar.querySelector('[data-shortcut="language"]').hidden=!pinned.language;
-  shortcutBar.hidden=!pinned.theme&&!pinned.language;
+  shortcutBar.hidden=!pinned.theme&&!pinned.language&&style!=='menu';
   const t=settings.querySelector('#pinTheme'),l=settings.querySelector('#pinLanguage');
   if(t)t.checked=pinned.theme;if(l)l.checked=pinned.language;
  };
@@ -4138,33 +4317,130 @@ resetCase();localize();setStatus("ready");
   if(b.dataset.shortcut==='theme')document.getElementById('mobileTheme')?.click();
   if(b.dataset.shortcut==='language')document.getElementById('btnLang')?.click();
  });
- const prefs=document.createElement('section');
- prefs.className='adaptive-preferences';
+ const original={
+  name:settings.querySelector('.name-edit'),
+  profile:settings.querySelector('#profileSelect'),
+  sound:settings.querySelector('#btnSound'),
+  language:settings.querySelector('#btnLang'),
+  install:settings.querySelector('#btnInstall'),
+  update:settings.querySelector('#btnCheckUpdate'),
+  logout:settings.querySelector('#logoutQuick'),
+  status:settings.querySelector('#pwaStatus'),
+  account:document.getElementById('accountButton'),
+  theme:document.getElementById('mobileTheme'),
+  desktopTheme:document.getElementById('btnTheme')
+ };
+ const layout=document.createElement('div');layout.className='settings-layout';
+ const makeSection=(name,en,fa,cls='')=>{
+  const section=document.createElement('section');section.className='settings-section '+cls;
+  const heading=document.createElement('div');heading.className='settings-section-title';heading.dataset.en=en;heading.dataset.fa=fa;heading.textContent=tr(en,fa);
+  section.append(heading);return {section,heading};
+ };
+ const profile=makeSection('','Account & profile','حساب کاربری و پروفایل','settings-profile');
+ const profileRow=document.createElement('div');profileRow.className='settings-profile-row';
+ if(original.name)profileRow.append(original.name);
+ if(original.account){const accountWrap=document.createElement('div');accountWrap.className='settings-account-action';original.account.setAttribute('aria-label',tr('Account','حساب کاربری'));original.account.title=tr('Account','حساب کاربری');accountWrap.append(original.account);const accountLabel=document.createElement('small');accountLabel.textContent=tr('Account','حساب کاربری');accountLabel.dataset.en='Account';accountLabel.dataset.fa='حساب کاربری';accountWrap.append(accountLabel);profileRow.append(accountWrap);}
+ profile.section.append(profileRow);
+ if(original.profile)profile.section.append(original.profile);
+ const quick=makeSection('','Quick controls','دسترسی سریع','settings-quick');
+ const quickGrid=document.createElement('div');quickGrid.className='settings-quick-grid';
+ const action=(el,en,fa,glyph)=>{
+  if(!el)return;
+  const wrap=document.createElement('div');wrap.className='settings-action';
+  el.classList.add('settings-action-button');el.dataset.glyph=glyph;el.type='button';
+  el.setAttribute('aria-label',tr(en,fa));el.title=tr(en,fa);
+  const label=document.createElement('span');label.className='settings-action-label';label.dataset.en=en;label.dataset.fa=fa;label.textContent=tr(en,fa);
+  wrap.append(el,label);quickGrid.append(wrap);
+ };
+ action(original.theme,'Theme','تم','theme');
+ action(original.language,'Language','زبان','language');
+ action(original.sound,'Sound','صدا','sound');
+ action(original.update,'Check updates','بررسی به‌روزرسانی','update');
+ quick.section.append(quickGrid);
+ const secondary=document.createElement('div');secondary.className='settings-secondary-actions';
+ if(original.install)secondary.append(original.install);
+ if(original.logout)secondary.append(original.logout);
+ if(original.status)secondary.append(original.status);
+ quick.section.append(secondary);
+ const prefs=document.createElement('section');prefs.className='adaptive-preferences settings-preferences';
  prefs.innerHTML=
-  '<div class="adaptive-pref-heading">'+tr('Interface preferences','شخصی‌سازی محیط')+'</div>'+
-  '<label class="adaptive-pref-field"><span>'+tr('Settings control','نحوه نمایش تنظیمات')+'</span><select id="adaptiveSettingsStyle"><option value="pip">'+tr('Mini Dock · Picture-in-Picture','مینی‌داک · پنجره شناور')+'</option><option value="assistant">'+tr('Floating Assistant','دستیار شناور')+'</option><option value="menu">'+tr('Minimal hamburger','منوی همبرگری')+'</option></select></label>'+
-  '<label class="adaptive-pref-field"><span>'+tr('Background theme','پس‌زمینه')+'</span><select id="adaptiveBackground"><option value="clinical">'+tr('Hematology Bokeh','بوکه هماتولوژی')+'</option><option value="bloodfilm">'+tr('Blood Film','اسمیر خون')+'</option><option value="glass">'+tr('Clinical Glass','شیشه‌ای بالینی')+'</option><option value="oligosoft">'+tr('Oligosoft Signature','امضای الیگوسافت')+'</option><option value="plain">'+tr('Plain / Performance','ساده / کم‌مصرف')+'</option></select></label>'+
-  '<label class="adaptive-pref-field adaptive-intensity"><span>'+tr('Background intensity','شدت پس‌زمینه')+' <output id="adaptiveIntensityValue"></output></span><input id="adaptiveIntensity" type="range" min="0" max="65" step="5"></label>'+
-  '<div class="adaptive-pin-heading">'+tr('Pin shortcuts to header','پین میانبرها در هدر')+'</div>'+
-  '<label class="adaptive-pin"><input id="pinTheme" type="checkbox"><span>'+tr('Theme','تم')+'</span></label>'+
-  '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span>'+tr('Language','زبان')+'</span></label>'+
-  '<p class="adaptive-pref-note">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p>';
- settings.append(prefs);
+  '<div class="adaptive-pref-heading" data-en="Personalize your workspace" data-fa="شخصی‌سازی محیط">'+tr('Personalize your workspace','شخصی‌سازی محیط')+'</div>'+
+  '<div class="adaptive-pref-section" id="appearancePrefs"><div class="adaptive-pref-subtitle" data-en="Appearance" data-fa="ظاهر و پس‌زمینه">'+tr('Appearance','ظاهر و پس‌زمینه')+'</div>'+
+  '<label class="adaptive-pref-field"><span data-en="Background theme" data-fa="پس‌زمینه">'+tr('Background theme','پس‌زمینه')+'</span><select id="adaptiveBackground"><option value="clinical">'+tr('Hematology Bokeh','بوکه هماتولوژی')+'</option><option value="bloodfilm">'+tr('Blood Film','اسمیر خون')+'</option><option value="glass">'+tr('Clinical Glass','شیشه‌ای بالینی')+'</option><option value="oligosoft">'+tr('Oligosoft Signature','امضای الیگوسافت')+'</option><option value="plain">'+tr('Plain / Performance','ساده / کم‌مصرف')+'</option></select></label>'+
+  '<label class="adaptive-pref-field adaptive-intensity"><span><span data-en="Background intensity" data-fa="شدت پس‌زمینه">'+tr('Background intensity','شدت پس‌زمینه')+'</span> <output id="adaptiveIntensityValue"></output></span><input id="adaptiveIntensity" type="range" min="0" max="65" step="5"></label></div>'+
+  '<div class="adaptive-pref-section" id="navPrefs"><div class="adaptive-pref-subtitle" data-en="Navigation" data-fa="ناوبری">'+tr('Navigation','ناوبری')+'</div>'+
+  '<label class="adaptive-pref-field"><span data-en="Settings control" data-fa="نحوه نمایش تنظیمات">'+tr('Settings control','نحوه نمایش تنظیمات')+'</span><select id="adaptiveSettingsStyle"><option value="pip">'+tr('Mini Dock · Picture-in-Picture','مینی‌داک · پنجره شناور')+'</option><option value="assistant">'+tr('Floating Assistant','دستیار شناور')+'</option><option value="menu">'+tr('Minimal hamburger','منوی همبرگری')+'</option></select></label>'+
+  '<label class="adaptive-pin"><input id="navLabelsVisible" type="checkbox"><span data-en="Show navigation labels" data-fa="نمایش نام تب‌ها">'+tr('Show navigation labels','نمایش نام تب‌ها')+'</span></label>'+
+  '<label class="adaptive-pin"><input id="navCompactEnabled" type="checkbox"><span data-en="Compact navigation on scroll" data-fa="فشرده‌شدن منو هنگام اسکرول">'+tr('Compact navigation on scroll','فشرده‌شدن منو هنگام اسکرول')+'</span></label>'+
+  '<div class="adaptive-pin-heading" data-en="Pin shortcuts to header" data-fa="پین میانبرها در سربرگ">'+tr('Pin shortcuts to header','پین میانبرها در سربرگ')+'</div>'+
+  '<label class="adaptive-pin"><input id="pinTheme" type="checkbox"><span data-en="Theme" data-fa="تم">Theme</span></label>'+
+  '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span data-en="Language" data-fa="زبان">Language</span></label>'+
+  '<p class="adaptive-pref-note" data-en="Your choices are saved on this device and remain available after app updates." data-fa="انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p></div>'+
+  '<div class="adaptive-pref-section" id="accessibilityPrefs"><div class="adaptive-pref-subtitle" data-en="Accessibility" data-fa="دسترس‌پذیری">'+tr('Accessibility','دسترس‌پذیری')+'</div></div>';
+ const sources=document.createElement('details');sources.className='settings-section settings-disclosure';sources.id='settingsResources';
+ const sourcesSummary=document.createElement('summary');sourcesSummary.className='settings-section-title';sourcesSummary.dataset.en='Resources & references';sourcesSummary.dataset.fa='منابع و مراجع';sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
+ const sourceContent=document.createElement('div');sourceContent.className='settings-resource-content';
+ const atlasAction=document.createElement('button');atlasAction.id='settingsOpenAtlas';atlasAction.type='button';atlasAction.className='settings-atlas-open';atlasAction.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-2-9 .5Zm0 0v14"/></svg><span data-en="Open morphology atlas" data-fa="بازکردن اطلس مورفولوژی">'+tr('Open morphology atlas','بازکردن اطلس مورفولوژی')+'</span>';
+ atlasAction.addEventListener('click',()=>{if(settingsHeader.classList.contains('settings-open'))settingsButton.click();window.HemoMorphologyAtlas?.open();});
+ sourceContent.append(atlasAction);
+ const calculatorRefs=document.getElementById('calculatorReferences');
+ if(calculatorRefs){calculatorRefs.classList.add('settings-reference-block');sourceContent.append(calculatorRefs);}
+ const methodNote=document.createElement('p');methodNote.className='settings-resource-note';methodNote.dataset.en='Method-specific citations remain available beside the relevant clinical method.';methodNote.dataset.fa='ارجاعات اختصاصی هر روش نیز کنار همان روش بالینی حفظ می‌شوند.';methodNote.textContent=tr(methodNote.dataset.en,methodNote.dataset.fa);sourceContent.append(methodNote);
+ sources.append(sourcesSummary,sourceContent);
+ const support=makeSection('','Support & about','پشتیبانی و درباره','settings-support');
+ const footerLinks=settings.querySelector('#appLinks')||document.querySelector('footer .footer-links');
+ const supportList=document.createElement('div');supportList.className='settings-support-links';
+ if(footerLinks){
+  for(const id of ['linkSupport','linkFeedback','linkTelegram']){
+   const a=footerLinks.querySelector('#'+id);if(a){a.classList.add('settings-support-link');supportList.append(a);}
+  }
+  const github=footerLinks.querySelector('a[href*="github.com/mrramzy/hemocount-pwa"]');if(github){github.classList.add('settings-support-link');supportList.append(github);}
+ }
+ support.section.append(supportList);
+ const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'3.0.0-beta.8');support.section.append(buildInfo);
+ const native=document.createElement('div');native.className='settings-native-controls';if(original.desktopTheme)native.append(original.desktopTheme);
+ settings.replaceChildren(layout);
+ layout.append(profile.section,quick.section,prefs,sources,support.section,native);
  const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
  styleSelect.value=style;bgSelect.value=background;slider.value=String(intensity);value.value=intensity+'%';
  styleSelect.addEventListener('change',()=>{style=styleSelect.value;write('hemo_settings_style',style);apply();});
  bgSelect.addEventListener('change',()=>{background=bgSelect.value;write('hemo_background',background);apply();});
  slider.addEventListener('input',()=>{intensity=Number(slider.value);value.value=intensity+'%';write('hemo_background_intensity',String(intensity));apply();});
+ prefs.querySelector('#navLabelsVisible').checked=labelsVisible;
+ prefs.querySelector('#navLabelsVisible').addEventListener('change',e=>{labelsVisible=e.target.checked;write('hemo_nav_labels',labelsVisible?'1':'0');applyNavPrefs();});
+ prefs.querySelector('#navCompactEnabled').checked=compactOnScroll;
+ prefs.querySelector('#navCompactEnabled').addEventListener('change',e=>{compactOnScroll=e.target.checked;write('hemo_nav_compact',compactOnScroll?'1':'0');applyNavPrefs();});
  prefs.querySelector('#pinTheme').addEventListener('change',e=>{pinned.theme=e.target.checked;write('hemo_pin_theme',pinned.theme?'1':'0');renderPins();});
  prefs.querySelector('#pinLanguage').addEventListener('change',e=>{pinned.language=e.target.checked;write('hemo_pin_language',pinned.language?'1':'0');renderPins();});
  apply();renderPins();
- // The assistant fades only while idle; focus, hover and touch reveal it immediately.
+ const labels={
+  '.settings-profile .settings-section-title':['Account & profile','حساب کاربری و پروفایل'],
+  '.settings-quick .settings-section-title':['Quick controls','دسترسی سریع'],
+  '.settings-support .settings-section-title':['Support & about','پشتیبانی و درباره']
+ };
+ const renderLanguage=()=>{
+  document.querySelectorAll('[data-en][data-fa]').forEach(el=>{if(el.id==='headerVersion')return;const key=root.lang==='fa'?'data-fa':'data-en';if(el.dataset[key])el.textContent=el.dataset[key];});
+  for(const [selector,pair] of Object.entries(labels)){const el=settings.querySelector(selector);if(el)el.textContent=tr(pair[0],pair[1]);}
+  shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
+  settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
+  settingsButton.title=tr('Settings','تنظیمات');
+  if(original.account){original.account.setAttribute('aria-label',tr('Account','حساب کاربری'));original.account.title=tr('Account','حساب کاربری');}
+  if(atlasAction.querySelector('span'))atlasAction.querySelector('span').textContent=tr('Open morphology atlas','بازکردن اطلس مورفولوژی');
+  if(sourcesSummary)sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
+  if(methodNote)methodNote.textContent=tr(methodNote.dataset.en,methodNote.dataset.fa);
+  if(footerDate){const d=new Date();footerDate.dateTime=d.toISOString().slice(0,10);footerDate.textContent=root.lang==='fa'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short',year:'numeric'}).format(d):new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);}
+ };
+ const footerDate=document.getElementById('footerDate');
+ renderLanguage();document.addEventListener('hemo-language',renderLanguage);
+ const languageObserver=new MutationObserver(renderLanguage);languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
+ addEventListener('scroll',updateCompact,{passive:true});addEventListener('resize',updateCompact,{passive:true});
+ // Assistant fades only while idle; interaction and keyboard focus reveal it.
  let fadeTimer=0;
  const scheduleFade=()=>{
-  clearTimeout(fadeTimer);
-  dock.classList.remove('assistant-idle');
+  clearTimeout(fadeTimer);dock.classList.remove('assistant-idle');
   if(style==='assistant')fadeTimer=setTimeout(()=>{
-   const hoverCapable=matchMedia('(hover:hover)').matches,active=dock.contains(document.activeElement)?document.activeElement:null,editing=!!active?.matches('input,select,textarea,[contenteditable=true]'),keyboardFocus=!!active?.matches(':focus-visible');if((!hoverCapable||(!dock.matches(':hover')&&!editing&&!keyboardFocus))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
+   const hoverCapable=matchMedia('(hover:hover)').matches,active=dock.contains(document.activeElement)?document.activeElement:null,editing=!!active?.matches('input,select,textarea,[contenteditable=true]'),keyboardFocus=!!active?.matches(':focus-visible');
+   if((!hoverCapable||(!dock.matches(':hover')&&!editing&&!keyboardFocus))&&!dock.classList.contains('open'))dock.classList.add('assistant-idle');
   },2600);
  };
  ['pointerdown','pointermove','focusin','click'].forEach(type=>dock.addEventListener(type,scheduleFade,{passive:true}));
@@ -4172,10 +4448,22 @@ resetCase();localize();setStatus("ready");
  dock.addEventListener('pointerenter',()=>dock.classList.remove('assistant-idle'));
  dock.addEventListener('pointerleave',scheduleFade);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleFade();});
- const languageObserver=new MutationObserver(()=>{prefs.querySelector('.adaptive-pref-heading').textContent=tr('Interface preferences','شخصی‌سازی محیط');});
- languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
  scheduleFade();
+ // Collect method references into the central resource index without deleting
+ // citations shown at the point of use in clinical workflows.
+ const sourceHost=sourceContent;
+ const sourceSeen=new Set([...sourceHost.querySelectorAll('a[href]')].map(a=>a.href));
+ const collectMethodSources=()=>{
+  document.querySelectorAll('#counterManual a[href^="http"],#pltEstimateControls a[href^="http"],#morphList a[href^="http"]').forEach(a=>{
+   if(sourceSeen.has(a.href))return;sourceSeen.add(a.href);
+   const row=document.createElement('a');row.className='settings-reference-link';row.href=a.href;row.target='_blank';row.rel='noopener noreferrer';row.textContent=a.textContent.trim()||a.href;sourceHost.append(row);
+  });
+ };
+ collectMethodSources();
+ const sourceObserver=new MutationObserver(collectMethodSources);
+ const sourceRoot=document.getElementById('counterManual');if(sourceRoot)sourceObserver.observe(sourceRoot,{childList:true,subtree:true});
 })();
+
 ;
 /* HemoCount module: beta5-mobile-ux.js */
 /* Beta 5 mobile UX: fixed navigation, clinical action affordances and user-controlled zoom lock. */
@@ -4201,9 +4489,9 @@ resetCase();localize();setStatus("ready");
  updateCounterToolbarHeight();if(typeof ResizeObserver!=='undefined'&&counterToolbar)new ResizeObserver(updateCounterToolbarHeight).observe(counterToolbar);addEventListener('resize',updateCounterToolbarHeight,{passive:true});
  const zoomKey='hemo_zoom_lock';let zoomLocked=true;try{zoomLocked=localStorage.getItem(zoomKey)!=='0';}catch{}
  const zoomAuth=document.getElementById('authZoomToggle');
- const settings=document.getElementById('settingsMenu'),prefs=settings?.querySelector('.adaptive-preferences');
+ const settings=document.getElementById('settingsMenu'),prefs=settings?.querySelector('.adaptive-preferences'),accessibilityPrefs=prefs?.querySelector('#accessibilityPrefs');
  const zoomPref=document.createElement('label');zoomPref.className='adaptive-pin beta5-zoom-pref';zoomPref.innerHTML='<input id="zoomLockPreference" type="checkbox"><span></span>';
- const zoomPrefText=zoomPref.querySelector('span');if(prefs){const note=prefs.querySelector('.adaptive-pref-note');note?.before(zoomPref);}
+ const zoomPrefText=zoomPref.querySelector('span');if(prefs){if(accessibilityPrefs)accessibilityPrefs.append(zoomPref);else prefs?.append(zoomPref);}
  const zoomPrefInput=zoomPref.querySelector('input');
  function renderZoom(){root.dataset.zoomLocked=zoomLocked?'true':'false';if(zoomPrefInput)zoomPrefInput.checked=zoomLocked;if(zoomAuth){zoomAuth.setAttribute('aria-pressed',String(zoomLocked));zoomAuth.textContent=root.lang==='fa'?(zoomLocked?'قفل بزرگ‌نمایی: روشن':'قفل بزرگ‌نمایی: خاموش'):(zoomLocked?'Zoom locked':'Zoom enabled');}if(zoomPrefText)zoomPrefText.textContent=root.lang==='fa'?'جلوگیری از بزرگ‌نمایی صفحه':'Prevent page zoom';}
  function setZoom(v){zoomLocked=!!v;try{localStorage.setItem(zoomKey,zoomLocked?'1':'0');}catch{}renderZoom();}
@@ -4229,7 +4517,7 @@ resetCase();localize();setStatus("ready");
 (()=>{
  const root=document.documentElement,body=document.body,settings=document.getElementById('settingsMenu');
  const nav=document.querySelector('main>.tabs');
- const navPrefs=settings?.querySelector('.adaptive-preferences');
+ const navPrefs=settings?.querySelector('#navPrefs');
  const navPositionKey='hemo_navigation_position';
  let navPosition='bottom';
  try{navPosition=localStorage.getItem(navPositionKey)||'bottom';}catch{}
@@ -4254,12 +4542,13 @@ resetCase();localize();setStatus("ready");
   renderNavPosition();
  };
  navSelect.addEventListener('change',()=>setNavPosition(navSelect.value));
- if(navPrefs){const note=navPrefs.querySelector('.adaptive-pref-note');if(note)note.before(navField);else navPrefs.append(navField);}
+ if(navPrefs)navPrefs.append(navField);
  renderNavPosition();
  document.addEventListener('hemo-language',renderNavPosition);
 })();
 
 ;
+
 window.HemoBoot.finish();
 </script>
   <!-- hemocount-shell-complete -->

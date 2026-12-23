@@ -247,3 +247,13 @@ The existing HemoCount tab bar and its six original destinations are retained. O
 - Root index.html, sw.js and release.json updated to build 3.0.0-beta.7-compact20261223. The embedded app SHA-256 in the Content-Security-Policy matches the Service Worker APP_HASH; the unchanged boot hash was independently checked against the prior CSP.
 - The versioned v3 shell is synchronized at 3.0.0-beta.7-local.
 - GitHub main is verified. Enzonic domain propagation and physical Safari/iOS acceptance still require a final browser/device check; the external domain could not be fetched from this session.
+
+
+## Beta 8 — Settings, Navigation, Footer & Morphology Atlas (2026-12-23)
+- Retained the original six-tab navigation and ODS header identity; added persistent optional tab labels and scroll-linked compact density.
+- Hamburger Settings is first in the same 36px shortcut row in mobile and desktop menu modes; Theme and Language follow.
+- Settings reorganized into Account, Quick Controls, Appearance, Navigation, Accessibility, Resources & References, and Support & About.
+- Feedback, Support/Admin, Telegram and GitHub moved out of the footer; footer now shows only Oligosoft and date. Compact version label ver 3.0 beta.8 is beside HemoCount.
+- Calculator general references centralized in Settings; method-specific clinical citations remain at point of use and are also indexed centrally when available.
+- Counter and Morphology Atlas share one book icon and one atlas dialog/API. Lymphoid sub-count and nested morphology cards have separate rounded inner surfaces and balanced insets.
+- See MOBILE_NAV_BETA8.md for detailed implementation and QA results.

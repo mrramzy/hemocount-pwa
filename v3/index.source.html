@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.7-local" />
+  <meta name="hemo-build" content="3.0.0-beta.8-local" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
@@ -524,7 +524,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
         </svg>
       </span>
       <span id="netDot" class="dot" title="Online"></span>
-      <span>HemoCount</span>
+      <span class="brand-name">HemoCount</span><small id="headerVersion" class="brand-version">ver 3.0 β8</small>
     </div>
     <div class="controls">
       <button id="accountButton" type="button" title="Profile" aria-label="Profile"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></button>
@@ -538,6 +538,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
       <button id="btnCheckUpdate" type="button">Check for updates</button>
       <button id="logoutQuick" hidden>Sign out</button>
       <small id="pwaStatus" role="status" class="pwa-status"></small>
+       <div id="appLinks" hidden><a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a><a id="linkFeedback" href="#" target="_blank" rel="noopener">Send Feedback</a><a id="linkTelegram" href="https://t.me/oligosoft" target="_blank" rel="noopener">oligosoft</a><a href="https://github.com/mrramzy/hemocount-pwa" target="_blank" rel="noopener">GitHub</a></div>
       </div><button id="btnTheme" aria-label="Toggle theme">☾</button>
     </div>
   </header>
@@ -588,7 +589,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
 
     <section id="morphology" class="panel">
       <div class="card">
-        <div style="display:flex;gap:6px;align-items:center"><input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" /><button type="button" id="atlasMorph">Atlas</button></div>
+        <div style="display:flex;gap:6px;align-items:center"><input id="morphSearch" placeholder="Search (Schistocyte, Howell-Jolly, Chédiak-Higashi, Plasmodium...)" /><button type="button" id="atlasMorph" class="counter-prefs-toggle atlas-trigger" title="Morphology reference atlas" aria-label="Morphology reference atlas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-1.5-9 .5Zm0 0v14"/></svg></button></div>
         <div id="morphEstimateParking" hidden><div id="pltEstimateControls" class="morph-estimate"><span class="sub" id="pltEstLabel">Platelet Estimate:</span>
           <button class="plt-btn active" data-plt="Adequate">Adequate</button>
           <button class="plt-btn" data-plt="Decreased">Decreased</button>
@@ -643,22 +644,10 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
   </main>
 
   <footer class="no-print">
-    <div class="footer-inner">
-      <div>
-        <strong>HemoCount Version 3.0.0-beta.7</strong> • <strong>Oligosoft</strong>
-      </div>
-      <div class="footer-links">
-        <a id="linkSupport" href="#" target="_blank" rel="noopener">Support / Admin</a>
-        <a id="linkFeedback" href="#" target="_blank" rel="noopener">Send Feedback</a>
-        <a id="linkTelegram" href="https://t.me/oligosoft" target="_blank" rel="noopener">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/>
-          </svg>
-          <span>oligosoft</span>
-        </a>
-        <a href="https://github.com/mrramzy/hemocount-pwa" target="_blank" rel="noopener">GitHub</a>
-        <span class="sub">© 2026 Oligosoft</span>
-      </div>
+    <div class="footer-inner footer-minimal">
+      <strong>Oligosoft</strong>
+      <span aria-hidden="true">·</span>
+      <time id="footerDate" datetime="2026-12-23">23 Dec 2026</time>
     </div>
   </footer>
 
