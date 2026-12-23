@@ -239,3 +239,11 @@ The existing HemoCount tab bar and its six original destinations are retained. O
 - Preserved Top/Bottom position preference, Mini Dock, Floating Assistant, safe-area behavior and all clinical workflows.
 - QA: Pixel 7/iPhone 13 Chromium emulation, desktop 1366/1920, all 9 browser suites and 4 Node regression suites passed; 46 JS/CJS syntax checks passed. Safari/WebKit and physical devices remain pending.
 - Detailed record: MOBILE_NAV_BETA7.md.
+
+
+## GitHub root shell deployment
+- PR #16 merged: 03687204720872523a99d8fa26d40c7bd880d3d8.
+- Root app.js, beta5-mobile-ux.js, beta5-mobile-ux.css and index.source.html synchronized with the tested v3 source.
+- Root index.html, sw.js and release.json updated to build 3.0.0-beta.7-compact20261223. The embedded app SHA-256 in the Content-Security-Policy matches the Service Worker APP_HASH; the unchanged boot hash was independently checked against the prior CSP.
+- The versioned v3 shell is synchronized at 3.0.0-beta.7-local.
+- GitHub main is verified. Enzonic domain propagation and physical Safari/iOS acceptance still require a final browser/device check; the external domain could not be fetched from this session.
