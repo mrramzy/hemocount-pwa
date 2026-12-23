@@ -55,3 +55,7 @@ All available Chromium emulation suites and Node regressions are green; the main
 
 ## Beta.5 — Mobile UX Evolution
 See MOBILE_UX_BETA5.md for implementation and QA details. Beta.5 introduces fixed mobile navigation, coordinated sticky counter layers, a sticky morphology reset bar, side-only Mini Dock, circular Floating Assistant, header-aligned hamburger, zoom lock shortcuts, and grouped counter actions. Desktop layout remains unchanged.
+
+
+## Beta 6 — Mobile Navigation Placement
+See MOBILE_NAV_BETA6.md. Restores the original six-tab HemoCount navigation styling on mobile and adds a persistent Top/Bottom docking preference. No redesign of the desktop header or changes to counting, morphology, Smart Review or saved data.

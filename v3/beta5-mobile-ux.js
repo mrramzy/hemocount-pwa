@@ -10,8 +10,8 @@
   report:'<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v5h4M10 12h6m-6 4h6"/>',
   history:'<path d="M4 7v5h5"/><path d="M5.5 17a8 8 0 1 0-.8-8"/> <path d="M12 7v5l3 2"/>'
  };
- const labelsFa={counter:'شمارش',morphology:'مورفولوژی',calculators:'محاسبات',smartReview:'بازبینی',report:'گزارش',history:'سوابق'};
- const labelsEn={counter:'Count',morphology:'Morph',calculators:'Calc',smartReview:'Review',report:'Report',history:'History'};
+ const labelsFa={counter:'شمارش',morphology:'مورفولوژی',calculators:'محاسبات',smartReview:'بازبینی هوشمند',report:'گزارش',history:'سوابق'};
+ const labelsEn={counter:'Counter',morphology:'Morphology',calculators:'Calculators',smartReview:'Smart Review',report:'Report',history:'History'};
  for(const b of tabs){
   const key=b.dataset.tab,svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.7');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');svg.classList.add('tab-icon');svg.innerHTML=icons[key]||icons.report;
@@ -48,4 +48,38 @@
  const morphStatus=document.getElementById('morphResetStatus'),morphButton=morphReset?.querySelector('span');
  const syncMorph=()=>{const fa=root.lang==='fa';if(morphStatus)morphStatus.textContent=fa?'فقط یافته‌های مورفولوژی':'Morphology findings only';if(morphButton)morphButton.textContent=fa?'پاک‌کردن مورفولوژی':'Reset morphology';if(morphReset)morphReset.setAttribute('aria-label',fa?'پاک‌کردن مورفولوژی':'Reset morphology');};
  syncMorph();document.addEventListener('hemo-language',syncMorph);
+})();
+
+  // Main workspace navigation can be docked at either edge on mobile.
+(()=>{
+ const root=document.documentElement,body=document.body,settings=document.getElementById('settingsMenu');
+ const nav=document.querySelector('main>.tabs');
+ const navPrefs=settings?.querySelector('.adaptive-preferences');
+ const navPositionKey='hemo_navigation_position';
+ let navPosition='bottom';
+ try{navPosition=localStorage.getItem(navPositionKey)||'bottom';}catch{}
+ if(!['top','bottom'].includes(navPosition))navPosition='bottom';
+ const navField=document.createElement('label');
+ navField.className='adaptive-pref-field beta6-nav-position';
+ navField.innerHTML='<span></span><select id="adaptiveNavPosition"><option value="top"></option><option value="bottom"></option></select>';
+ const navFieldTitle=navField.querySelector('span'),navSelect=navField.querySelector('select');
+ const renderNavPosition=()=>{
+  const fa=root.lang==='fa';
+  navFieldTitle.textContent=fa?'جایگاه منوی اصلی':'Main navigation position';
+  navSelect.options[0].textContent=fa?'بالای صفحه':'Top of workspace';
+  navSelect.options[1].textContent=fa?'پایین صفحه':'Bottom of workspace';
+  navSelect.value=navPosition;
+  body.dataset.navPosition=navPosition;
+  if(nav)nav.setAttribute('aria-label',fa?'منوی اصلی برنامه':'Main navigation');
+ };
+ const setNavPosition=value=>{
+  if(!['top','bottom'].includes(value))return;
+  navPosition=value;
+  try{localStorage.setItem(navPositionKey,value);}catch{}
+  renderNavPosition();
+ };
+ navSelect.addEventListener('change',()=>setNavPosition(navSelect.value));
+ if(navPrefs){const note=navPrefs.querySelector('.adaptive-pref-note');if(note)note.before(navField);else navPrefs.append(navField);}
+ renderNavPosition();
+ document.addEventListener('hemo-language',renderNavPosition);
 })();
