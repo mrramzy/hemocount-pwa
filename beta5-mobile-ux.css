@@ -461,3 +461,15 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
 #headerVersion[role="button"]{cursor:pointer;touch-action:manipulation}
 #headerVersion[role="button"]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #footerDate{unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* ODS: stable physical footer order and compact header shortcuts. */
+body>footer{direction:ltr!important}
+body>footer #footerDate{margin-left:auto}
+header .header-shortcuts{direction:ltr;gap:3px!important}
+header .header-shortcuts #mobileSettings{order:-10!important}
+header .header-shortcuts [data-shortcut="profile"]{order:3}
+header .header-shortcuts button[hidden]{display:none!important}
+@media(max-width:768px){
+ header .header-shortcuts button,header #mobileSettings{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:5px!important;border-radius:10px!important}
+ header .header-shortcuts button svg,header #mobileSettings svg{width:18px!important;height:18px!important}
+ header .brand{min-width:0;gap:4px!important}
+}
