@@ -30,7 +30,7 @@
   root.dataset.hemoBackground=background;
   root.style.setProperty('--hemo-bg-opacity',(intensity/100).toFixed(2));
   dock.dataset.style=style;
-  if(shortcutBar)shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&style!=='menu';
+  if(shortcutBar)shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&!pinned.profile&&style!=='menu';
   applyNavPrefs();
   document.dispatchEvent(new Event('hemo-settings-style'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
@@ -42,16 +42,20 @@
  shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
  shortcutBar.innerHTML='<button type="button" data-shortcut="theme" aria-label="Toggle theme" title="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z"/><path d="M16.5 3v4m-2-2h4"/></svg></button><button type="button" data-shortcut="language" aria-label="Switch language" title="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5.6 6.5h12.8M5.6 17.5h12.8"/></svg></button>';
  header.insertBefore(shortcutBar,header.querySelector('.controls'));
- const pinned={theme:read('hemo_pin_theme','1')!=='0',language:read('hemo_pin_language','1')!=='0'};
+ const pinned={theme:read('hemo_pin_theme','1')!=='0',language:read('hemo_pin_language','1')!=='0',profile:read('hemo_pin_profile','0')==='1'};
+ const profileShortcut=document.createElement('button');profileShortcut.type='button';profileShortcut.dataset.shortcut='profile';profileShortcut.setAttribute('aria-label',tr('Profile','پروفایل'));profileShortcut.title=tr('Profile','پروفایل');profileShortcut.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>';shortcutBar.append(profileShortcut);
  const renderPins=()=>{
+  profileShortcut.hidden=!pinned.profile;
+  const p=settings.querySelector('#pinProfile');if(p)p.checked=pinned.profile;
   shortcutBar.querySelector('[data-shortcut="theme"]').hidden=!pinned.theme;
   shortcutBar.querySelector('[data-shortcut="language"]').hidden=!pinned.language;
-  shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&style!=='menu';
+  shortcutBar.hidden=matchMedia('(max-width:768px)').matches&&!pinned.theme&&!pinned.language&&!pinned.profile&&style!=='menu';
   const t=settings.querySelector('#pinTheme'),l=settings.querySelector('#pinLanguage');
   if(t)t.checked=pinned.theme;if(l)l.checked=pinned.language;
  };
  shortcutBar.addEventListener('click',e=>{
   const b=e.target.closest('[data-shortcut]');if(!b)return;
+  if(b.dataset.shortcut==='profile')document.getElementById('accountButton')?.click();
   if(b.dataset.shortcut==='theme')document.getElementById('mobileTheme')?.click();
   if(b.dataset.shortcut==='language')document.getElementById('btnLang')?.click();
  });
@@ -193,6 +197,7 @@
  prefs.querySelector('#navCompactEnabled').checked=compactOnScroll;
  prefs.querySelector('#navCompactEnabled').addEventListener('change',e=>{compactOnScroll=e.target.checked;write('hemo_nav_compact',compactOnScroll?'1':'0');applyNavPrefs();});
  prefs.querySelector('#pinTheme').addEventListener('change',e=>{pinned.theme=e.target.checked;write('hemo_pin_theme',pinned.theme?'1':'0');renderPins();});
+ const profilePin=document.createElement('label');profilePin.className='adaptive-pin';profilePin.innerHTML='<input id="pinProfile" type="checkbox"><span data-en="Profile" data-fa="پروفایل">Profile</span>';prefs.querySelector('#pinLanguage').closest('label').after(profilePin);profilePin.querySelector('input').addEventListener('change',e=>{pinned.profile=e.target.checked;write('hemo_pin_profile',pinned.profile?'1':'0');renderPins();});
  prefs.querySelector('#pinLanguage').addEventListener('change',e=>{pinned.language=e.target.checked;write('hemo_pin_language',pinned.language?'1':'0');renderPins();});
  apply();renderPins();
  const labels={
@@ -210,9 +215,12 @@
   if(atlasAction.querySelector('span'))atlasAction.querySelector('span').textContent=tr('Open morphology atlas','بازکردن اطلس مورفولوژی');
   if(sourcesSummary)sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
   if(methodNote)methodNote.textContent=tr(methodNote.dataset.en,methodNote.dataset.fa);
-  if(footerDate){const d=new Date();footerDate.dateTime=d.toISOString().slice(0,10);footerDate.textContent=root.lang==='fa'?new Intl.DateTimeFormat('fa-IR',{day:'numeric',month:'short',year:'numeric'}).format(d):new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(d);}
+  if(footerDate){const d=new Date(),fa=root.lang==='fa';footerDate.dateTime=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');footerDate.dir=fa?'rtl':'ltr';footerDate.lang=fa?'fa':'en';const f=new Intl.DateTimeFormat(fa?'fa-IR-u-ca-persian-nu-arabext':'en-GB',{day:'numeric',month:'long',year:'numeric'});const parts=f.formatToParts(d);footerDate.textContent=['day','month','year'].map(k=>parts.find(p=>p.type===k)?.value||'').join(' ');}
  };
  const footerDate=document.getElementById('footerDate');
+ const version=document.getElementById('headerVersion');
+ if(version&&original.update){version.setAttribute('role','button');version.tabIndex=0;const update=()=>original.update.click();version.addEventListener('click',update);version.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();update();}});const labelVersion=()=>{version.title=tr('Check for updates','بررسی به‌روزرسانی');version.setAttribute('aria-label',version.textContent+' — '+version.title);};labelVersion();new MutationObserver(labelVersion).observe(root,{attributes:true,attributeFilter:['lang']});}
+ setInterval(()=>{if(!document.hidden)renderLanguage();},60000);
  renderLanguage();document.addEventListener('hemo-language',renderLanguage);
  const languageObserver=new MutationObserver(renderLanguage);languageObserver.observe(root,{attributes:true,attributeFilter:['lang']});
  addEventListener('scroll',updateCompact,{passive:true});addEventListener('resize',updateCompact,{passive:true});
