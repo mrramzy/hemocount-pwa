@@ -1006,13 +1006,46 @@ function positionDock(){
  const w=mobileDock.offsetWidth,h=mobileDock.offsetHeight,x=dockAnchor.edge==="left"?b.left+gap:b.right-gap-w,y=clamp(point.y+dockHeight/2-h/2,b.top+gap,b.bottom-h-gap);
  dockXY(clamp(x,b.left+gap,b.right-w-gap),y);
 }
+const originalSettingsIcon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.2"/></svg>';
+const hamburgerSettingsIcon='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
 function setSettingsOpen(open){
  if(!open&&document.activeElement===quickName)quickName.blur();
  settingsHeader.classList.toggle("settings-open",open);mobileDock.classList.toggle("open",open);settingsButton.setAttribute("aria-expanded",String(open));
+ if(mobileDockQuery.matches&&document.body.dataset.settingsStyle==="menu")mobileDock.hidden=!open;
  if(!open)mobileDock.style.removeProperty("width");positionDock();
 }
-function placeSettings(){setSettingsOpen(false);if(mobileDockQuery.matches){mobileDock.append(mainControls);mobileDock.hidden=false;positionDock();}else{settingsHeader.append(mainControls);mobileDock.hidden=true;}}
+function placeSettings(){
+ const wasOpen=settingsHeader.classList.contains("settings-open");
+ if(mobileDockQuery.matches){
+  mobileDock.append(mainControls);
+  if(document.body.dataset.settingsStyle==="menu"){
+   settingsHeader.querySelector(".header-shortcuts")?.prepend(settingsButton);
+   settingsButton.dataset.shortcut="settings";
+   settingsButton.innerHTML=hamburgerSettingsIcon;
+   settingsButton.setAttribute("aria-label",document.documentElement.lang==="fa"?"تنظیمات":"Settings");
+   mobileDock.hidden=!wasOpen;
+  }else{
+   mainControls.insertBefore(settingsButton,settingsMenu);
+   settingsButton.removeAttribute("data-shortcut");
+   settingsButton.innerHTML=originalSettingsIcon;
+   mobileDock.hidden=false;
+  }
+  settingsHeader.classList.toggle("settings-open",wasOpen);
+  mobileDock.classList.toggle("open",wasOpen);
+  settingsButton.setAttribute("aria-expanded",String(wasOpen));
+  if(!wasOpen)mobileDock.style.removeProperty("width");
+  positionDock();
+ }else{
+  setSettingsOpen(false);
+  settingsHeader.append(mainControls);
+  mainControls.insertBefore(settingsButton,settingsMenu);
+  settingsButton.removeAttribute("data-shortcut");
+  settingsButton.innerHTML=originalSettingsIcon;
+  mobileDock.hidden=true;
+ }
+}
 settingsButton.setAttribute("aria-controls","settingsMenu");
+document.addEventListener("hemo-language",()=>{if(settingsButton.dataset.shortcut==="settings")settingsButton.setAttribute("aria-label",document.documentElement.lang==="fa"?"تنظیمات":"Settings");});
 settingsButton.onclick=()=>{if(performance.now()<ignoreDockClickUntil)return;setSettingsOpen(!settingsHeader.classList.contains("settings-open"));};
 // Move the collapsed handle to either side or anywhere on the bottom edge.
 // A drag never toggles the settings and never enters the counter's swipe region.
@@ -1047,11 +1080,11 @@ settingsButton.addEventListener("lostpointercapture",e=>endDockDrag(e,true));
 window.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("scroll",positionDock,{passive:true});
- document.addEventListener("hemo-settings-style",positionDock);
+ document.addEventListener("hemo-settings-style",placeSettings);
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(mobileDock.classList.contains("open"))positionDock();}).observe(mobileDock);
 document.addEventListener("click",e=>{
  if(!settingsHeader.classList.contains("settings-open"))return;
- if(mainControls.contains(e.target))return;
+ if(mainControls.contains(e.target)||settingsButton.contains(e.target))return;
  const tab=e.target.closest?.(".tabs button");
  setSettingsOpen(false);
  if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
