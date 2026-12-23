@@ -34,6 +34,9 @@ const LYMPHOID_DETAILS = [
  {id:"lym_clefted",code:"CLY",en:"Clefted Lymphocyte",fa:"لنفوسیت با هسته شکاف‌دار",parent:"abn_lym"},
  {id:"lym_flower",code:"FLY",en:"Flower-like Lymphocyte",fa:"لنفوسیت با هسته گل‌مانند",parent:"abn_lym"},
  {id:"lym_pro",code:"PLL",en:"Prolymphocyte",fa:"پرولنفوسیت"},
+ {id:"lym_reactive_plasmacytoid",code:"RPL",en:"Reactive plasmacytoid lymphocyte",fa:"لنفوسیت واکنشی پلاسماسیتوئید",parent:"atyp_lym"},
+ {id:"lym_reactive_immunoblast",code:"RIB",en:"Reactive immunoblast",fa:"ایمونوبلاست واکنشی",parent:"atyp_lym"},
+ {id:"plasma_flame",code:"FLP",en:"Flame plasma cell",fa:"پلاسماسل شعله‌ای",parent:"plasma"},
  {id:"plasma_mott",code:"MOT",en:"Mott Cell (Plasma Cell)",fa:"مات سل (پلاسماسل)",parent:"plasma"}
 ].map(c=>({...c,group:"lymphoid",detail:true,imm:c.parent!=="lymph"}));
 WBC.push(...LYMPHOID_DETAILS);

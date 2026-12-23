@@ -336,3 +336,9 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  body[data-settings-style="assistant"] #mobileDock:not(.open) #mobileSettings{touch-action:none}
 }
 .ods-settings-disclosure>summary{cursor:pointer;min-height:36px;padding:8px 0}
+/* ODS: retain a visible touch target when the assistant rests at an edge. */
+@media(max-width:768px){
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle:not(.open)[data-ods-edge="left"]{transform:translateX(-22px)!important;opacity:.75!important}
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle:not(.open)[data-ods-edge="right"]{transform:translateX(22px)!important;opacity:.75!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open):focus-within{transform:none!important;opacity:1!important}
+}

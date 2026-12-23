@@ -11,7 +11,7 @@
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-YgCZfOkIN9s6jbepmi6wRhbcEnmKN9MfO2v6NVv2CnI='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-1zl2s6cXOwlTSV/UYvhQhybQ30kl0911p4zHDM/Vbr4='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -880,6 +880,12 @@ body[data-nav-labels="hidden"] .tabs button .tab-label{display:none!important}
  body[data-settings-style="assistant"] #mobileDock:not(.open) #mobileSettings{touch-action:none}
 }
 .ods-settings-disclosure>summary{cursor:pointer;min-height:36px;padding:8px 0}
+/* ODS: retain a visible touch target when the assistant rests at an edge. */
+@media(max-width:768px){
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle:not(.open)[data-ods-edge="left"]{transform:translateX(-22px)!important;opacity:.75!important}
+ body[data-settings-style="assistant"] #mobileDock.assistant-idle:not(.open)[data-ods-edge="right"]{transform:translateX(22px)!important;opacity:.75!important}
+ body[data-settings-style="assistant"] #mobileDock:not(.open):focus-within{transform:none!important;opacity:1!important}
+}
 </style>
   <style>
     :root {
@@ -2010,6 +2016,9 @@ const LYMPHOID_DETAILS = [
  {id:"lym_clefted",code:"CLY",en:"Clefted Lymphocyte",fa:"لنفوسیت با هسته شکاف‌دار",parent:"abn_lym"},
  {id:"lym_flower",code:"FLY",en:"Flower-like Lymphocyte",fa:"لنفوسیت با هسته گل‌مانند",parent:"abn_lym"},
  {id:"lym_pro",code:"PLL",en:"Prolymphocyte",fa:"پرولنفوسیت"},
+ {id:"lym_reactive_plasmacytoid",code:"RPL",en:"Reactive plasmacytoid lymphocyte",fa:"لنفوسیت واکنشی پلاسماسیتوئید",parent:"atyp_lym"},
+ {id:"lym_reactive_immunoblast",code:"RIB",en:"Reactive immunoblast",fa:"ایمونوبلاست واکنشی",parent:"atyp_lym"},
+ {id:"plasma_flame",code:"FLP",en:"Flame plasma cell",fa:"پلاسماسل شعله‌ای",parent:"plasma"},
  {id:"plasma_mott",code:"MOT",en:"Mott Cell (Plasma Cell)",fa:"مات سل (پلاسماسل)",parent:"plasma"}
 ].map(c=>({...c,group:"lymphoid",detail:true,imm:c.parent!=="lymph"}));
 WBC.push(...LYMPHOID_DETAILS);
