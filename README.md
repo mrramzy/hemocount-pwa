@@ -1,10 +1,10 @@
-# HemoCount 3.0.0 • Oligosoft
+# HemoCount 3.0.0-beta.5 • Oligosoft
 
 ### Open-source Hematology & Body Fluid Laboratory Assistant
 
 **دستیار تخصصی، رایگان و متن‌باز بخش هماتولوژی و مایعات بدن در آزمایشگاه**
 
-برنامه HemoCount را با این هدف توسعه داده‌ام که ابزارهای پرکاربرد بخش هماتولوژی و آنالیز مایعات بدن را در یک محیط یکپارچه، سریع و قابل استفاده در کنار میکروسکوپ در اختیار کارشناسان و متخصصان آزمایشگاه قرار دهم.
+HemoCount را با این هدف توسعه داده‌ام که ابزارهای پرکاربرد بخش هماتولوژی و آنالیز مایعات بدن را در یک محیط یکپارچه، سریع و قابل استفاده در کنار میکروسکوپ در اختیار کارشناسان و متخصصان آزمایشگاه قرار دهم.
 
 ایده اصلی پروژه فقط ساخت یک شمارنده یا ماشین‌حساب نیست؛ می‌خواهم بستری برای ثبت ساختارمند یافته‌ها، کمک به بازبینی نتایج، استانداردسازی گزارش‌دهی و در ادامه آموزش و ارتقای مهارت کاربران ایجاد کنم.
 
@@ -229,3 +229,31 @@ Never commit patient data, secret keys or tokens. Local backups are plaintext; k
 
 ## Beta 6 — Original mobile navigation dock
 The existing HemoCount tab bar and its six original destinations are retained. On mobile only, the same tab bar is presented as a compact rounded glass dock, fixed at the top below the app header or at the bottom above the safe area. Users choose the position in Settings -> Interface preferences -> Main navigation position. The choice persists locally across reloads and updates. Desktop navigation and all clinical workflows remain unchanged.
+
+
+## Beta 7 — Compact navigation and restored ODS header
+- Restored original tab icon presentation: desktop no longer receives oversized inline SVGs; mobile reuses the original CSS-masked icon artwork.
+- Compact mobile dock: 60px high (58px on narrow screens), tighter gaps and smaller labels/icons.
+- Restored the original frosted header surface and subtle border. ODS scroll-linked glass detachment, dynamic corners and recoil remain active.
+- Hamburger mode now uses the actual settings button as the first 40×40 header shortcut, aligned with theme and language. The drawer opens below the header.
+- Preserved Top/Bottom position preference, Mini Dock, Floating Assistant, safe-area behavior and all clinical workflows.
+- QA: Pixel 7/iPhone 13 Chromium emulation, desktop 1366/1920, all 9 browser suites and 4 Node regression suites passed; 46 JS/CJS syntax checks passed. Safari/WebKit and physical devices remain pending.
+- Detailed record: MOBILE_NAV_BETA7.md.
+
+
+## GitHub root shell deployment
+- PR #16 merged: 03687204720872523a99d8fa26d40c7bd880d3d8.
+- Root app.js, beta5-mobile-ux.js, beta5-mobile-ux.css and index.source.html synchronized with the tested v3 source.
+- Root index.html, sw.js and release.json updated to build 3.0.0-beta.7-compact20261223. The embedded app SHA-256 in the Content-Security-Policy matches the Service Worker APP_HASH; the unchanged boot hash was independently checked against the prior CSP.
+- The versioned v3 shell is synchronized at 3.0.0-beta.7-local.
+- GitHub main is verified. Enzonic domain propagation and physical Safari/iOS acceptance still require a final browser/device check; the external domain could not be fetched from this session.
+
+
+## Beta 8 — Settings, Navigation, Footer & Morphology Atlas (2026-12-23)
+- Retained the original six-tab navigation and ODS header identity; added persistent optional tab labels and scroll-linked compact density.
+- Hamburger Settings is first in the same 36px shortcut row in mobile and desktop menu modes; Theme and Language follow.
+- Settings reorganized into Account, Quick Controls, Appearance, Navigation, Accessibility, Resources & References, and Support & About.
+- Feedback, Support/Admin, Telegram and GitHub moved out of the footer; footer now shows only Oligosoft and date. Compact version label ver 3.0 beta.8 is beside HemoCount.
+- Calculator general references centralized in Settings; method-specific clinical citations remain at point of use and are also indexed centrally when available.
+- Counter and Morphology Atlas share one book icon and one atlas dialog/API. Lymphoid sub-count and nested morphology cards have separate rounded inner surfaces and balanced insets.
+- See MOBILE_NAV_BETA8.md for detailed implementation and QA results.
