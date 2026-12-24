@@ -7,7 +7,7 @@
  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
  const write=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
  const allowedStyles=['pip','assistant','menu'],allowedBackgrounds=['clinical','bloodfilm','glass','oligosoft','plain'];
- let style=read('hemo_settings_style','pip'),background=read('hemo_background','clinical');
+ let style=read('hemo_settings_style',matchMedia('(max-width:768px)').matches?'menu':'pip'),background=read('hemo_background','clinical');
  if(!allowedStyles.includes(style))style='pip';
  if(!allowedBackgrounds.includes(background))background='clinical';
  let intensity=Number(read('hemo_background_intensity','34'));

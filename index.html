@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.9-8810c453e5f63d009513b84a4c58ec79" />
+  <meta name="hemo-build" content="3.0.0-beta.9-5f0e89eff74344e28e4994af6b4c2c68" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-pUNQiL5e294JfsZi3nmwMsB7T8FDp7vsKf6naYCLjt4='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-yOM4evh73+k5V+JCIKltcInawcZGCC9StS5qUX4D6rM='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -1036,6 +1036,22 @@ body>header>.header-shortcuts #mobileSettings{order:100!important}
 #counter .counter-toolbar{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;margin:0 0 8px!important;gap:6px}
 #counter .counter-toolbar #counterModeToggle,#counter .counter-toolbar .counter-prefs-toggle{background:var(--surface-2)!important;border:1px solid var(--border)!important;border-radius:12px!important;box-shadow:none!important}
 #counter .counter-toolbar :is(#counterModeToggle,.counter-prefs-toggle):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ods-header-progress[hidden]{display:none!important}
+@media(max-width:768px){
+ header.ods-progress-active>.brand{display:none!important}
+ .ods-header-progress{flex:1;min-width:0;max-width:280px;direction:ltr;padding:4px 8px;animation:ods-progress-in .2s ease-out}
+ .ods-progress-line{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px}
+ .ods-progress-line strong{font-size:15px;white-space:nowrap}
+ .ods-progress-track{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:4px}
+ .ods-progress-track i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .18s ease}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs.ods-glass{width:calc(100% - 20px)!important;max-width:480px!important;height:64px!important;min-height:64px!important;padding:4px!important;gap:1px!important}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs button{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;min-width:0!important;padding:3px 1px 6px!important;height:54px!important}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs .tab-label{display:block!important;font-size:clamp(8px,2.2vw,11px)!important;line-height:1.15!important;white-space:normal!important;text-align:center;overflow-wrap:anywhere;max-width:100%}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs button:after{bottom:2px!important;height:2px!important}
+ body[data-nav-position="bottom"][data-nav-labels="visible"]:not(.counter-focus)>main{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
+}
+@keyframes ods-progress-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ods-header-progress,.ods-progress-track i{animation:none!important;transition:none!important}}
 </style>
   <style>
     :root {
@@ -4457,7 +4473,7 @@ resetCase();localize();setStatus("ready");
  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch{return fallback;}};
  const write=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
  const allowedStyles=['pip','assistant','menu'],allowedBackgrounds=['clinical','bloodfilm','glass','oligosoft','plain'];
- let style=read('hemo_settings_style','pip'),background=read('hemo_background','clinical');
+ let style=read('hemo_settings_style',matchMedia('(max-width:768px)').matches?'menu':'pip'),background=read('hemo_background','clinical');
  if(!allowedStyles.includes(style))style='pip';
  if(!allowedBackgrounds.includes(background))background='clinical';
  let intensity=Number(read('hemo_background_intensity','34'));
@@ -4813,6 +4829,22 @@ resetCase();localize();setStatus("ready");
  document.addEventListener('hemo-language',renderNavPosition);
 })();
 
+/* ODS adaptive differential header; presentation only, no counter state mutation. */
+(()=>{
+ const root=document.documentElement,body=document.body,header=document.querySelector('body>header'),brand=header?.querySelector('.brand'),summary=document.querySelector('#counterDifferential .counter-summary'),total=document.getElementById('totalLabel'),bar=document.getElementById('progressBar'),counter=document.getElementById('counter'),mode=document.getElementById('counterMode');
+ if(!brand||!summary||!total||!bar||!counter)return;
+ const mobile=matchMedia('(max-width:768px)'),key='hemo_adaptive_progress';let enabled=true;try{enabled=localStorage.getItem(key)!=='0'}catch{}
+ const panel=document.createElement('div');panel.className='ods-header-progress';panel.hidden=true;panel.innerHTML='<div class="ods-progress-line"><strong></strong><span></span></div><div class="ods-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>';brand.after(panel);
+ const pref=document.createElement('label');pref.className='adaptive-pin';pref.innerHTML='<input type="checkbox" id="adaptiveProgressEnabled"><span></span>';document.getElementById('navPrefs')?.append(pref);const input=pref.querySelector('input');input.checked=enabled;
+ const lang=()=>{pref.querySelector('span').textContent=root.lang==='fa'?'نمایش پیشرفت در سربرگ':'Adaptive progress header';panel.querySelector('[role=progressbar]').setAttribute('aria-label',root.lang==='fa'?'پیشرفت شمارش':'Differential progress');};
+ const sync=()=>{const label=total.textContent.trim(),nums=label.match(/([0-9]+)\s*\/\s*([0-9]+)/),pct=nums&&Number(nums[2])>0?Math.round(Number(nums[1])*100/Number(nums[2])):0;panel.querySelector('strong').textContent=label;panel.querySelector('.ods-progress-line span').textContent=pct+'%';panel.querySelector('i').style.width=Math.min(100,Math.max(0,pct))+'%';panel.querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(Math.min(100,Math.max(0,pct))));
+ const show=enabled&&mobile.matches&&counter.classList.contains('active')&&(!mode||mode.value==='diff')&&!body.classList.contains('counter-focus')&&summary.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom&&summary.getBoundingClientRect().height>0;
+ header.classList.toggle('ods-progress-active',show);panel.hidden=!show;brand.inert=show;};
+ input.addEventListener('change',()=>{enabled=input.checked;try{localStorage.setItem(key,enabled?'1':'0')}catch{}sync()});
+ new MutationObserver(sync).observe(total,{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(counter,{attributes:true,attributeFilter:['class']});new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class']});
+ if('IntersectionObserver' in window)new IntersectionObserver(sync,{threshold:[0,1]}).observe(summary);
+ addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync,{passive:true});mode?.addEventListener('change',sync);document.addEventListener('hemo-language',()=>{lang();sync()});lang();sync();
+})();
 ;
 
 window.HemoBoot.finish();
