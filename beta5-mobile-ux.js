@@ -83,15 +83,15 @@
 (()=>{
  const root=document.documentElement,body=document.body,header=document.querySelector('body>header'),brand=header?.querySelector('.brand'),summary=document.querySelector('#counterDifferential .counter-summary'),total=document.getElementById('totalLabel'),bar=document.getElementById('progressBar'),counter=document.getElementById('counter'),mode=document.getElementById('counterMode');
  if(!brand||!summary||!total||!bar||!counter)return;
- const mobile=matchMedia('(max-width:768px)'),key='hemo_adaptive_progress';let enabled=true;try{enabled=localStorage.getItem(key)!=='0'}catch{}
+ const track=bar.parentElement; const mobile=matchMedia('(max-width:768px)'),key='hemo_adaptive_progress';let enabled=true;try{enabled=localStorage.getItem(key)!=='0'}catch{}
  const panel=document.createElement('div');panel.className='ods-header-progress';panel.hidden=true;panel.innerHTML='<div class="ods-progress-line"><strong></strong><span></span></div><div class="ods-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>';brand.after(panel);
  const pref=document.createElement('label');pref.className='adaptive-pin';pref.innerHTML='<input type="checkbox" id="adaptiveProgressEnabled"><span></span>';document.getElementById('navPrefs')?.append(pref);const input=pref.querySelector('input');input.checked=enabled;
  const lang=()=>{pref.querySelector('span').textContent=root.lang==='fa'?'نمایش پیشرفت در سربرگ':'Adaptive progress header';panel.querySelector('[role=progressbar]').setAttribute('aria-label',root.lang==='fa'?'پیشرفت شمارش':'Differential progress');};
  const sync=()=>{const label=total.textContent.trim(),nums=label.match(/([0-9]+)\s*\/\s*([0-9]+)/),pct=nums&&Number(nums[2])>0?Math.round(Number(nums[1])*100/Number(nums[2])):0;panel.querySelector('strong').textContent=label;panel.querySelector('.ods-progress-line span').textContent=pct+'%';panel.querySelector('i').style.width=Math.min(100,Math.max(0,pct))+'%';panel.querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(Math.min(100,Math.max(0,pct))));
- const show=enabled&&mobile.matches&&counter.classList.contains('active')&&(!mode||mode.value==='diff')&&!body.classList.contains('counter-focus')&&summary.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom&&summary.getBoundingClientRect().height>0;
+ const show=enabled&&mobile.matches&&counter.classList.contains('active')&&(!mode||mode.value==='diff')&&!body.classList.contains('counter-focus')&&track.getBoundingClientRect().bottom<=header.getBoundingClientRect().bottom+(header.classList.contains('ods-progress-active')?4:0)&&track.getBoundingClientRect().height>0;
  header.classList.toggle('ods-progress-active',show);panel.hidden=!show;brand.inert=show;};
  input.addEventListener('change',()=>{enabled=input.checked;try{localStorage.setItem(key,enabled?'1':'0')}catch{}sync()});
  new MutationObserver(sync).observe(total,{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe(counter,{attributes:true,attributeFilter:['class']});new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['class']});
- if('IntersectionObserver' in window)new IntersectionObserver(sync,{threshold:[0,1]}).observe(summary);
+ if('IntersectionObserver' in window)new IntersectionObserver(sync,{threshold:[0,1]}).observe(track);
  addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync,{passive:true});mode?.addEventListener('change',sync);document.addEventListener('hemo-language',()=>{lang();sync()});lang();sync();
 })();
