@@ -150,7 +150,7 @@
   const github=footerLinks.querySelector('a[href*="github.com/mrramzy/hemocount-pwa"]');if(github){github.classList.add('settings-support-link');supportList.append(github);}
  }
  support.section.append(supportList);
- const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'3.0.0-beta.9');support.section.append(buildInfo);
+ const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'unknown');support.section.append(buildInfo);
  const native=document.createElement('div');native.className='settings-native-controls';if(original.desktopTheme)native.append(original.desktopTheme);
  settings.replaceChildren(layout);
  layout.append(profile.section,quick.section,prefs,sources,support.section,native);
