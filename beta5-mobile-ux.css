@@ -492,3 +492,19 @@ body>header>.header-shortcuts #mobileSettings{order:100!important}
 #counter .counter-toolbar{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;margin:0 0 8px!important;gap:6px}
 #counter .counter-toolbar #counterModeToggle,#counter .counter-toolbar .counter-prefs-toggle{background:var(--surface-2)!important;border:1px solid var(--border)!important;border-radius:12px!important;box-shadow:none!important}
 #counter .counter-toolbar :is(#counterModeToggle,.counter-prefs-toggle):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ods-header-progress[hidden]{display:none!important}
+@media(max-width:768px){
+ header.ods-progress-active>.brand{display:none!important}
+ .ods-header-progress{flex:1;min-width:0;max-width:280px;direction:ltr;padding:4px 8px;animation:ods-progress-in .2s ease-out}
+ .ods-progress-line{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px}
+ .ods-progress-line strong{font-size:15px;white-space:nowrap}
+ .ods-progress-track{height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:4px}
+ .ods-progress-track i{display:block;height:100%;background:var(--accent);border-radius:4px;transition:width .18s ease}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs.ods-glass{width:calc(100% - 20px)!important;max-width:480px!important;height:64px!important;min-height:64px!important;padding:4px!important;gap:1px!important}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs button{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;min-width:0!important;padding:3px 1px 6px!important;height:54px!important}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs .tab-label{display:block!important;font-size:clamp(8px,2.2vw,11px)!important;line-height:1.15!important;white-space:normal!important;text-align:center;overflow-wrap:anywhere;max-width:100%}
+ body[data-nav-position="bottom"][data-nav-labels="visible"] .tabs button:after{bottom:2px!important;height:2px!important}
+ body[data-nav-position="bottom"][data-nav-labels="visible"]:not(.counter-focus)>main{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important}
+}
+@keyframes ods-progress-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.ods-header-progress,.ods-progress-track i{animation:none!important;transition:none!important}}
