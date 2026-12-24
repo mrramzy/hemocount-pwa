@@ -473,3 +473,13 @@ header .header-shortcuts button[hidden]{display:none!important}
  header .header-shortcuts button svg,header #mobileSettings svg{width:18px!important;height:18px!important}
  header .brand{min-width:0;gap:4px!important}
 }
+/* ODS: physical rightmost settings shortcut; single-surface morphology. */
+body>header>.header-shortcuts{direction:ltr!important;display:flex;flex-direction:row!important}
+body>header>.header-shortcuts #mobileSettings{order:100!important}
+#morphList .morph-group{padding:0!important;border-radius:16px!important;overflow:hidden;background:var(--surface)!important}
+#morphList .morph-group>summary{margin:0!important;padding:12px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#morphList .morph-category{padding:8px 12px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#morphList .morph-category>summary{margin:0!important;padding:8px 0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#morphList .morph-category .morph-row,#morphList .morph-category .morph-estimate{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;padding:8px 0!important}
+#morphList .morph-category+.morph-category{border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent)!important}
+#morphList .morph-group[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--border) 45%,transparent)!important}
