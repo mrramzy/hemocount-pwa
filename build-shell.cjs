@@ -3,8 +3,8 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=__dirname,read=n=>fs.readFileSync(path.join(root,n),'utf8').replace(/\r\n?/g,'\n');
 const template=read('index.source.html');
-const build=template.match(/name="hemo-build" content="([^"]+)"/)?.[1];
-if(!build||!/^[A-Za-z0-9.-]+$/.test(build))throw Error('Invalid build identifier');
+const declaredBuild=template.match(/name="hemo-build" content="([^"]+)"/)?.[1];
+if(!declaredBuild||!/^[A-Za-z0-9.-]+$/.test(declaredBuild))throw Error('Invalid build identifier');
 const modules=['mobile-shell.js','auth-config.js','cloud.js','counter-core.js','count-voice.js','app.js','calculators.js','manual-count.js','field-counter.js','atlas-reference.js','visual-report.js','updates.js','sre-patterns.js','sre-engine.js','sre-ui.js','adaptive-ui.js','beta5-mobile-ux.js'];
 const boot='\n'+read('boot.js')+'\n';
 const app='\n'+modules.map(n=>'/* HemoCount module: '+n+' */\n'+read(n)+'\n;\n').join('')+'\nwindow.HemoBoot.finish();\n';
@@ -12,7 +12,11 @@ const css='\n'+['auth.css','counter-workspace.css','sre.css','adaptive-ui.css','
 if(/<\/script/i.test(boot+app)||/<\/style/i.test(css))throw Error('Unsafe inline closing tag');
 const hash=s=>crypto.createHash('sha256').update(s,'utf8').digest('base64');
 const bh=hash(boot),ah=hash(app);
-const html=template.replace('HEMO_SHELL_CSP',"'sha256-"+bh+"' 'sha256-"+ah+"'").replace('<!-- HEMO_CSS -->','<style id="hemo-embedded-css">'+css+'</style>').replace('<!-- HEMO_BOOT -->','<script data-cfasync="false" id="hemo-boot-shell">'+boot+'</script>').replace('<!-- HEMO_APP -->','<script data-cfasync="false" id="hemo-app-shell">'+app+'</script>');
+const prefix=declaredBuild.replace(/-[a-f0-9]{32,64}$/i,'');
+const workerSource=read('sw.js').replace(/const (BUILD|BOOT_HASH|APP_HASH|CACHE) = .*?;/g,'const $1 = "";');
+const normalizedTemplate=template.replace(declaredBuild,prefix);
+const build=prefix+'-'+crypto.createHash('sha256').update(JSON.stringify([normalizedTemplate,boot,app,css,workerSource])).digest('hex').slice(0,32);
+const html=template.replace(declaredBuild,build).replace('HEMO_SHELL_CSP',"'sha256-"+bh+"' 'sha256-"+ah+"'").replace('<!-- HEMO_CSS -->','<style id="hemo-embedded-css">'+css+'</style>').replace('<!-- HEMO_BOOT -->','<script data-cfasync="false" id="hemo-boot-shell">'+boot+'</script>').replace('<!-- HEMO_APP -->','<script data-cfasync="false" id="hemo-app-shell">'+app+'</script>');
 if(/<!-- HEMO_|HEMO_SHELL_CSP/.test(html))throw Error('Unexpanded shell placeholder');
 const worker=read('sw.js').replace(/const BUILD = "[^"]*";/,'const BUILD = "'+build+'";').replace(/const BOOT_HASH = "[^"]*";/,'const BOOT_HASH = "'+bh+'";').replace(/const APP_HASH = "[^"]*";/,'const APP_HASH = "'+ah+'";').replace(/const CACHE = "[^"]*" \+ self\.registration\.scope;/,'const CACHE = "hemocount-v'+build+'-" + self.registration.scope;');
 for(const [name,data] of [['index.html',html],['sw.js',worker],['release.json',JSON.stringify({build})+'\n']]){

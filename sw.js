@@ -1,8 +1,8 @@
 /* A single hash-verified local shell, with optional install assets. */
-const BUILD = "3.0.0-beta.9-9619d7f3683e4f70826b1d16978bf276";
+const BUILD = "3.0.0-beta.9-8810c453e5f63d009513b84a4c58ec79";
 const BOOT_HASH = "8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=";
 const APP_HASH = "pUNQiL5e294JfsZi3nmwMsB7T8FDp7vsKf6naYCLjt4=";
-const CACHE = "hemocount-v3.0.0-beta.9-9619d7f3683e4f70826b1d16978bf276-" + self.registration.scope;
+const CACHE = "hemocount-v3.0.0-beta.9-8810c453e5f63d009513b84a4c58ec79-" + self.registration.scope;
 const SCOPE = new URL(self.registration.scope);
 const SHELL = new URL("index.html?hemo_v="+BUILD,SCOPE).href;
 const optional = new Set(["manifest.json","assets/logo.png","assets/icon-192.png","assets/icon-512.png","assets/maskable-512.png","assets/apple-touch-icon.png","assets/favicon.png"].map(p=>new URL(p,SCOPE).href));
@@ -37,7 +37,7 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
   catch{const retry=new URL(SHELL);retry.searchParams.set("retry",String(Date.now()));response=await bounded(retry.href,18000,validateShell);}
   await cache.put(SHELL,response);
  }
- catch(e){await caches.delete(CACHE);throw e;}
+ catch(e){throw e;}
  // Optional assets are best-effort and fully time bounded, including slow bodies.
  await Promise.allSettled([...optional].map(async url=>{
   const r=await bounded(url,3000,async response=>{await response.arrayBuffer();});
@@ -71,6 +71,16 @@ self.addEventListener("fetch",event=>{
     });return r;
    }catch{}
    if(hit)return hit;
+   // Recover the most recent previously verified, self-contained shell.
+   const previous=(await caches.keys()).filter(k=>k!==CACHE&&k.startsWith("hemocount-v")&&k.endsWith(self.registration.scope)).reverse();
+   for(const name of previous){
+    const old=await caches.open(name);
+    for(const key of await old.keys()){
+     if(new URL(key.url).pathname!==new URL("index.html",SCOPE).pathname)continue;
+     const saved=await old.match(key);
+     if(saved&&saved.ok&&/text\/html/i.test(saved.headers.get("Content-Type")||"")&&(await saved.clone().text()).includes("<!-- hemocount-shell-complete -->"))return saved;
+    }
+   }
    try{return await bounded(req,30000,async r=>{await r.text();});}catch{return unavailable();}
   })());return;
  }
