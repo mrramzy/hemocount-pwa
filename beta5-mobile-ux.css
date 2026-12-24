@@ -488,3 +488,7 @@ body>header>.header-shortcuts #mobileSettings{order:100!important}
 #morphList .morph-visual svg{width:100%;height:100%;display:block}
 #morphList .morph-group>summary .morph-code{display:none}
 @media(max-width:380px){#morphList .morph-visual{width:36px;height:36px;flex-basis:36px}}
+/* ODS: counter toolbar uses the page surface, without a contrasting rectangular backplate. */
+#counter .counter-toolbar{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;margin:0 0 8px!important;gap:6px}
+#counter .counter-toolbar #counterModeToggle,#counter .counter-toolbar .counter-prefs-toggle{background:var(--surface-2)!important;border:1px solid var(--border)!important;border-radius:12px!important;box-shadow:none!important}
+#counter .counter-toolbar :is(#counterModeToggle,.counter-prefs-toggle):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
