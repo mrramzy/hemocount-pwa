@@ -1,7 +1,7 @@
 /* A single hash-verified local shell, with optional install assets. */
 const BUILD = "3.0.0-beta.9-9619d7f3683e4f70826b1d16978bf276";
 const BOOT_HASH = "8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=";
-const APP_HASH = "akFhz0+SuaYh/0YYvzcho/iNd5uMoJ0JAdwgD3Uz90A=";
+const APP_HASH = "pUNQiL5e294JfsZi3nmwMsB7T8FDp7vsKf6naYCLjt4=";
 const CACHE = "hemocount-v3.0.0-beta.9-9619d7f3683e4f70826b1d16978bf276-" + self.registration.scope;
 const SCOPE = new URL(self.registration.scope);
 const SHELL = new URL("index.html?hemo_v="+BUILD,SCOPE).href;
