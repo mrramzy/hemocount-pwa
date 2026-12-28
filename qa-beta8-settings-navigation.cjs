@@ -9,7 +9,7 @@ for(const device of ['Pixel 7','iPhone 13']){
  const q=s=>p.locator(s),rect=s=>q(s).boundingBox(),v=()=>p.evaluate(()=>({w:innerWidth,h:innerHeight}));
  assert.match(await q('meta[name="hemo-build"]').getAttribute('content'),/^3\.0\.0-beta\.9-/);
  assert.equal((await q('#headerVersion').innerText()).trim(),'ver 3.0 β9');
- assert.match(await q('footer').innerText(),/Oligosoft/);assert.doesNotMatch(await q('footer').innerText(),/GitHub|Feedback|HemoCount Version/);assert.equal(await q('footer a').count(),0);assert.ok((await q('#footerDate').innerText()).length>0);
+ assert.match(await q('footer').innerText(),/OLIGOSOFT©/);assert.doesNotMatch(await q('footer').innerText(),/GitHub|Feedback|HemoCount Version/);assert.equal(await q('footer a').count(),0);assert.ok((await q('#footerDate').innerText()).length>0);
  assert.equal(await q('.tabs button').count(),6);assert.equal(await q('.tabs .tab-label').count(),6);
  assert.equal(await q('.tabs').evaluate(e=>getComputedStyle(e).position),'fixed');assert.equal(await q('.tabs').evaluate(e=>e.classList.contains('ods-glass')),true);
  assert.equal(await q('#atlasMorph .ui-icon').count(),1);assert.equal(await q('#atlasCounter .ui-icon').count(),1);
