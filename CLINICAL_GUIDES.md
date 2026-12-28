@@ -34,8 +34,26 @@ and re-import if source counts change. CSF inputs/drafts are volatile and cleare
 on sample/session change; copy the reviewed draft according to laboratory SOP.
 No LLM, external model, or clinical data transmission.
 
-## Validation scope
+## Validation scope and beta 9 integration (2026-12-28)
+Rebased onto root production beta 9 (base commit 5779854); historical version
+directories, existing settings UI, counters and translations preserved. The
+new content-derived build identity activates the normal PWA update mechanism.
+The morphology reset also clears count evidence; saved records remain unchanged.
+
 Synthetic fixtures only. Run `node clinical-guides.test.cjs`,
-`node build-shell.cjs --check` and `python qa-clinical-guides.py --browser PATH`
-(Python Playwright/Chromium required). Clinical use requires local SOP review and
-prospective validation against expert smear/CSF reports. No automatic release.
+`node build-shell.cjs --check` and `node qa-clinical-guides.cjs` with
+Playwright-core and an installed Edge/Chromium (set HEMO_QA_BROWSER and NODE_PATH
+as appropriate). Python smoke test is optional.
+
+- PASS: 186 rule/boundary/error assertions and reproducible shell/CSP/SW hashes.
+- PASS: Windows Edge Chromium at 320px, Pixel 7 and iPhone 13 emulation, and
+  1440px desktop. Tested guided grades, report/SRE provenance, manual override,
+  CSF concerning pattern and editable report, invalid differential rejection,
+  age-context gating, CBC/CSF isolation, offline reload/draft retention, reset,
+  no horizontal overflow or runtime JS errors.
+- PASS: pre-existing counter-core, count-voice, swipe and ESR unit tests;
+  interactive counter/platelet/Neubauer/retic/marrow/fluid/history/atlas suite;
+  beta 9 settings/navigation/UI regression in all four viewport profiles.
+- Native iOS Safari, physical Android acceptance and prospective clinical
+  validation are not established. Clinical use requires local SOP review and
+  validation against expert smear/CSF reports. No automatic release.
