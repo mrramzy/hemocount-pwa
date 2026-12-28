@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.9-200ccdefba3e53db031432a703dee4a4" />
+  <meta name="hemo-build" content="3.0.0-beta.9-bb801f5ee2f8089a683fd4d4d2368e74" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-qqepi6+XoKUbReZmw/YIYom8ouTiqx9WPUgz40EmQ60='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-ha7FL9sNhVszcxbLSXFncScHxoDvDuEoUQSiIK6dpVg='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -1186,6 +1186,30 @@ body[data-settings-style] #mobileDock.open #settingsMenu .settings-account-actio
  body>header.settings-open .controls>#settingsMenu{background:color-mix(in srgb,var(--surface) 97%,transparent)!important}
 }
 
+/* ODS: stable settings geometry, explicit locale, compact release and moving tab selection. */
+#settingsMenu .ods-settings-workspace{direction:ltr;text-align:left}
+#settingsMenu .ods-settings-workspace :is(summary,.settings-section-title,.settings-action-label,.adaptive-pref-field>span,.adaptive-pin>span,.settings-support-link,.adaptive-pref-note,.settings-resource-note){unicode-bidi:plaintext;text-align:left}
+#settingsMenu .ods-settings-workspace:lang(fa) :is(input[type=text],input[type=search],select:not(#odsLanguageChoice)){direction:rtl;text-align:right}
+#settingsMenu .ods-settings-workspace summary::after{margin-left:auto;margin-right:0;transform:rotate(-45deg)}
+#settingsMenu .ods-settings-workspace details[open]>summary::after{transform:rotate(45deg)!important}
+#settingsMenu #odsLanguageChoice{min-height:48px;width:calc(100% - 24px);padding:8px 12px;border-radius:11px;font-size:16px;background:var(--surface);border:1px solid var(--border);color:var(--text);direction:ltr}
+#settingsMenu .ods-release-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface);min-width:0}
+#settingsMenu .ods-release-copy{display:grid;gap:3px;min-width:0;flex:1;text-align:left}
+#settingsMenu .ods-release-copy span{font-size:12px;color:var(--muted);unicode-bidi:plaintext}
+#settingsMenu .ods-release-copy strong{font-size:14px;unicode-bidi:isolate}
+#settingsMenu .ods-release-copy code{font-size:10px;color:var(--muted);overflow-wrap:anywhere;unicode-bidi:isolate;margin-bottom:5px}
+#settingsMenu #btnCheckUpdate.ods-refresh-button{display:grid!important;place-items:center;flex:0 0 48px;width:48px!important;height:48px!important;min-width:48px!important;max-width:48px!important;padding:0!important;font-size:0!important;overflow:hidden;border-radius:13px!important;color:var(--accent);background:var(--surface-2)!important;border:1px solid var(--border)!important}
+#settingsMenu #btnCheckUpdate.ods-refresh-button::before{content:"";display:block;width:20px;height:20px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27black%27 stroke-width=%271.8%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5%27/%3E%3C/svg%3E") center/contain no-repeat}
+#settingsMenu #btnCheckUpdate:disabled{opacity:.5}
+@media(max-width:760px){body[data-settings-style] #mobileDock.open{touch-action:pan-y;overscroll-behavior:contain!important;overflow-y:auto!important}body[data-settings-style] #mobileDock.open #settingsMenu{display:contents!important}}
+.tabs .ods-nav-selection{position:absolute;top:0;left:0;pointer-events:none;z-index:0;border-radius:11px;background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);opacity:0}
+.tabs.ods-selection-ready .ods-nav-selection{opacity:1;transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1),height .2s ease}
+body main .tabs.ods-selection-ready button{position:relative;z-index:1;transition:color .2s ease,transform .18s ease}
+body main .tabs.ods-selection-ready button.active{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+body main .tabs.ods-selection-ready button.active::after{display:none!important}
+@media(prefers-reduced-motion:reduce){.tabs.ods-selection-ready .ods-nav-selection,body main .tabs.ods-selection-ready button{transition:none!important}}
+#counterModeLabel{unicode-bidi:isolate}
+
 </style>
   <style>
     :root {
@@ -1730,7 +1754,7 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
 
     <section id="counter" class="panel active">
 <div class="counter-toolbar">
-<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel">WBC Diff</span><span class="chevron"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
+<div class="counter-dropdown"><input type="hidden" id="counterMode" value="diff"><button type="button" id="counterModeToggle" aria-expanded="false" aria-controls="counterModeMenu"><span id="counterModeLabel" dir="auto">WBC Diff</span><span class="chevron"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><div class="counter-expand" id="counterModeMenu"><div role="listbox" id="counterModeOptions"></div></div></div>
 <button id="atlasCounter" type="button" class="counter-prefs-toggle" title="Morphology reference atlas" aria-label="Morphology reference atlas"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9 3.5 6 3.5 3 5v14c3-1.5 6-1.5 9 .5 3-2 6-2 9-.5V5c-3-1.5-6-1.5-9 .5Zm0 0v14"/></svg></button><button id="counterFocusToggle" type="button" class="counter-prefs-toggle" aria-pressed="false" title="Counting focus" aria-label="Counting focus"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="counterPrefsToggle" class="counter-prefs-toggle" type="button" title="Counter settings" aria-label="Counter settings" aria-expanded="false" aria-controls="counterPrefs"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></button>
 <div id="counterPrefs" class="counter-expand"><div><div class="card counter-settings-grid"><label id="targetSetting"><span id="targetSettingLabel">Diff target</span><input type="number" id="countTarget" min="1" max="99999" step="1" value="100"></label><label><span id="voiceSettingLabel">Spoken count</span><select id="countVoice"><option value="0">Off</option><option value="10">Every 10</option><option value="25">Every 25</option><option value="50">Every 50</option></select></label><label><span id="vibSettingLabel">Vibration</span><select id="countVibration"><option value="normal">Normal</option><option value="strong">Strong</option><option value="off">Off</option></select></label><label id="columnsSetting"><span id="columnsSettingLabel">Cell columns</span><select id="countColumns"><option value="auto">Auto</option><option>2</option><option>3</option><option>4</option></select></label><label id="densitySetting" class="counter-density-setting"><span><span id="densitySettingLabel">Cell size</span> <output id="densityValue" for="countDensity">90%</output></span><input type="range" id="countDensity" min="75" max="140" step="5" value="90" aria-label="Cell size"></label><button id="btnLayout" type="button">Layout: Grid</button><button id="countLayoutEdit" type="button">Arrange cells</button><button id="countLayoutReset" type="button">Reset layout</button><button id="newSample" type="button" style="grid-column:1/-1">New sample</button></div></div></div>
 </div>
@@ -1819,8 +1843,8 @@ html[data-theme="light"][data-hemo-background="oligosoft"] body{background-image
 
   <footer class="no-print">
     <div class="footer-inner footer-minimal">
-      <strong>OLIGOSOFT©️</strong>
-      <span aria-hidden="true"></span>
+      <strong>Oligosoft</strong>
+      <span aria-hidden="true">·</span>
       <time id="footerDate" datetime="2026-12-23">23 Dec 2026</time>
     </div>
   </footer>
@@ -2365,7 +2389,7 @@ const UI_TEXT = {
     privacy: "حریم خصوصی: فقط شمارش‌های بدون شناسه با رضایت کاربر همگام می‌شوند. نام، کد نمونه، مورفولوژی و WBC خام محلی هستند.",
     newProfile: "پروفایل جدید", syncNow: "همگام‌سازی", backupAll: "بکاپ کل JSON", restore: "بازیابی JSON",
     historyTitle: "گزارش‌های ذخیره‌شده", noRecords: "هنوز گزارشی ذخیره نشده است.",
-    load: "باز کردن", del: "حذف", support: "پشتیبانی / ادمین", feedback: "ارسال فیدبک"
+    load: "باز کردن", del: "حذف", support: "پشتیبانی / ادمین", feedback: "ارسال بازخورد"
   }
 };
 
@@ -2685,6 +2709,7 @@ function applyUiLanguage() {
   document.getElementById("linkFeedback").textContent = tx.feedback;
   document.getElementById("linkFeedback").href = APP_CONFIG.feedbackUrl;
   document.getElementById("linkTelegram").href = APP_CONFIG.telegramChannelUrl;
+  document.getElementById("linkTelegram").textContent = fa?"کانال الیگوسافت":"Oligosoft channel";
 }
 
 function renderNetStatus() {
@@ -3390,12 +3415,19 @@ window.visualViewport?.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("scroll",positionDock,{passive:true});
  document.addEventListener("hemo-settings-style",placeSettings);
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(mobileDock.classList.contains("open"))positionDock();}).observe(mobileDock);
+// Dismiss only a genuine outside click; scrolling (including dock padding/scrollbar) is not dismissal.
+const settingsInside=target=>mainControls.contains(target)||mobileDock.contains(target)||settingsButton.contains(target);
+let settingsPointer=null;
+document.addEventListener("pointerdown",e=>{settingsPointer={id:e.pointerId,x:e.clientX,y:e.clientY,inside:settingsInside(e.target),moved:false};},true);
+document.addEventListener("pointermove",e=>{if(settingsPointer?.id===e.pointerId&&Math.hypot(e.clientX-settingsPointer.x,e.clientY-settingsPointer.y)>8)settingsPointer.moved=true;},true);
+document.addEventListener("pointercancel",e=>{if(settingsPointer?.id===e.pointerId)settingsPointer.moved=true;},true);
 document.addEventListener("click",e=>{
+ const gesture=settingsPointer;settingsPointer=null;
  if(!settingsHeader.classList.contains("settings-open"))return;
- if(mainControls.contains(e.target)||settingsButton.contains(e.target))return;
+ if(settingsInside(e.target)||e.detail!==0&&(gesture?.inside||gesture?.moved))return;
  const tab=e.target.closest?.(".tabs button");
  setSettingsOpen(false);
- if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
+ if(!tab&&!e.target.closest?.('#updateBanner,dialog,#headerVersion')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
 document.getElementById("accountButton").addEventListener("click",()=>setSettingsOpen(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")&&e.target!==quickName){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);
@@ -3581,7 +3613,7 @@ const refs=document.createElement("p");refs.className="sub";refs.innerHTML='Read
 const C=CounterCore,$=id=>document.getElementById(id),host=$("counterManual"),diff=$("counterDifferential"),mode=$("counterMode");
 if(!host||!mode)return;
 const fa=()=>db.lang!=="en", tr=(en,ir)=>fa()?ir:en;
-const titles={diff:["WBC differential","افتراق WBC"],plt:["Platelet smear","پلاکت اسمیر"],neub:["Neubauer chamber","لام نئوبار"],retic:["Reticulocytes","رتیکولوسیت"],marrow:["Bone marrow differential","افتراق مغز استخوان"],fluid:["Body fluid differential","افتراق مایعات بدن"],custom:["Custom tally","شمارنده سفارشی"]};
+const titles={diff:["WBC differential","دیف \u2066WBC\u2069"],plt:["Platelet smear","پلاکت اسمیر"],neub:["Neubauer chamber","لام نئوبار"],retic:["Reticulocytes","رتیکولوسیت"],marrow:["Bone marrow differential","افتراق مغز استخوان"],fluid:["Body fluid differential","افتراق مایعات بدن"],custom:["Custom tally","شمارنده سفارشی"]};
 const card=document.createElement("div");card.className="card";host.append(card);
 const advanced=document.createElement("details");advanced.className="card manual-settings";advanced.innerHTML='<summary>Other platelet calculations</summary>';host.append(advanced);
 document.dispatchEvent(new CustomEvent("hemo-manual-platelet-cards",{detail:advanced}));
@@ -3801,7 +3833,15 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
   release:["New release detected — download pending","نسخه جدید شناسایی شد؛ دریافت در انتظار است"],
   stale:["New offline version ready — restart when ready","نسخه آفلاین جدید آماده است؛ در فرصت مناسب باز کنید"]
  };
+ function paintRelease(){
+  const latest=document.getElementById("odsLatestVersion"),build=document.getElementById("odsLatestBuild");if(!latest||!build)return;
+  const match=releaseBuild?.match(/^(\d+\.\d+)\.0-beta\.(\d+)-(.+)$/);
+  latest.textContent=match?"ver "+match[1]+" β"+match[2]:tr("Not verified yet","هنوز بررسی نشده");
+  build.textContent=match?match[3]:"—";
+ }
+ document.addEventListener("hemo-release-ui-ready",paintRelease);
  function paint(){
+  paintRelease();
   const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m)+" · "+tr("Build","بیلد")+" "+window.HemoBoot.build.split("-").at(-1);
   installStatus.textContent=offlineReady?tr("Offline files are ready on this device.","فایل‌های آفلاین روی این دستگاه آماده‌اند."):tr("You can count now. Keep this page open until offline files are ready.","اکنون می‌توانید بشمارید؛ تا آماده شدن فایل‌های آفلاین صفحه را باز نگه دارید.");
   checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");checkButton.title=checkButton.textContent;checkButton.setAttribute("aria-label",checkButton.textContent);
@@ -3844,7 +3884,7 @@ document.getElementById("closeVisual").onclick=()=>dialog.close();
  }
  async function probeRelease(){
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),4500);
-  try{const url=new URL("./release.json",location.href);url.searchParams.set("t",String(Date.now()));const response=await fetch(url.href,{cache:"no-store",signal:ac.signal});if(!response.ok)return;const v=await response.json();if(typeof v.build==="string"&&/^3\.0\.0-beta\.\d+-[A-Za-z0-9.-]+$/.test(v.build))releaseBuild=v.build;}catch{}finally{clearTimeout(timer);}
+  try{const url=new URL("./release.json",location.href);url.searchParams.set("t",String(Date.now()));const response=await fetch(url.href,{cache:"no-store",signal:ac.signal});if(!response.ok)return;const v=await response.json();if(typeof v.build==="string"&&/^3\.0\.0-beta\.\d+-[A-Za-z0-9.-]+$/.test(v.build))releaseBuild=v.build;}catch{}finally{clearTimeout(timer);paintRelease();}
  }
  function limited(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Update timeout")),ms)})]).finally(()=>clearTimeout(timer));}
  function verifyController(){
@@ -4711,11 +4751,11 @@ resetCase();localize();setStatus("ready");
   '<div class="adaptive-pref-section" id="appearancePrefs"><div class="adaptive-pref-subtitle" data-en="Appearance" data-fa="ظاهر و پس‌زمینه">'+tr('Appearance','ظاهر و پس‌زمینه')+'</div>'+
   '<label class="adaptive-pref-field"><span data-en="Background theme" data-fa="پس‌زمینه">'+tr('Background theme','پس‌زمینه')+'</span><select id="adaptiveBackground"><option value="clinical">'+tr('Hematology Bokeh','بوکه هماتولوژی')+'</option><option value="bloodfilm">'+tr('Blood Film','اسمیر خون')+'</option><option value="glass">'+tr('Clinical Glass','شیشه‌ای بالینی')+'</option><option value="oligosoft">'+tr('Oligosoft Signature','امضای الیگوسافت')+'</option><option value="plain">'+tr('Plain / Performance','ساده / کم‌مصرف')+'</option></select></label>'+
   '<label class="adaptive-pref-field adaptive-intensity"><span><span data-en="Background intensity" data-fa="شدت پس‌زمینه">'+tr('Background intensity','شدت پس‌زمینه')+'</span> <output id="adaptiveIntensityValue"></output></span><input id="adaptiveIntensity" type="range" min="0" max="65" step="5"></label></div>'+
-  '<div class="adaptive-pref-section" id="navPrefs"><div class="adaptive-pref-subtitle" data-en="Navigation" data-fa="ناوبری">'+tr('Navigation','ناوبری')+'</div>'+
+  '<div class="adaptive-pref-section" id="navPrefs"><div class="adaptive-pref-subtitle" data-en="Header & main menu" data-fa="سربرگ و منوی اصلی">'+tr('Header & main menu','سربرگ و منوی اصلی')+'</div>'+
   '<label class="adaptive-pref-field"><span data-en="Settings control" data-fa="نحوه نمایش تنظیمات">'+tr('Settings control','نحوه نمایش تنظیمات')+'</span><select id="adaptiveSettingsStyle"><option value="pip">'+tr('Mini Dock · Picture-in-Picture','مینی‌داک · پنجره شناور')+'</option><option value="assistant">'+tr('Floating Assistant','دستیار شناور')+'</option><option value="menu">'+tr('Minimal hamburger','منوی همبرگری')+'</option></select></label>'+
-  '<label class="adaptive-pin"><input id="navLabelsVisible" type="checkbox"><span data-en="Show navigation labels" data-fa="نمایش نام تب‌ها">'+tr('Show navigation labels','نمایش نام تب‌ها')+'</span></label>'+
-  '<label class="adaptive-pin"><input id="navCompactEnabled" type="checkbox"><span data-en="Compact navigation on scroll" data-fa="فشرده‌شدن منو هنگام اسکرول">'+tr('Compact navigation on scroll','فشرده‌شدن منو هنگام اسکرول')+'</span></label>'+
-  '<div class="adaptive-pin-heading" data-en="Pin shortcuts to header" data-fa="پین میانبرها در سربرگ">'+tr('Pin shortcuts to header','پین میانبرها در سربرگ')+'</div>'+
+  '<label class="adaptive-pin"><input id="navLabelsVisible" type="checkbox"><span data-en="Show menu labels" data-fa="نمایش نام بخش‌های سربرگ">'+tr('Show menu labels','نمایش نام بخش‌های سربرگ')+'</span></label>'+
+  '<label class="adaptive-pin"><input id="navCompactEnabled" type="checkbox"><span data-en="Compact header on scroll" data-fa="فشرده‌شدن سربرگ هنگام اسکرول">'+tr('Compact header on scroll','فشرده‌شدن سربرگ هنگام اسکرول')+'</span></label>'+
+  '<div class="adaptive-pin-heading" data-en="Header shortcuts" data-fa="میانبرهای سربرگ">'+tr('Header shortcuts','میانبرهای سربرگ')+'</div>'+
   '<label class="adaptive-pin"><input id="pinTheme" type="checkbox"><span data-en="Theme" data-fa="تم">Theme</span></label>'+
   '<label class="adaptive-pin"><input id="pinLanguage" type="checkbox"><span data-en="Language" data-fa="زبان">Language</span></label>'+
   '<p class="adaptive-pref-note" data-en="Your choices are saved on this device and remain available after app updates." data-fa="انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.">'+tr('Your choices are saved on this device and remain available after app updates.','انتخاب‌ها روی همین دستگاه ذخیره می‌شوند و پس از به‌روزرسانی باقی می‌مانند.')+'</p></div>'+
@@ -4727,10 +4767,6 @@ resetCase();localize();setStatus("ready");
   summary.dataset.en=heading.dataset.en;summary.dataset.fa=heading.dataset.fa;summary.textContent=heading.textContent;
   heading.remove();disclosure.append(summary,...section.childNodes);section.replaceWith(disclosure);
  }
- document.addEventListener('pointerdown',e=>{
-  if(!dock.classList.contains('open')||dock.contains(e.target)||header.contains(e.target))return;
-  settingsButton.click();
- });
  const sources=document.createElement('details');sources.className='settings-section settings-disclosure';sources.id='settingsResources';
  const sourcesSummary=document.createElement('summary');sourcesSummary.className='settings-section-title';sourcesSummary.dataset.en='Resources & references';sourcesSummary.dataset.fa='منابع و مراجع';sourcesSummary.textContent=tr('Resources & references','منابع و مراجع');
  const sourceContent=document.createElement('div');sourceContent.className='settings-resource-content';
@@ -4751,7 +4787,6 @@ resetCase();localize();setStatus("ready");
   const github=footerLinks.querySelector('a[href*="github.com/mrramzy/hemocount-pwa"]');if(github){github.classList.add('settings-support-link');supportList.append(github);}
  }
  support.section.append(supportList);
- const buildInfo=document.createElement('div');buildInfo.className='settings-build-info';buildInfo.textContent='HemoCount · '+(document.querySelector('meta[name="hemo-build"]')?.content||'unknown');support.section.append(buildInfo);
  const native=document.createElement('div');native.className='settings-native-controls';if(original.desktopTheme)native.append(original.desktopTheme);
  settings.replaceChildren(layout);
  layout.append(profile.section,quick.section,prefs,sources,support.section,native);
@@ -4767,11 +4802,20 @@ resetCase();localize();setStatus("ready");
  const counterLink=document.createElement('button');counterLink.type='button';counterLink.dataset.en='Open counter preferences';counterLink.dataset.fa='تنظیمات اختصاصی شمارنده';counterLink.textContent=tr(counterLink.dataset.en,counterLink.dataset.fa);
  counterLink.onclick=()=>{settingsButton.click();document.getElementById('tabCounter')?.click();const b=document.getElementById('counterPrefsToggle');if(b?.getAttribute('aria-expanded')!=='true')b?.click();};counting.append(counterLink);
  const language=group('odsLanguage','Language','زبان',[]);
- const languageAction=original.language?.closest('.settings-action');if(languageAction)language.append(languageAction);
+ const languageAction=original.language?.closest('.settings-action');
+ // Preserve the original language toggle for header shortcuts; present an explicit choice in settings.
+ if(languageAction){languageAction.hidden=true;language.append(languageAction);}
+ const languageChoice=document.createElement('select');languageChoice.id='odsLanguageChoice';languageChoice.className='ods-language-choice';languageChoice.innerHTML='<option value="fa" lang="fa" dir="rtl">فارسی</option><option value="en" lang="en" dir="ltr">English</option>';language.append(languageChoice);
+ languageChoice.addEventListener('change',()=>{if(languageChoice.value!==root.lang)original.language?.click();});
  const updates=group('odsUpdates','App & updates','برنامه و به‌روزرسانی',[]);
- const updateAction=original.update?.closest('.settings-action');if(updateAction)updates.append(updateAction);
+ const updateAction=original.update?.closest('.settings-action');
+ const releaseCard=document.createElement('div');releaseCard.className='ods-release-card';releaseCard.innerHTML='<div class="ods-release-copy"><span data-en="Installed version" data-fa="نسخه نصب‌شده"></span><strong id="odsInstalledVersion" dir="ltr"></strong><code id="odsInstalledBuild" dir="ltr"></code><span data-en="Latest published version" data-fa="آخرین نسخه منتشرشده"></span><strong id="odsLatestVersion" dir="auto"></strong><code id="odsLatestBuild" dir="ltr"></code></div>';
+ if(original.update){original.update.classList.add('ods-refresh-button');original.update.classList.remove('settings-action-button');releaseCard.append(original.update);updateAction?.remove();}
+ updates.append(releaseCard);
  if(original.install)updates.append(original.install);if(original.status)updates.append(original.status);
  if(original.logout)profile.section.append(original.logout);
+ // The settings-control style is about access to settings, not main-menu navigation.
+ const settingsAccess=group('odsSettingsAccess','Settings access','دسترسی به تنظیمات',[prefs.querySelector('#adaptiveSettingsStyle').closest('label')]);prefs.insertBefore(settingsAccess,prefs.querySelector('#navPrefs'));
  layout.insertBefore(counting,sources);layout.insertBefore(language,sources);layout.insertBefore(updates,support.section);
  // One settings workspace, with a single expanded category and preserved controls.
  layout.classList.add('ods-settings-workspace');
@@ -4803,13 +4847,16 @@ resetCase();localize();setStatus("ready");
  apply();renderPins();
  const optionLabels={adaptiveBackground:[['Hematology Bokeh','بوکه هماتولوژی'],['Blood Film','اسمیر خون'],['Clinical Glass','شیشه‌ای بالینی'],['Oligosoft Signature','امضای الیگوسافت'],['Plain / Performance','ساده / کم‌مصرف']],adaptiveSettingsStyle:[['Mini Dock','مینی‌داک'],['Floating Assistant','دستیار شناور'],['Hamburger menu','منوی همبرگری']]};
  for(const [id,pairs] of Object.entries(optionLabels))pairs.forEach((pair,i)=>{const option=document.getElementById(id).options[i];option.dataset.en=pair[0];option.dataset.fa=pair[1];});
- for(const [id,glyph] of Object.entries({appearancePrefs:'appearance',navPrefs:'navigation',accessibilityPrefs:'accessibility',odsCounting:'counting',odsLanguage:'language',settingsResources:'resources',odsUpdates:'updates'})){document.getElementById(id).dataset.settingsGlyph=glyph;}
+ for(const [id,glyph] of Object.entries({appearancePrefs:'appearance',odsSettingsAccess:'quick',navPrefs:'navigation',accessibilityPrefs:'accessibility',odsCounting:'counting',odsLanguage:'language',settingsResources:'resources',odsUpdates:'updates'})){document.getElementById(id).dataset.settingsGlyph=glyph;}
  profile.section.dataset.settingsGlyph='profile';quick.section.dataset.settingsGlyph='quick';support.section.dataset.settingsGlyph='support';
  for(const wrap of layout.querySelectorAll('.settings-action')){const b=wrap.querySelector('button'),label=wrap.querySelector('.settings-action-label');label.addEventListener('click',()=>b.click());}
- const versionMeta=document.querySelector('meta[name="hemo-build"]')?.content||'';buildInfo.textContent='HemoCount · '+(document.getElementById('headerVersion')?.textContent||'');buildInfo.title=versionMeta;
+ const versionMeta=document.querySelector('meta[name="hemo-build"]')?.content||'';
+ releaseCard.querySelector('#odsInstalledVersion').textContent=document.getElementById('headerVersion')?.textContent||'';
+ releaseCard.querySelector('#odsInstalledBuild').textContent=versionMeta.split('-').at(-1)||'—';
+ document.dispatchEvent(new Event('hemo-release-ui-ready'));
  const renderLanguage=()=>{
   settings.querySelectorAll('[data-en][data-fa]').forEach(el=>{const label=tr(el.dataset.en,el.dataset.fa);if(el.textContent!==label)el.textContent=label;});
-  layout.dir=root.lang==='fa'?'rtl':'ltr';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);filterSettings();
+  layout.dir='ltr';layout.lang=root.lang;languageChoice.value=root.lang==='fa'?'fa':'en';languageChoice.setAttribute('aria-label',tr('Application language','زبان برنامه'));close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);filterSettings();
   shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
   settingsButton.title=tr('Settings','تنظیمات');
@@ -4901,6 +4948,17 @@ resetCase();localize();setStatus("ready");
  };
  syncTabLanguage();document.addEventListener('hemo-language',syncTabLanguage);
  new MutationObserver(syncTabLanguage).observe(root,{attributes:true,attributeFilter:['lang']});
+ // Animate one shared selection surface between tabs, without changing tab geometry.
+ const tabBar=document.querySelector('.tabs');
+ if(tabBar&&tabs.length){
+  const indicator=document.createElement('span');indicator.className='ods-nav-selection';indicator.setAttribute('aria-hidden','true');tabBar.prepend(indicator);
+  let frame=0;
+  const position=()=>{frame=0;const active=tabBar.querySelector('button.active');if(!active)return;const r=active.getBoundingClientRect(),base=tabBar.getBoundingClientRect();if(!r.width||!r.height)return;indicator.style.width=r.width+'px';indicator.style.height=r.height+'px';indicator.style.transform='translate3d('+(r.left-base.left-tabBar.clientLeft+tabBar.scrollLeft)+'px,'+(r.top-base.top-tabBar.clientTop+tabBar.scrollTop)+'px,0)';if(!tabBar.classList.contains('ods-selection-ready')){requestAnimationFrame(()=>tabBar.classList.add('ods-selection-ready'));}};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(position);};
+  new MutationObserver(schedule).observe(tabBar,{subtree:true,attributes:true,attributeFilter:['class']});
+  if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(schedule);ro.observe(tabBar);tabs.forEach(t=>ro.observe(t));}
+  tabBar.addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});document.addEventListener('hemo-language',schedule);position();
+ }
  const header=document.querySelector('body>header'),updateHeaderHeight=()=>{if(header)root.style.setProperty('--hemo-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');};
  updateHeaderHeight();if(typeof ResizeObserver!=='undefined'&&header)new ResizeObserver(updateHeaderHeight).observe(header);addEventListener('resize',updateHeaderHeight,{passive:true});
  const counterToolbar=document.querySelector('#counter .counter-toolbar'),updateCounterToolbarHeight=()=>{if(counterToolbar)root.style.setProperty('--hemo-counter-toolbar-height',Math.ceil(counterToolbar.getBoundingClientRect().height)+'px');};
@@ -4946,7 +5004,7 @@ resetCase();localize();setStatus("ready");
  const navFieldTitle=navField.querySelector('span'),navSelect=navField.querySelector('select');
  const renderNavPosition=()=>{
   const fa=root.lang==='fa';
-  navFieldTitle.textContent=fa?'جایگاه منوی اصلی':'Main navigation position';
+  navFieldTitle.textContent=fa?'موقعیت سربرگ':'Header position';
   navSelect.options[0].textContent=fa?'بالای صفحه':'Top of workspace';
   navSelect.options[1].textContent=fa?'پایین صفحه':'Bottom of workspace';
   navSelect.value=navPosition;

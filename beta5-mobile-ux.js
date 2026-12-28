@@ -15,6 +15,17 @@
  };
  syncTabLanguage();document.addEventListener('hemo-language',syncTabLanguage);
  new MutationObserver(syncTabLanguage).observe(root,{attributes:true,attributeFilter:['lang']});
+ // Animate one shared selection surface between tabs, without changing tab geometry.
+ const tabBar=document.querySelector('.tabs');
+ if(tabBar&&tabs.length){
+  const indicator=document.createElement('span');indicator.className='ods-nav-selection';indicator.setAttribute('aria-hidden','true');tabBar.prepend(indicator);
+  let frame=0;
+  const position=()=>{frame=0;const active=tabBar.querySelector('button.active');if(!active)return;const r=active.getBoundingClientRect(),base=tabBar.getBoundingClientRect();if(!r.width||!r.height)return;indicator.style.width=r.width+'px';indicator.style.height=r.height+'px';indicator.style.transform='translate3d('+(r.left-base.left-tabBar.clientLeft+tabBar.scrollLeft)+'px,'+(r.top-base.top-tabBar.clientTop+tabBar.scrollTop)+'px,0)';if(!tabBar.classList.contains('ods-selection-ready')){requestAnimationFrame(()=>tabBar.classList.add('ods-selection-ready'));}};
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(position);};
+  new MutationObserver(schedule).observe(tabBar,{subtree:true,attributes:true,attributeFilter:['class']});
+  if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(schedule);ro.observe(tabBar);tabs.forEach(t=>ro.observe(t));}
+  tabBar.addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});document.addEventListener('hemo-language',schedule);position();
+ }
  const header=document.querySelector('body>header'),updateHeaderHeight=()=>{if(header)root.style.setProperty('--hemo-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');};
  updateHeaderHeight();if(typeof ResizeObserver!=='undefined'&&header)new ResizeObserver(updateHeaderHeight).observe(header);addEventListener('resize',updateHeaderHeight,{passive:true});
  const counterToolbar=document.querySelector('#counter .counter-toolbar'),updateCounterToolbarHeight=()=>{if(counterToolbar)root.style.setProperty('--hemo-counter-toolbar-height',Math.ceil(counterToolbar.getBoundingClientRect().height)+'px');};
@@ -60,7 +71,7 @@
  const navFieldTitle=navField.querySelector('span'),navSelect=navField.querySelector('select');
  const renderNavPosition=()=>{
   const fa=root.lang==='fa';
-  navFieldTitle.textContent=fa?'جایگاه منوی اصلی':'Main navigation position';
+  navFieldTitle.textContent=fa?'موقعیت سربرگ':'Header position';
   navSelect.options[0].textContent=fa?'بالای صفحه':'Top of workspace';
   navSelect.options[1].textContent=fa?'پایین صفحه':'Bottom of workspace';
   navSelect.value=navPosition;

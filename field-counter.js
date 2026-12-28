@@ -3,7 +3,7 @@
 const C=CounterCore,$=id=>document.getElementById(id),host=$("counterManual"),diff=$("counterDifferential"),mode=$("counterMode");
 if(!host||!mode)return;
 const fa=()=>db.lang!=="en", tr=(en,ir)=>fa()?ir:en;
-const titles={diff:["WBC differential","افتراق WBC"],plt:["Platelet smear","پلاکت اسمیر"],neub:["Neubauer chamber","لام نئوبار"],retic:["Reticulocytes","رتیکولوسیت"],marrow:["Bone marrow differential","افتراق مغز استخوان"],fluid:["Body fluid differential","افتراق مایعات بدن"],custom:["Custom tally","شمارنده سفارشی"]};
+const titles={diff:["WBC differential","دیف \u2066WBC\u2069"],plt:["Platelet smear","پلاکت اسمیر"],neub:["Neubauer chamber","لام نئوبار"],retic:["Reticulocytes","رتیکولوسیت"],marrow:["Bone marrow differential","افتراق مغز استخوان"],fluid:["Body fluid differential","افتراق مایعات بدن"],custom:["Custom tally","شمارنده سفارشی"]};
 const card=document.createElement("div");card.className="card";host.append(card);
 const advanced=document.createElement("details");advanced.className="card manual-settings";advanced.innerHTML='<summary>Other platelet calculations</summary>';host.append(advanced);
 document.dispatchEvent(new CustomEvent("hemo-manual-platelet-cards",{detail:advanced}));
