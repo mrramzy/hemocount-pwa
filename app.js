@@ -1053,7 +1053,7 @@ function placeSettings(){
   if(!wasOpen)mobileDock.style.removeProperty("width");
   positionDock();
  }else{
-  setSettingsOpen(false);
+  // Changing a preference must not dismiss the desktop settings workspace.
   settingsHeader.append(mainControls);
   if(document.body.dataset.settingsStyle==="menu"){
     settingsHeader.querySelector(".header-shortcuts")?.prepend(settingsButton);
@@ -1067,6 +1067,7 @@ function placeSettings(){
     settingsButton.innerHTML=originalSettingsIcon;
     mobileDock.hidden=true;
    }
+  setSettingsOpen(wasOpen);
  }
 }
 settingsButton.setAttribute("aria-controls","settingsMenu");

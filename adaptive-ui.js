@@ -156,7 +156,7 @@
  layout.append(profile.section,quick.section,prefs,sources,support.section,native);
  const pageHead=document.createElement('div');pageHead.className='ods-settings-head';
  const pageTitle=document.createElement('strong');pageTitle.dataset.en='Settings';pageTitle.dataset.fa='تنظیمات';pageTitle.textContent=tr('Settings','تنظیمات');
- const close=document.createElement('button');close.type='button';close.className='ods-settings-close';close.textContent='×';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));close.onclick=()=>settingsButton.click();
+ const close=document.createElement('button');close.type='button';close.className='ods-settings-close';close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));close.onclick=()=>settingsButton.click();
  pageHead.append(pageTitle,close);layout.prepend(pageHead);
  const group=(id,en,fa,nodes)=>{
   const d=document.createElement('details');d.id=id;d.className='settings-section ods-settings-disclosure';
@@ -180,11 +180,11 @@
  }
  const search=document.createElement('input');search.type='search';search.className='ods-settings-search';
  search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);
- pageHead.after(search);
- search.addEventListener('input',()=>{
-  const q=search.value.trim().toLocaleLowerCase();
-  for(const section of sections){section.hidden=!!q&&!section.textContent.toLocaleLowerCase().includes(q);}
- });
+ const searchBox=document.createElement('div');searchBox.className='ods-settings-searchbox';searchBox.append(search);pageHead.after(searchBox);
+ const noResults=document.createElement('p');noResults.className='ods-settings-empty';noResults.dataset.en='No matching settings';noResults.dataset.fa='تنظیماتی یافت نشد';noResults.textContent=tr(noResults.dataset.en,noResults.dataset.fa);noResults.hidden=true;searchBox.after(noResults);
+ const searchGroups=[profile.section,quick.section,...sections,support.section];
+ const filterSettings=()=>{const q=search.value.trim().toLocaleLowerCase();let matches=0;for(const section of searchGroups){const terms=[section.textContent,...[...section.querySelectorAll('[data-en],[data-fa]')].flatMap(el=>[el.dataset.en||'',el.dataset.fa||''])].join(' ').toLocaleLowerCase();section.hidden=!!q&&!terms.includes(q);if(!section.hidden)matches++;}prefs.hidden=sections.filter(s=>prefs.contains(s)).every(s=>s.hidden);noResults.hidden=matches!==0;};
+ search.addEventListener('input',filterSettings);
  new MutationObserver(()=>{search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);}).observe(root,{attributes:true,attributeFilter:['lang']});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(dock.classList.contains('open')||header.classList.contains('settings-open'))){e.preventDefault();settingsButton.click();}});
  const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
@@ -200,14 +200,15 @@
  const profilePin=document.createElement('label');profilePin.className='adaptive-pin';profilePin.innerHTML='<input id="pinProfile" type="checkbox"><span data-en="Profile" data-fa="پروفایل">Profile</span>';prefs.querySelector('#pinLanguage').closest('label').after(profilePin);profilePin.querySelector('input').addEventListener('change',e=>{pinned.profile=e.target.checked;write('hemo_pin_profile',pinned.profile?'1':'0');renderPins();});
  prefs.querySelector('#pinLanguage').addEventListener('change',e=>{pinned.language=e.target.checked;write('hemo_pin_language',pinned.language?'1':'0');renderPins();});
  apply();renderPins();
- const labels={
-  '.settings-profile .settings-section-title':['Account & profile','حساب کاربری و پروفایل'],
-  '.settings-quick .settings-section-title':['Quick controls','دسترسی سریع'],
-  '.settings-support .settings-section-title':['Support & about','پشتیبانی و درباره']
- };
+ const optionLabels={adaptiveBackground:[['Hematology Bokeh','بوکه هماتولوژی'],['Blood Film','اسمیر خون'],['Clinical Glass','شیشه‌ای بالینی'],['Oligosoft Signature','امضای الیگوسافت'],['Plain / Performance','ساده / کم‌مصرف']],adaptiveSettingsStyle:[['Mini Dock','مینی‌داک'],['Floating Assistant','دستیار شناور'],['Hamburger menu','منوی همبرگری']]};
+ for(const [id,pairs] of Object.entries(optionLabels))pairs.forEach((pair,i)=>{const option=document.getElementById(id).options[i];option.dataset.en=pair[0];option.dataset.fa=pair[1];});
+ for(const [id,glyph] of Object.entries({appearancePrefs:'appearance',navPrefs:'navigation',accessibilityPrefs:'accessibility',odsCounting:'counting',odsLanguage:'language',settingsResources:'resources',odsUpdates:'updates'})){document.getElementById(id).dataset.settingsGlyph=glyph;}
+ profile.section.dataset.settingsGlyph='profile';quick.section.dataset.settingsGlyph='quick';support.section.dataset.settingsGlyph='support';
+ for(const wrap of layout.querySelectorAll('.settings-action')){const b=wrap.querySelector('button'),label=wrap.querySelector('.settings-action-label');label.addEventListener('click',()=>b.click());}
+ const versionMeta=document.querySelector('meta[name="hemo-build"]')?.content||'';buildInfo.textContent='HemoCount · '+(document.getElementById('headerVersion')?.textContent||'');buildInfo.title=versionMeta;
  const renderLanguage=()=>{
-  document.querySelectorAll('[data-en][data-fa]').forEach(el=>{if(el.id==='headerVersion')return;const key=root.lang==='fa'?'data-fa':'data-en';if(el.dataset[key])el.textContent=el.dataset[key];});
-  for(const [selector,pair] of Object.entries(labels)){const el=settings.querySelector(selector);if(el)el.textContent=tr(pair[0],pair[1]);}
+  settings.querySelectorAll('[data-en][data-fa]').forEach(el=>{const label=tr(el.dataset.en,el.dataset.fa);if(el.textContent!==label)el.textContent=label;});
+  layout.dir=root.lang==='fa'?'rtl':'ltr';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);filterSettings();
   shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
   settingsButton.title=tr('Settings','تنظیمات');
