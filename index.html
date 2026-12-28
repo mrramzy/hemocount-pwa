@@ -4,14 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" /><meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="hemo-build" content="3.0.0-beta.9-6bdec22e426c3183b7b2368f6294262e" />
+  <meta name="hemo-build" content="3.0.0-beta.9-200ccdefba3e53db031432a703dee4a4" />
   <meta name="hemo-shell" content="inline-v1" />
   <title>HemoCount 3.0 Beta • Oligosoft</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/favicon.png" />
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-FNPAgDcJa9YErj7Oih0K4fKcIBKQ7DLtjKOaF5HqCYE='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=' 'sha256-qqepi6+XoKUbReZmw/YIYom8ouTiqx9WPUgz40EmQ60='; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <style id="hemo-embedded-css">
 /* auth.css */
 #splash {position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;display:grid;align-content:center;justify-items:center;gap:12px}
@@ -1052,6 +1052,140 @@ body>header>.header-shortcuts #mobileSettings{order:100!important}
 }
 @keyframes ods-progress-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ods-header-progress,.ods-progress-track i{animation:none!important;transition:none!important}}
+/* ODS Settings — Beta 9: full-width, aligned settings rows, scoped to workspace only. */
+#settingsMenu .ods-settings-workspace {
+ --ods-row:48px; --ods-radius:14px; --ods-gap:8px;
+ display:flex!important; flex-direction:column!important; gap:12px!important;
+ width:100%; max-width:560px; min-width:0; box-sizing:border-box;
+ font-size:14px; line-height:1.45; text-align:start;
+}
+#settingsMenu .ods-settings-workspace *,#settingsMenu .ods-settings-workspace *::before,#settingsMenu .ods-settings-workspace *::after{box-sizing:border-box}
+#settingsMenu .ods-settings-workspace [hidden]{display:none!important}
+#settingsMenu .ods-settings-head{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;
+ min-height:52px;padding:4px 0!important;margin:0!important;
+ border:0;background:var(--surface);font-size:22px;font-weight:750;letter-spacing:-.025em;
+}
+#settingsMenu .ods-settings-close{
+ display:grid!important;place-items:center;flex:0 0 48px;width:48px;height:48px;
+ min-width:48px;min-height:48px;padding:0!important;border-radius:14px;
+ border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+}
+#settingsMenu .ods-settings-close svg{width:21px;height:21px}
+#settingsMenu .ods-settings-searchbox{position:relative;min-width:0}
+#settingsMenu .ods-settings-searchbox::before{content:"";position:absolute;pointer-events:none;inset-inline-start:14px;top:15px;width:18px;height:18px;background:var(--muted);mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226%22%2F%3E%3Cpath%20d%3D%22m15%2015%205%205%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%2210.5%22%20r%3D%226%22%2F%3E%3Cpath%20d%3D%22m15%2015%205%205%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+#settingsMenu .ods-settings-search{
+ width:100%;min-height:48px;padding:10px 12px;padding-inline-start:42px;
+ border-radius:var(--ods-radius);background:var(--surface-2);font-size:16px;
+ box-shadow:none;border:1px solid var(--border);
+}
+#settingsMenu .ods-settings-empty{padding:18px 12px;margin:0;text-align:center;color:var(--muted);font-size:14px}
+#settingsMenu .ods-settings-workspace :is(.settings-section,.adaptive-pref-section){
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;
+ background:var(--surface-2);border:1px solid var(--border);border-radius:var(--ods-radius);
+ padding:0!important;overflow:visible;
+}
+#settingsMenu .ods-settings-workspace :is(.settings-profile,.settings-quick,.settings-support){padding:12px!important;gap:12px}
+#settingsMenu .settings-preferences{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;max-width:none;border:0}
+#settingsMenu .settings-preferences>.adaptive-pref-heading{font-size:12px;font-weight:650;color:var(--muted);padding:0 4px;line-height:1.4}
+#settingsMenu .ods-settings-workspace :is(summary,.settings-section-title){
+ display:flex;align-items:center;justify-content:flex-start;gap:12px;
+ font-size:14px!important;line-height:1.4;font-weight:650;color:var(--text);
+ min-width:0;white-space:normal;overflow-wrap:anywhere;
+}
+#settingsMenu .ods-settings-workspace summary{
+ min-height:54px;cursor:pointer;padding:8px 12px!important;margin:0;
+ border-radius:var(--ods-radius);list-style:none;
+}
+#settingsMenu .ods-settings-workspace summary::after{
+ content:"";display:block;position:static;flex:0 0 8px;width:8px;height:8px;
+ margin-inline-start:auto;border:0;border-inline-end:1.7px solid var(--muted);
+ border-block-end:1.7px solid var(--muted);transform:rotate(-45deg);transition:transform .15s ease;
+}
+[dir=rtl] #settingsMenu .ods-settings-workspace summary::after,#settingsMenu .ods-settings-workspace:dir(rtl) summary::after{transform:rotate(135deg)}
+#settingsMenu .ods-settings-workspace details[open]>summary::after{transform:rotate(45deg)}
+#settingsMenu .ods-settings-workspace details[open]>summary{border-bottom:1px solid var(--border);border-end-start-radius:0;border-end-end-radius:0}
+#settingsMenu [data-settings-glyph]>:is(summary,.settings-section-title)::before{
+ content:"";display:block;flex:0 0 22px;width:22px;height:22px;
+ background:var(--accent);mask:var(--ods-settings-glyph) center/contain no-repeat;-webkit-mask:var(--ods-settings-glyph) center/contain no-repeat;
+}
+#settingsMenu .ods-settings-workspace details:not([open])>:not(summary){display:none!important}
+#settingsMenu .ods-settings-workspace details[open]>:not(summary){margin-inline:12px}
+#settingsMenu .ods-settings-workspace details[open]>:last-child{margin-bottom:10px}
+#settingsMenu .ods-settings-workspace details[open]>summary{margin-bottom:4px}
+#settingsMenu .settings-profile-row{display:grid!important;grid-template-columns:minmax(0,1fr) 64px;gap:12px!important;align-items:center!important}
+#settingsMenu .settings-profile .name-edit{display:flex!important;width:100%;min-height:48px;border-radius:12px;background:var(--surface);align-items:center}
+#settingsMenu .settings-profile .name-edit input{flex:1;min-width:0;width:100%;min-height:48px;font-size:16px;padding:8px 10px}
+#settingsMenu .settings-profile .name-edit button{flex:0 0 48px;width:48px!important;height:48px!important;min-width:48px;min-height:48px;padding:0!important;border-radius:0}
+#settingsMenu .settings-account-action{width:64px;display:grid;justify-items:center;gap:4px}
+#settingsMenu .settings-account-action #accountButton{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;border-radius:12px;padding:0!important;background:var(--surface);border:1px solid var(--border)}
+#settingsMenu .settings-account-action small{font-size:11px;line-height:1.2;text-align:center;overflow-wrap:anywhere}
+#settingsMenu .settings-quick-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#settingsMenu .settings-action{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:56px;padding:4px 8px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+#settingsMenu .settings-action-button{order:2;flex:0 0 48px;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:0!important;border-radius:10px!important;box-shadow:none!important;border:0!important;background:var(--surface-2)!important}
+#settingsMenu .settings-action-label{font-size:13px!important;color:var(--text);text-align:start;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+#settingsMenu .settings-action-button::before,#settingsMenu .settings-action-button svg{width:21px!important;height:21px!important}
+#settingsMenu #btnSound[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 15%,var(--surface))!important;color:var(--accent)!important}
+#settingsMenu #btnSound[aria-pressed=false]{opacity:.66}
+#settingsMenu .settings-secondary-actions:empty{display:none!important}
+#settingsMenu .adaptive-pref-field{display:grid;grid-template-columns:minmax(0,1fr);gap:6px!important;min-height:48px;padding:8px 0;font-size:13px;color:var(--text);align-items:center}
+#settingsMenu .adaptive-pref-field select{width:100%;min-height:48px;max-width:100%;border-radius:10px;background:var(--surface);font-size:16px;padding:8px 10px}
+#settingsMenu .adaptive-intensity input{width:100%;min-height:32px;accent-color:var(--accent)}
+#settingsMenu .adaptive-intensity output{color:var(--accent);font-variant-numeric:tabular-nums}
+#settingsMenu .adaptive-pin{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:8px 0;background:transparent;border-bottom:1px solid var(--border);border-radius:0;color:var(--text);font-size:13px;cursor:pointer}
+#settingsMenu .adaptive-pin input{order:2;appearance:none;-webkit-appearance:none;position:relative;flex:0 0 42px;width:42px;height:25px;min-width:42px;margin:0;border:1px solid var(--border);border-radius:99px;background:var(--surface);cursor:pointer}
+#settingsMenu .adaptive-pin input::before{content:"";position:absolute;top:3px;inset-inline-start:3px;width:17px;height:17px;border-radius:50%;background:var(--muted);transition:inset-inline-start .16s ease}
+#settingsMenu .adaptive-pin input:checked{background:var(--accent);border-color:var(--accent)}
+#settingsMenu .adaptive-pin input:checked::before{inset-inline-start:20px;background:white}
+#settingsMenu .adaptive-pin-heading{margin-top:8px;padding:6px 0;color:var(--muted);font-size:12px}
+#settingsMenu .adaptive-pref-note,#settingsMenu .settings-resource-note{font-size:12px;line-height:1.6;color:var(--muted)}
+#settingsMenu .ods-settings-workspace :is(#odsCounting,#odsUpdates)>button,#settingsMenu .ods-settings-workspace #logoutQuick{width:auto!important;min-height:48px;padding:10px 12px;margin-block:8px 0;border-radius:11px;font-size:13px}
+#settingsMenu .ods-settings-workspace #logoutQuick{color:var(--danger)}
+#settingsMenu .settings-resource-content{gap:8px;padding:4px 0 0;min-width:0}
+#settingsMenu .settings-atlas-open,#settingsMenu .settings-reference-link{min-height:48px;padding:10px 12px;font-size:13px;border-radius:12px;overflow-wrap:anywhere}
+#settingsMenu .settings-reference-block{min-width:0;font-size:12px;padding:10px}
+#settingsMenu .settings-reference-block a{font-size:12px}
+#settingsMenu .settings-support-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#settingsMenu .settings-support-link{min-height:48px;padding:8px 12px;line-height:1.4;font-size:13px;border-radius:11px;overflow-wrap:anywhere}
+#settingsMenu .settings-build-info{font-size:11px;text-align:center;direction:ltr;unicode-bidi:isolate}
+#settingsMenu .ods-settings-workspace :is(button,input,select,summary,a):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:760px){
+ body[data-settings-style] #mobileDock.open {padding:calc(var(--hemo-safe-top,0px) + 12px) max(16px,var(--hemo-safe-right,0px)) calc(var(--hemo-safe-bottom,0px) + 20px) max(16px,var(--hemo-safe-left,0px))!important;overscroll-behavior:contain;scrollbar-width:thin}
+ body[data-settings-style] #mobileDock.open .controls{display:block!important;padding:0!important;min-width:0}
+ body[data-settings-style] #mobileDock.open .controls #mobileSettings{display:none!important}
+ #mobileDock.open #settingsMenu .ods-settings-head{position:sticky;top:0;z-index:12;padding-block:4px!important;background:var(--surface)}
+}
+@media(min-width:761px){
+ body>header.settings-open .controls>#settingsMenu{width:min(460px,calc(100vw - 32px))!important;max-height:calc(100dvh - var(--hemo-header-height,64px) - 24px)!important;padding:16px!important;overscroll-behavior:contain;scrollbar-width:thin}
+}
+@media(max-width:350px){#settingsMenu .settings-action{padding-inline:6px;gap:4px}#settingsMenu .settings-action-label{font-size:12px!important}#settingsMenu .settings-action-button{flex-basis:44px;width:44px!important;min-width:44px!important}}
+@media(prefers-reduced-motion:reduce){#settingsMenu .ods-settings-workspace *::before,#settingsMenu .ods-settings-workspace *::after{transition:none!important}}
+#settingsMenu [data-settings-glyph="appearance"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22%2F%3E%3Cpath%20d%3D%22M12%202v2m0%2016v2M2%2012h2m16%200h2M5%205l2%202m10%2010%202%202M5%2019l2-2M17%207l2-2%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="navigation"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%2218%22%20height%3D%2216%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M3%2015h18m-13%202h1m6%200h1%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="accessibility"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%224%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22m4%208%208%202%208-2M12%2010v5m0%200-4%207m4-7%204%207%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="counting"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M8%207v10m4-10v10m4-10v10M6%2014l12-4%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="language"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M3%2012h18M12%203c4%204%204%2014%200%2018m0-18c-4%204-4%2014%200%2018%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="resources"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%206c-3-2-6-2-9-1v14c3-1%206-1%209%201%203-2%206-2%209-1V5c-3-1-6-1-9%201Zm0%200v14%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="updates"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%207v5h-5M4%2017v-5h5M5%209a8%208%200%200%201%2013-3l2%202M4%2016l2%202a8%208%200%200%200%2013-3%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="profile"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M5%2021v-2a7%207%200%200%201%2014%200v2%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="quick"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m13%202-9%2012h7l-1%208%2010-12h-7z%22%2F%3E%3C%2Fsvg%3E")}
+#settingsMenu [data-settings-glyph="support"]{--ods-settings-glyph:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22M9%209a3%203%200%201%201%204%202.8c-1%20.5-1%201.2-1%202.2m0%203h.01%22%2F%3E%3C%2Fsvg%3E")}
+
+/* Override the older mobile dock component sizing only while settings is open. */
+#settingsMenu .settings-profile-row .name-edit{grid-column:1!important;grid-row:1!important}
+#settingsMenu .settings-profile-row .settings-account-action{grid-column:2!important;grid-row:1!important;align-self:center}
+#settingsMenu .ods-settings-workspace summary::after{border:0;border-right:1.7px solid var(--muted);border-bottom:1.7px solid var(--muted)}
+#settingsMenu .ods-settings-workspace details[open]>summary::after{transform:rotate(45deg)!important}
+body[data-settings-style] #mobileDock.open #settingsMenu :is(.settings-action-button,#accountButton){width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;max-width:48px!important;max-height:48px!important}
+body[data-settings-style] #mobileDock.open #settingsMenu .settings-action-button{flex-basis:48px!important}
+body[data-settings-style] #mobileDock.open #settingsMenu .settings-account-action #accountButton{width:48px!important}
+
+#settingsMenu .settings-profile-row{align-items:start!important}
+#settingsMenu .settings-profile-row .settings-account-action{align-self:start}
+@media(min-width:761px){
+ body>header.settings-open .controls>#settingsMenu{background:color-mix(in srgb,var(--surface) 97%,transparent)!important}
+}
+
 </style>
   <style>
     :root {
@@ -3201,7 +3335,7 @@ function placeSettings(){
   if(!wasOpen)mobileDock.style.removeProperty("width");
   positionDock();
  }else{
-  setSettingsOpen(false);
+  // Changing a preference must not dismiss the desktop settings workspace.
   settingsHeader.append(mainControls);
   if(document.body.dataset.settingsStyle==="menu"){
     settingsHeader.querySelector(".header-shortcuts")?.prepend(settingsButton);
@@ -3215,6 +3349,7 @@ function placeSettings(){
     settingsButton.innerHTML=originalSettingsIcon;
     mobileDock.hidden=true;
    }
+  setSettingsOpen(wasOpen);
  }
 }
 settingsButton.setAttribute("aria-controls","settingsMenu");
@@ -4622,7 +4757,7 @@ resetCase();localize();setStatus("ready");
  layout.append(profile.section,quick.section,prefs,sources,support.section,native);
  const pageHead=document.createElement('div');pageHead.className='ods-settings-head';
  const pageTitle=document.createElement('strong');pageTitle.dataset.en='Settings';pageTitle.dataset.fa='تنظیمات';pageTitle.textContent=tr('Settings','تنظیمات');
- const close=document.createElement('button');close.type='button';close.className='ods-settings-close';close.textContent='×';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));close.onclick=()=>settingsButton.click();
+ const close=document.createElement('button');close.type='button';close.className='ods-settings-close';close.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));close.onclick=()=>settingsButton.click();
  pageHead.append(pageTitle,close);layout.prepend(pageHead);
  const group=(id,en,fa,nodes)=>{
   const d=document.createElement('details');d.id=id;d.className='settings-section ods-settings-disclosure';
@@ -4646,11 +4781,11 @@ resetCase();localize();setStatus("ready");
  }
  const search=document.createElement('input');search.type='search';search.className='ods-settings-search';
  search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);
- pageHead.after(search);
- search.addEventListener('input',()=>{
-  const q=search.value.trim().toLocaleLowerCase();
-  for(const section of sections){section.hidden=!!q&&!section.textContent.toLocaleLowerCase().includes(q);}
- });
+ const searchBox=document.createElement('div');searchBox.className='ods-settings-searchbox';searchBox.append(search);pageHead.after(searchBox);
+ const noResults=document.createElement('p');noResults.className='ods-settings-empty';noResults.dataset.en='No matching settings';noResults.dataset.fa='تنظیماتی یافت نشد';noResults.textContent=tr(noResults.dataset.en,noResults.dataset.fa);noResults.hidden=true;searchBox.after(noResults);
+ const searchGroups=[profile.section,quick.section,...sections,support.section];
+ const filterSettings=()=>{const q=search.value.trim().toLocaleLowerCase();let matches=0;for(const section of searchGroups){const terms=[section.textContent,...[...section.querySelectorAll('[data-en],[data-fa]')].flatMap(el=>[el.dataset.en||'',el.dataset.fa||''])].join(' ').toLocaleLowerCase();section.hidden=!!q&&!terms.includes(q);if(!section.hidden)matches++;}prefs.hidden=sections.filter(s=>prefs.contains(s)).every(s=>s.hidden);noResults.hidden=matches!==0;};
+ search.addEventListener('input',filterSettings);
  new MutationObserver(()=>{search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);}).observe(root,{attributes:true,attributeFilter:['lang']});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(dock.classList.contains('open')||header.classList.contains('settings-open'))){e.preventDefault();settingsButton.click();}});
  const styleSelect=prefs.querySelector('#adaptiveSettingsStyle'),bgSelect=prefs.querySelector('#adaptiveBackground'),slider=prefs.querySelector('#adaptiveIntensity'),value=prefs.querySelector('#adaptiveIntensityValue');
@@ -4666,14 +4801,15 @@ resetCase();localize();setStatus("ready");
  const profilePin=document.createElement('label');profilePin.className='adaptive-pin';profilePin.innerHTML='<input id="pinProfile" type="checkbox"><span data-en="Profile" data-fa="پروفایل">Profile</span>';prefs.querySelector('#pinLanguage').closest('label').after(profilePin);profilePin.querySelector('input').addEventListener('change',e=>{pinned.profile=e.target.checked;write('hemo_pin_profile',pinned.profile?'1':'0');renderPins();});
  prefs.querySelector('#pinLanguage').addEventListener('change',e=>{pinned.language=e.target.checked;write('hemo_pin_language',pinned.language?'1':'0');renderPins();});
  apply();renderPins();
- const labels={
-  '.settings-profile .settings-section-title':['Account & profile','حساب کاربری و پروفایل'],
-  '.settings-quick .settings-section-title':['Quick controls','دسترسی سریع'],
-  '.settings-support .settings-section-title':['Support & about','پشتیبانی و درباره']
- };
+ const optionLabels={adaptiveBackground:[['Hematology Bokeh','بوکه هماتولوژی'],['Blood Film','اسمیر خون'],['Clinical Glass','شیشه‌ای بالینی'],['Oligosoft Signature','امضای الیگوسافت'],['Plain / Performance','ساده / کم‌مصرف']],adaptiveSettingsStyle:[['Mini Dock','مینی‌داک'],['Floating Assistant','دستیار شناور'],['Hamburger menu','منوی همبرگری']]};
+ for(const [id,pairs] of Object.entries(optionLabels))pairs.forEach((pair,i)=>{const option=document.getElementById(id).options[i];option.dataset.en=pair[0];option.dataset.fa=pair[1];});
+ for(const [id,glyph] of Object.entries({appearancePrefs:'appearance',navPrefs:'navigation',accessibilityPrefs:'accessibility',odsCounting:'counting',odsLanguage:'language',settingsResources:'resources',odsUpdates:'updates'})){document.getElementById(id).dataset.settingsGlyph=glyph;}
+ profile.section.dataset.settingsGlyph='profile';quick.section.dataset.settingsGlyph='quick';support.section.dataset.settingsGlyph='support';
+ for(const wrap of layout.querySelectorAll('.settings-action')){const b=wrap.querySelector('button'),label=wrap.querySelector('.settings-action-label');label.addEventListener('click',()=>b.click());}
+ const versionMeta=document.querySelector('meta[name="hemo-build"]')?.content||'';buildInfo.textContent='HemoCount · '+(document.getElementById('headerVersion')?.textContent||'');buildInfo.title=versionMeta;
  const renderLanguage=()=>{
-  document.querySelectorAll('[data-en][data-fa]').forEach(el=>{if(el.id==='headerVersion')return;const key=root.lang==='fa'?'data-fa':'data-en';if(el.dataset[key])el.textContent=el.dataset[key];});
-  for(const [selector,pair] of Object.entries(labels)){const el=settings.querySelector(selector);if(el)el.textContent=tr(pair[0],pair[1]);}
+  settings.querySelectorAll('[data-en][data-fa]').forEach(el=>{const label=tr(el.dataset.en,el.dataset.fa);if(el.textContent!==label)el.textContent=label;});
+  layout.dir=root.lang==='fa'?'rtl':'ltr';close.setAttribute('aria-label',tr('Close settings','بستن تنظیمات'));search.placeholder=tr('Find a setting…','جستجوی تنظیمات…');search.setAttribute('aria-label',search.placeholder);filterSettings();
   shortcutBar.setAttribute('aria-label',tr('Quick settings','تنظیمات سریع'));
   settingsButton.setAttribute('aria-label',tr('Settings','تنظیمات'));
   settingsButton.title=tr('Settings','تنظیمات');
