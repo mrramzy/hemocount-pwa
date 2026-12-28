@@ -257,3 +257,11 @@ The existing HemoCount tab bar and its six original destinations are retained. O
 - Calculator general references centralized in Settings; method-specific clinical citations remain at point of use and are also indexed centrally when available.
 - Counter and Morphology Atlas share one book icon and one atlas dialog/API. Lymphoid sub-count and nested morphology cards have separate rounded inner surfaces and balanced insets.
 - See MOBILE_NAV_BETA8.md for detailed implementation and QA results.
+
+## License & Copyright | مجوز و مالکیت فکری
+
+Copyright © 2026 Hooman Ramezany • Oligosoft.
+
+Original project software is licensed under [GNU AGPL v3.0 only](LICENSE). See [NOTICE](NOTICE) for attribution, branding and third-party materials. Commercial use is permitted subject to the license, including corresponding-source obligations for covered modified network services.
+
+کد اختصاصی پروژه تحت مجوز AGPL-3.0-only منتشر می‌شود. استفاده تجاری با رعایت شرایط مجوز مجاز است؛ حقوق نام و لوگو و منابع ثالث محفوظ است.
