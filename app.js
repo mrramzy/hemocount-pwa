@@ -83,7 +83,7 @@ const UI_TEXT = {
     privacy: "حریم خصوصی: فقط شمارش‌های بدون شناسه با رضایت کاربر همگام می‌شوند. نام، کد نمونه، مورفولوژی و WBC خام محلی هستند.",
     newProfile: "پروفایل جدید", syncNow: "همگام‌سازی", backupAll: "بکاپ کل JSON", restore: "بازیابی JSON",
     historyTitle: "گزارش‌های ذخیره‌شده", noRecords: "هنوز گزارشی ذخیره نشده است.",
-    load: "باز کردن", del: "حذف", support: "پشتیبانی / ادمین", feedback: "ارسال فیدبک"
+    load: "باز کردن", del: "حذف", support: "پشتیبانی / ادمین", feedback: "ارسال بازخورد"
   }
 };
 
@@ -403,6 +403,7 @@ function applyUiLanguage() {
   document.getElementById("linkFeedback").textContent = tx.feedback;
   document.getElementById("linkFeedback").href = APP_CONFIG.feedbackUrl;
   document.getElementById("linkTelegram").href = APP_CONFIG.telegramChannelUrl;
+  document.getElementById("linkTelegram").textContent = fa?"کانال الیگوسافت":"Oligosoft channel";
 }
 
 function renderNetStatus() {
@@ -1108,12 +1109,19 @@ window.visualViewport?.addEventListener("resize",positionDock,{passive:true});
 window.visualViewport?.addEventListener("scroll",positionDock,{passive:true});
  document.addEventListener("hemo-settings-style",placeSettings);
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{if(mobileDock.classList.contains("open"))positionDock();}).observe(mobileDock);
+// Dismiss only a genuine outside click; scrolling (including dock padding/scrollbar) is not dismissal.
+const settingsInside=target=>mainControls.contains(target)||mobileDock.contains(target)||settingsButton.contains(target);
+let settingsPointer=null;
+document.addEventListener("pointerdown",e=>{settingsPointer={id:e.pointerId,x:e.clientX,y:e.clientY,inside:settingsInside(e.target),moved:false};},true);
+document.addEventListener("pointermove",e=>{if(settingsPointer?.id===e.pointerId&&Math.hypot(e.clientX-settingsPointer.x,e.clientY-settingsPointer.y)>8)settingsPointer.moved=true;},true);
+document.addEventListener("pointercancel",e=>{if(settingsPointer?.id===e.pointerId)settingsPointer.moved=true;},true);
 document.addEventListener("click",e=>{
+ const gesture=settingsPointer;settingsPointer=null;
  if(!settingsHeader.classList.contains("settings-open"))return;
- if(mainControls.contains(e.target)||settingsButton.contains(e.target))return;
+ if(settingsInside(e.target)||e.detail!==0&&(gesture?.inside||gesture?.moved))return;
  const tab=e.target.closest?.(".tabs button");
  setSettingsOpen(false);
- if(!tab&&!e.target.closest?.('#updateBanner,dialog')){e.preventDefault();e.stopImmediatePropagation();}
+ if(!tab&&!e.target.closest?.('#updateBanner,dialog,#headerVersion')){e.preventDefault();e.stopImmediatePropagation();}
 },true);
 document.getElementById("accountButton").addEventListener("click",()=>setSettingsOpen(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&settingsHeader.classList.contains("settings-open")&&e.target!==quickName){e.preventDefault();setSettingsOpen(false);settingsButton.focus();}},true);

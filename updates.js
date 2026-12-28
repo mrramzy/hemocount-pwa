@@ -17,7 +17,15 @@
   release:["New release detected — download pending","نسخه جدید شناسایی شد؛ دریافت در انتظار است"],
   stale:["New offline version ready — restart when ready","نسخه آفلاین جدید آماده است؛ در فرصت مناسب باز کنید"]
  };
+ function paintRelease(){
+  const latest=document.getElementById("odsLatestVersion"),build=document.getElementById("odsLatestBuild");if(!latest||!build)return;
+  const match=releaseBuild?.match(/^(\d+\.\d+)\.0-beta\.(\d+)-(.+)$/);
+  latest.textContent=match?"ver "+match[1]+" β"+match[2]:tr("Not verified yet","هنوز بررسی نشده");
+  build.textContent=match?match[3]:"—";
+ }
+ document.addEventListener("hemo-release-ui-ready",paintRelease);
  function paint(){
+  paintRelease();
   const m=messages[state];status.textContent=(offlineReady&&state!=="ready"?tr("Offline ready · ","آماده آفلاین · "):"")+tr(...m)+" · "+tr("Build","بیلد")+" "+window.HemoBoot.build.split("-").at(-1);
   installStatus.textContent=offlineReady?tr("Offline files are ready on this device.","فایل‌های آفلاین روی این دستگاه آماده‌اند."):tr("You can count now. Keep this page open until offline files are ready.","اکنون می‌توانید بشمارید؛ تا آماده شدن فایل‌های آفلاین صفحه را باز نگه دارید.");
   checkButton.textContent=tr("Check for updates","بررسی به‌روزرسانی");checkButton.title=checkButton.textContent;checkButton.setAttribute("aria-label",checkButton.textContent);
@@ -60,7 +68,7 @@
  }
  async function probeRelease(){
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),4500);
-  try{const url=new URL("./release.json",location.href);url.searchParams.set("t",String(Date.now()));const response=await fetch(url.href,{cache:"no-store",signal:ac.signal});if(!response.ok)return;const v=await response.json();if(typeof v.build==="string"&&/^3\.0\.0-beta\.\d+-[A-Za-z0-9.-]+$/.test(v.build))releaseBuild=v.build;}catch{}finally{clearTimeout(timer);}
+  try{const url=new URL("./release.json",location.href);url.searchParams.set("t",String(Date.now()));const response=await fetch(url.href,{cache:"no-store",signal:ac.signal});if(!response.ok)return;const v=await response.json();if(typeof v.build==="string"&&/^3\.0\.0-beta\.\d+-[A-Za-z0-9.-]+$/.test(v.build))releaseBuild=v.build;}catch{}finally{clearTimeout(timer);paintRelease();}
  }
  function limited(p,ms){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Update timeout")),ms)})]).finally(()=>clearTimeout(timer));}
  function verifyController(){
