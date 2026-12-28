@@ -9,7 +9,7 @@ const display='ver '+version.version+(version.beta?' '+String.fromCharCode(946)+
 const template=read('index.source.html').replace(/(name="hemo-build" content=")[^"]+/, '$1'+prefix).replace(/(<small id="headerVersion" class="brand-version">)[^<]*/,(_,tag)=>tag+display);
 const declaredBuild=template.match(/name="hemo-build" content="([^"]+)"/)?.[1];
 if(!declaredBuild||!/^[A-Za-z0-9.-]+$/.test(declaredBuild))throw Error('Invalid build identifier');
-const modules=['mobile-shell.js','auth-config.js','cloud.js','counter-core.js','count-voice.js','app.js','calculators.js','manual-count.js','field-counter.js','atlas-reference.js','visual-report.js','updates.js','sre-patterns.js','sre-engine.js','sre-ui.js','adaptive-ui.js','beta5-mobile-ux.js'];
+const modules=['mobile-shell.js','auth-config.js','cloud.js','counter-core.js','count-voice.js','clinical-guides.js','app.js','calculators.js','manual-count.js','field-counter.js','atlas-reference.js','visual-report.js','updates.js','sre-patterns.js','sre-engine.js','sre-ui.js','adaptive-ui.js','beta5-mobile-ux.js','clinical-guides-ui.js'];
 const boot='\n'+read('boot.js')+'\n';
 const app='\n'+modules.map(n=>'/* HemoCount module: '+n+' */\n'+read(n)+'\n;\n').join('')+'\nwindow.HemoBoot.finish();\n';
 const css='\n'+['auth.css','counter-workspace.css','sre.css','adaptive-ui.css','beta5-mobile-ux.css'].map(n=>'/* '+n+' */\n'+read(n)).join('\n')+'\n';

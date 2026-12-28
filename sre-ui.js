@@ -79,7 +79,7 @@ const row=(parent,key,value)=>{const e=el("div","sre-row"),val=el("strong",null,
 const rangeKey=()=>JSON.stringify(["hemocount_sre_reference_v1",storageKey,activeProfile().id]);
 let generatedDraft=null;
 let refs={},lastResult=null,lastSignature="",acknowledged=new Set(),identity="",draftEpoch=0,statusKey="ready",statusError=false,previousCBCCount=0;
-const sourceSignature=()=>JSON.stringify([session.target,session.counts,session.grades,session.plt,session.header.rawWbc]);
+const sourceSignature=()=>JSON.stringify([session.target,session.counts,session.grades,session.morphEvidence,session.plt,session.header.rawWbc]);
 const caseIdentity=()=>JSON.stringify([storageKey,activeProfile().id,session.header.sampleId,session.header.patientName]);
 const currentInput=()=>JSON.stringify([sourceSignature(),$("sreIron").value,spec.map(([k])=>$("sre-"+k).value),$("sreRefMode").value,$("sreCorrection").value,$("sreContext").checked,$("sreSchN").value,$("sreSchFound").value,$("srePopulation").value,Object.keys(flagNames).map(k=>$("sreFlag-"+k).checked),refs]);
 const flagNames={plateletClumps:"clumps",rbcFragments:"fragments",wbcUnreliable:"unreliable",leftShift:"leftShift",nrbcFlag:"nrbcFlag"};
@@ -176,7 +176,7 @@ function readCBC(){
  return Object.fromEntries(spec.map(([k])=>[k,{value:$("sre-"+k).value,intervals:HemoSRE.referenceIntervals(referenceMode(),k,refs)}]));
 }
 function getOptions(){
- const sch={};if($("sreSchN").value!==""||$("sreSchFound").value!==""){sch.examined=$("sreSchN").value;sch.found=$("sreSchFound").value;sch.population=$("srePopulation").value;}
+ const sch={};if($("sreSchN").value!==""||$("sreSchFound").value!==""){sch.examined=$("sreSchN").value;sch.found=$("sreSchFound").value;sch.population=$("srePopulation").value;}else if(session.morphEvidence?.schisto){const e=session.morphEvidence.schisto;sch.examined=e.examined;sch.found=e.found;sch.population=$("srePopulation").value;}
  const flags=Object.fromEntries(Object.keys(flagNames).map(k=>[k,$("sreFlag-"+k).checked]));
  return {target:session.target,ironStatus:$("sreIron").value,wbcCorrected:$("sreCorrection").value==="corrected"&&Number($("sre-WBC").value)>0&&!session.counts.smudge&&!flags.wbcUnreliable,morphology:{...session.grades},microcyticContextConfirmed:$("sreContext").checked,adultScreeningPreview:isAdultPreview(),schistocytes:sch,flags};
 }
@@ -320,7 +320,7 @@ function renderResult(){
  if(r.total>0){row(out,tr("count"),r.total+" / "+session.target);out.append(el("p","sre-muted",tr(r.complete?"complete":"incomplete")));for(const [k,d] of Object.entries(r.differential))if(d.count>0)row(out,cellName(k),d.count+(r.complete?(" · "+fmt(d.percent)+"%"):"")+(d.absolute!==null?" · "+fmt(d.absolute)+" "+tr("abs"):""));if(session.counts.nrbc&&r.nrbcPer100!==null&&r.complete)row(out,tr("nrbc"),fmt(r.nrbcPer100));}else out.append(el("p","sre-muted",tr("noDiff")));
  for(const note of subtypeNotes())row(out,note.name,note.value);
  if(session.counts.smudge)out.append(el("p","sre-muted",tr("smudge")));
- out.append(el("h3",null,tr("morphTitle")));const grades=Object.entries(session.grades);if(grades.length){for(const [k,v] of grades)row(out,morphName(k),v==="Present"||v==="+"?(fa()?"مشاهده شد":"Present"):v);}else out.append(el("p","sre-muted",tr("noneMorph")));
+ out.append(el("h3",null,tr("morphTitle")));const grades=Object.entries(session.grades);if(grades.length){for(const [k,v] of grades)row(out,morphName(k),(v==="Present"||v==="+"?(fa()?"مشاهده شد":"Present"):v)+(globalThis.HemoClinical?.evidenceText(k,session.morphEvidence?.[k],v,fa())||""));}else out.append(el("p","sre-muted",tr("noneMorph")));
  if(session.plt!=="Adequate")row(out,tr("pltEstimate"),tr(session.plt==="Decreased"?"plateletDecreased":"plateletIncreased"));
  const sch=opts.schistocytes,n=Number(sch.examined),f=Number(sch.found);
  if(sch.examined!==undefined&&sch.found!==""&&Number.isSafeInteger(n)&&n>=1000&&Number.isSafeInteger(f)&&f>=0&&f<=n)row(out,tr("pSchCount"),fmt(f*100/n)+"% ("+f+"/"+n+")");
@@ -354,7 +354,7 @@ function makeDraft(){
  for(const note of subtypeNotes())lines.push(note.name+": "+note.value);
  if(session.counts.nrbc)lines.push("NRBC: "+session.counts.nrbc+(r.complete&&r.nrbcPer100!==null?" · "+fmt(r.nrbcPer100)+" / 100 WBC":""));
  if(session.counts.smudge)lines.push(tr("smudge"));
- for(const [k,v] of Object.entries(session.grades))lines.push(morphName(k)+": "+(fa()&&(v==="Present"||v==="+")?"مشاهده شد":v));
+ for(const [k,v] of Object.entries(session.grades))lines.push(morphName(k)+": "+(fa()&&(v==="Present"||v==="+")?"مشاهده شد":v)+(globalThis.HemoClinical?.evidenceText(k,session.morphEvidence?.[k],v,fa())||""));
  const sch=lastResult.opts.schistocytes,n=Number(sch.examined),f=Number(sch.found);
  if(sch.examined!==undefined&&sch.found!==""&&Number.isSafeInteger(n)&&n>=1000&&Number.isSafeInteger(f)&&f>=0&&f<=n)lines.push(tr("pSchCount")+": "+fmt(100*f/n)+"% ("+f+"/"+n+")");
  if(session.plt!=="Adequate")lines.push(tr("pltEstimate")+": "+tr(session.plt==="Decreased"?"plateletDecreased":"plateletIncreased"));
@@ -383,7 +383,7 @@ $("sreCopyPreset").onclick=()=>{
 $("sreRun").onclick=run;$("sreClear").onclick=()=>{resetCase();setStatus("ready");};$("sreMake").onclick=makeDraft;
 $("sreCopy").onclick=async()=>{checkSource();const epoch=draftEpoch;if($("sreCopy").disabled||!$("sreDraft").value)return;try{await navigator.clipboard.writeText($("sreDraft").value);if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copied");}catch{if(epoch===draftEpoch)$("sreCopyStatus").textContent=tr("copyFail");}};
 host.addEventListener("input",e=>{
- if(e.target.closest("#sreReviewList,#sreDraftWrap"))return;
+ if(e.target.closest("#sreReviewList,#sreDraftWrap,#csfSmartReview"))return;
  if(e.target.closest("#sreRefFields")){
   $("sreRefMessage").textContent="";
   return; // Editing is staged; saved limits and the current review stay in force until Save.

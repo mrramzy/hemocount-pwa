@@ -79,7 +79,7 @@
  const morphReset=document.getElementById('morphReset');
  morphReset?.addEventListener('click',()=>{
   const fa=root.lang==='fa';if(!confirm(fa?'تمام یافته‌های مورفولوژی و برآورد پلاکت پاک شود؟ شمارش‌ها و گزارش‌های ذخیره‌شده تغییر نمی‌کنند.':'Clear morphology findings and platelet estimate? Counts and saved reports will remain unchanged.'))return;
-  session.grades={};session.plt='Adequate';const search=document.getElementById('morphSearch');if(search)search.value='';renderAll();
+  session.grades={};session.morphEvidence={};session.plt='Adequate';const search=document.getElementById('morphSearch');if(search)search.value='';renderAll();
  });
  const morphStatus=document.getElementById('morphResetStatus'),morphButton=morphReset?.querySelector('span');
  const syncMorph=()=>{const fa=root.lang==='fa';if(morphStatus)morphStatus.textContent=fa?'فقط یافته‌های مورفولوژی':'Morphology findings only';if(morphButton)morphButton.textContent=fa?'پاک‌کردن مورفولوژی':'Reset morphology';if(morphReset)morphReset.setAttribute('aria-label',fa?'پاک‌کردن مورفولوژی':'Reset morphology');};

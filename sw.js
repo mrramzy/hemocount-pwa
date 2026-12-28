@@ -1,8 +1,8 @@
 /* A single hash-verified local shell, with optional install assets. */
-const BUILD = "3.0.0-beta.9-6e567d28097a0b83e16a4c00028c4ef3";
+const BUILD = "3.0.0-beta.9-963695d67dc6a78e231773e43e2c0d31";
 const BOOT_HASH = "8LrK4WRBgDWzDhwPg8ALxUGZlS6nVYQWHylZRPF0L20=";
-const APP_HASH = "A+hjc198JlwI2KxwxVCATFwszS5sji51A23t8u6nNfA=";
-const CACHE = "hemocount-v3.0.0-beta.9-6e567d28097a0b83e16a4c00028c4ef3-" + self.registration.scope;
+const APP_HASH = "ZdtlqKXTLsdLzdvjACjHY4P/X71z9xQghCOv3hYAs0I=";
+const CACHE = "hemocount-v3.0.0-beta.9-963695d67dc6a78e231773e43e2c0d31-" + self.registration.scope;
 const SCOPE = new URL(self.registration.scope);
 const SHELL = new URL("index.html?hemo_v="+BUILD,SCOPE).href;
 const optional = new Set(["manifest.json","assets/logo.png","assets/icon-192.png","assets/icon-512.png","assets/maskable-512.png","assets/apple-touch-icon.png","assets/favicon.png"].map(p=>new URL(p,SCOPE).href));
