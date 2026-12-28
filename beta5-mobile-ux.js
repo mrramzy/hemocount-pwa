@@ -15,16 +15,46 @@
  };
  syncTabLanguage();document.addEventListener('hemo-language',syncTabLanguage);
  new MutationObserver(syncTabLanguage).observe(root,{attributes:true,attributeFilter:['lang']});
- // Animate one shared selection surface between tabs, without changing tab geometry.
+ // ODS elastic selection: a shared, interruptible spring, independent of tab layout.
  const tabBar=document.querySelector('.tabs');
  if(tabBar&&tabs.length){
   const indicator=document.createElement('span');indicator.className='ods-nav-selection';indicator.setAttribute('aria-hidden','true');tabBar.prepend(indicator);
-  let frame=0;
-  const position=()=>{frame=0;const active=tabBar.querySelector('button.active');if(!active)return;const r=active.getBoundingClientRect(),base=tabBar.getBoundingClientRect();if(!r.width||!r.height)return;indicator.style.width=r.width+'px';indicator.style.height=r.height+'px';indicator.style.transform='translate3d('+(r.left-base.left-tabBar.clientLeft+tabBar.scrollLeft)+'px,'+(r.top-base.top-tabBar.clientTop+tabBar.scrollTop)+'px,0)';if(!tabBar.classList.contains('ods-selection-ready')){requestAnimationFrame(()=>tabBar.classList.add('ods-selection-ready'));}};
-  const schedule=()=>{if(!frame)frame=requestAnimationFrame(position);};
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let target=null,value=null,velocity={x:0,y:0,w:0,h:0},stretch=0,last=0,motion=0,measure=0;
+  const keys=['x','y','w','h'];
+  const draw=()=>{
+   if(!value||!target)return;
+   const width=Math.min(value.w*(1+stretch),target.right-target.left),left=Math.max(target.left,Math.min(target.right-width,value.x-width/2));
+   indicator.style.width=width.toFixed(3)+'px';indicator.style.height=value.h.toFixed(3)+'px';
+   indicator.style.transform='translate3d('+left.toFixed(3)+'px,'+(value.y-value.h/2).toFixed(3)+'px,0)';
+  };
+  const settle=()=>{if(motion)cancelAnimationFrame(motion);motion=0;last=0;value={...target};velocity={x:0,y:0,w:0,h:0};stretch=0;draw();};
+  const frame=now=>{
+   motion=0;if(!target||!value)return;if(reduced.matches){settle();return;}
+   let dt=last?Math.min(0.04,Math.max(0.001,(now-last)/1000)):1/60;last=now;
+   // Semi-implicit integration with bounded substeps keeps the spring stable on slow frames.
+   const steps=Math.ceil(dt/0.008),h=dt/steps;
+   for(let i=0;i<steps;i++)for(const k of keys){velocity[k]+=(420*(target[k]-value[k])-35*velocity[k])*h;value[k]+=velocity[k]*h;}
+   const goal=Math.min(0.24,Math.abs(velocity.x)/Math.max(150,value.w*12));stretch+=(goal-stretch)*(1-Math.exp(-dt*20));
+   const done=keys.every(k=>Math.abs(target[k]-value[k])<0.18&&Math.abs(velocity[k])<1.5)&&stretch<0.003;
+   if(done){settle();return;}draw();motion=requestAnimationFrame(frame);
+  };
+  const position=()=>{
+   measure=0;const active=tabBar.querySelector('button.active');if(!active)return;
+   const base=tabBar.getBoundingClientRect(),r=active.getBoundingClientRect();if(!r.width||!r.height)return;
+   const toLeft=b=>b.left-base.left-tabBar.clientLeft+tabBar.scrollLeft;
+   const rects=tabs.map(b=>b.getBoundingClientRect()).filter(b=>b.width>0),left=Math.min(...rects.map(toLeft)),right=Math.max(...rects.map(b=>toLeft(b)+b.width));
+   const next={x:toLeft(r)+r.width/2,y:r.top-base.top-tabBar.clientTop+tabBar.scrollTop+r.height/2,w:r.width,h:r.height,left,right,active};
+   const layoutChanged=target&&target.active===active&&keys.some(k=>Math.abs(next[k]-target[k])>0.5);
+   const changed=!target||next.active!==target.active||keys.some(k=>Math.abs(next[k]-target[k])>0.1);target=next;
+   if(!value||reduced.matches||(layoutChanged&&!motion)){settle();tabBar.classList.add('ods-selection-ready');return;}
+   if(changed&&!motion){last=0;motion=requestAnimationFrame(frame);}
+  };
+  const schedule=()=>{if(!measure)measure=requestAnimationFrame(position);};
   new MutationObserver(schedule).observe(tabBar,{subtree:true,attributes:true,attributeFilter:['class']});
   if(typeof ResizeObserver!=='undefined'){const ro=new ResizeObserver(schedule);ro.observe(tabBar);tabs.forEach(t=>ro.observe(t));}
-  tabBar.addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});document.addEventListener('hemo-language',schedule);position();
+  tabBar.addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});document.addEventListener('hemo-language',schedule);
+  reduced.addEventListener?.('change',()=>{if(reduced.matches&&target)settle();schedule();});position();
  }
  const header=document.querySelector('body>header'),updateHeaderHeight=()=>{if(header)root.style.setProperty('--hemo-header-height',Math.ceil(header.getBoundingClientRect().height)+'px');};
  updateHeaderHeight();if(typeof ResizeObserver!=='undefined'&&header)new ResizeObserver(updateHeaderHeight).observe(header);addEventListener('resize',updateHeaderHeight,{passive:true});
